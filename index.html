@@ -7586,16 +7586,47 @@ async function startPasswordRecovery() {
     return;
   }
   if (state.htmlRecoveryMode==='prf') {
-    document.getElementById('recoveryKeyFileInput').click();
+    const fb=document.getElementById('biometricFeedback');
+    fb.style.display='block';
+    fb.textContent='Apertura cartella Download...';
+    const file=await openRecoveryKeyFileFromDownloads();
+    if (!file) { fb.textContent='Selezione della chiave annullata.'; return; }
+    await processHtmlRecoveryKeyFile(file);
     return;
   }
   document.getElementById('biometricFeedback').style.display='block';
   document.getElementById('biometricFeedback').textContent='Nessun metodo di recupero HTML configurato. Reimposta la password soltanto dopo aver ripristinato il metodo di recupero.';
 }
-async function processHtmlRecoveryKeyFile(input) {
+async function openRecoveryKeyFileFromDownloads() {
+  // Come per l'importazione dei backup, propone subito Download.
+  // Il browser può ignorare startIn e mostrare il proprio selettore standard.
+  if (typeof window.showOpenFilePicker === 'function') {
+    try {
+      const handles=await window.showOpenFilePicker({
+        multiple:false,
+        startIn:'downloads',
+        types:[{description:'Chiave di recupero Gestione Dipendenti',accept:{'application/json':['.key','.json']}}]
+      });
+      if (handles && handles[0]) return await handles[0].getFile();
+      return null;
+    } catch(err) {
+      if (err && err.name==='AbortError') return null;
+      console.warn('Selettore Download non disponibile, uso il selettore standard:',err);
+    }
+  }
+  return await new Promise(resolve=>{
+    const input=document.getElementById('recoveryKeyFileInput');
+    if (!input) { resolve(null); return; }
+    input.value='';
+    const done=()=>resolve(input.files && input.files[0] || null);
+    input.addEventListener('change',done,{once:true});
+    input.click();
+  });
+}
+async function processHtmlRecoveryKeyFile(inputOrFile) {
   const fb=document.getElementById('biometricFeedback'); fb.style.display='block';
   try {
-    const file=input.files && input.files[0]; if(!file) return;
+    const file=inputOrFile && typeof inputOrFile.text==='function' ? inputOrFile : (inputOrFile.files && inputOrFile.files[0]); if(!file) return;
     const data=JSON.parse(await file.text());
     if(data.format!=='GESTIONE_DIPENDENTI_PRF_RECOVERY' || data.version!==1 || data.rpId!==location.hostname) throw new Error('File di recupero non valido per questo sito.');
     if(state.htmlRecoveryMode!=='prf' || !state.htmlRecoveryCredentialId || data.credentialId!==state.htmlRecoveryCredentialId) throw new Error('Questa chiave non è più attiva. Usa il file di recupero più recente.');
@@ -7612,7 +7643,7 @@ async function processHtmlRecoveryKeyFile(input) {
     document.getElementById('biometricNewPwdInput').focus();
     fb.textContent='Identità verificata tramite passkey. Ora puoi impostare una nuova password.';
   } catch(err) { htmlRecoveryAuthorized=false; fb.textContent=err.message || 'Recupero con chiave non riuscito.'; }
-  finally { input.value=''; }
+  finally { if (inputOrFile && 'value' in inputOrFile) inputOrFile.value=''; }
 }
 async function verifyHtmlRecoveryPin() {
   const pin=document.getElementById('recoveryPinInput').value;
