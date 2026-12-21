@@ -392,6 +392,8 @@
   }
   .btn-header:hover { background: rgba(255,255,255,0.34); transform: translateY(-1px); }
   nav {
+    position: relative;
+    left: -4px; /* Spostamento complessivo di 4 px a sinistra dell'intera barra. */
     background: var(--surface);
     border-bottom: 2px solid var(--border);
     padding: 12px 24px;
@@ -1546,6 +1548,7 @@
     <button data-tab="tab-impostazioni" id="btnTabSettings">Impostazioni, Festività &amp; Backup</button>
     <div class="peach-row">
       <button class="btn-peach" id="btnExportCsv" onclick="openOutputModal('csv')">Esporta CSV</button>
+      <button class="btn-peach" id="btnExportXlsx" onclick="openOutputModal('xlsx')" style="position:relative" aria-label="Esporta XLSX"><span style="visibility:hidden">Excel XLSX</span><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none">Esporta XLSX</span></button>
       <button class="btn-peach" id="btnPrintPdf" onclick="openOutputModal('pdf')">Stampa / PDF</button>
     </div>
   </div>
@@ -2149,7 +2152,7 @@ const FULL_I18N = {
     "kpiHoursSub": "In busta:",
     "kpiAdv": "Acconti Erogati",
     "kpiAdvSub": "Totale anticipi annuali",
-    "kpiBal": "Saldo Netto Complessivo",
+    "kpiBal": "Saldo Economico Complessivo",
     "kpiBalSub": "Differenza ore/busta al netto acconti",
     "empListTitle": "Elenco Dipendenti Attivi",
     "newEmpPh": "Cognome e Nome nuovo dipendente...",
@@ -7950,6 +7953,83 @@ function toggleAllNewEmpMonths(checked) {
   document.querySelectorAll(".new-emp-month-chk").forEach(c => { c.checked = checked; });
 }
 
+function openNewEmployeeContractChoice(onConfirm) {
+  const existing = document.getElementById("newEmployeeContractChoiceModal");
+  if (existing) existing.remove();
+
+  const pack = getLangPack(activeLangCode);
+  const contractValues = FULL_I18N.it.contracts;
+  const contractLabels = (pack && pack.contracts) || contractValues;
+  const title = (pack && pack.fields && pack.fields.contractType) || "Tipo Contratto";
+  const confirmText = (pack && pack.confirm) || "Conferma";
+  const cancelText = (pack && pack.cancel) || "Annulla";
+
+  const backdrop = document.createElement("div");
+  backdrop.id = "newEmployeeContractChoiceModal";
+  backdrop.className = "modal-backdrop open";
+  backdrop.setAttribute("role", "dialog");
+  backdrop.setAttribute("aria-modal", "true");
+  backdrop.setAttribute("aria-labelledby", "newEmployeeContractChoiceTitle");
+
+  const card = document.createElement("div");
+  card.className = "modal-card";
+
+  const header = document.createElement("div");
+  header.className = "modal-header";
+  const heading = document.createElement("h3");
+  heading.id = "newEmployeeContractChoiceTitle";
+  heading.textContent = title;
+  header.appendChild(heading);
+
+  const body = document.createElement("div");
+  body.className = "modal-scroll-body";
+  const label = document.createElement("label");
+  label.textContent = title;
+  label.style.display = "block";
+  label.style.marginBottom = "6px";
+  label.style.fontWeight = "700";
+
+  const select = document.createElement("select");
+  select.id = "newEmployeeContractType";
+  select.style.width = "100%";
+  select.style.minHeight = "38px";
+  contractValues.forEach((value, index) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = contractLabels[index] || value;
+    if (value === "Stagionale") option.selected = true;
+    select.appendChild(option);
+  });
+  body.append(label, select);
+
+  const footer = document.createElement("div");
+  footer.className = "modal-footer";
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "btn";
+  cancel.textContent = cancelText;
+  const confirm = document.createElement("button");
+  confirm.type = "button";
+  confirm.className = "btn btn-primary";
+  confirm.textContent = confirmText;
+
+  const close = () => backdrop.remove();
+  cancel.addEventListener("click", close);
+  backdrop.addEventListener("click", event => {
+    if (event.target === backdrop) close();
+  });
+  confirm.addEventListener("click", () => {
+    const selectedContract = select.value;
+    close();
+    onConfirm(selectedContract);
+  });
+  footer.append(cancel, confirm);
+  card.append(header, body, footer);
+  backdrop.appendChild(card);
+  document.body.appendChild(backdrop);
+  select.focus();
+}
+
 function addEmployee(forceNewOmonimo = false) {
   if (getEmployeesActiveInYear(state.year).length >= 100) {
     alert(tAlert("max100Emp"));
@@ -7979,40 +8059,43 @@ function addEmployee(forceNewOmonimo = false) {
     if (feedback) feedback.textContent = "Esiste già un nominativo uguale nello storico. Seleziona la persona corretta oppure crea un nuovo omonimo se si tratta di un'altra persona.";
     return;
   }
-  const chosenYear = parseInt(yrInp?.value || state.year, 10) || state.year;
-  const chosenMonths = Array.from(document.querySelectorAll(".new-emp-month-chk:checked"))
-    .map(c => parseInt(c.value, 10))
-    .filter(n => n >= 0 && n <= 11)
-    .sort((a, b) => a - b);
 
-  const rate = parseFloat(rateInp.value) || 0;
-  const nextNum = getNextEmployeeIdNumber();
-  const id = "DIP" + String(nextNum).padStart(3, "0");
-  state.nextEmployeeIdNumber = nextNum + 1;
-  const firstMonth = chosenMonths.length > 0 ? String(chosenMonths[0] + 1).padStart(2, "0") : "01";
+  openNewEmployeeContractChoice(function(selectedContractType) {
+    const chosenYear = parseInt(yrInp?.value || state.year, 10) || state.year;
+    const chosenMonths = Array.from(document.querySelectorAll(".new-emp-month-chk:checked"))
+      .map(c => parseInt(c.value, 10))
+      .filter(n => n >= 0 && n <= 11)
+      .sort((a, b) => a - b);
 
-  state.employees.push({
-    id,
-    name,
-    address: "", city: "", cap: "", prov: "", nationality: "",
-    birthPlace: "", birthDate: "", cf: "", phone: "", email: "", iban: "",
-    contractType: "Stagionale", role: "", startDate: `${chosenYear}-${firstMonth}-01`, endDate: "",
-    hourlyRate: rate, cardNumber: String(nextNum).padStart(3, "0"), notes: "",
-    yearlyContract: { [String(chosenYear)]: { startDate: `${chosenYear}-${firstMonth}-01`, endDate: "", hourlyRate: rate } },
-    activeYears: { [String(chosenYear)]: chosenMonths },
-    employeeYears: { [String(chosenYear)]: true },
-    confirmedActiveYears: { [String(chosenYear)]: true },
-    hours: {},
-    payroll: Array.from({length: 12}, () => ({ rate: rate || "", advance: "", payslipHours: "" }))
+    const rate = parseFloat(rateInp.value) || 0;
+    const nextNum = getNextEmployeeIdNumber();
+    const id = "DIP" + String(nextNum).padStart(3, "0");
+    state.nextEmployeeIdNumber = nextNum + 1;
+    const firstMonth = chosenMonths.length > 0 ? String(chosenMonths[0] + 1).padStart(2, "0") : "01";
+
+    state.employees.push({
+      id,
+      name,
+      address: "", city: "", cap: "", prov: "", nationality: "",
+      birthPlace: "", birthDate: "", cf: "", phone: "", email: "", iban: "",
+      contractType: selectedContractType, role: "", startDate: `${chosenYear}-${firstMonth}-01`, endDate: "",
+      hourlyRate: rate, cardNumber: String(nextNum).padStart(3, "0"), notes: "",
+      yearlyContract: { [String(chosenYear)]: { startDate: `${chosenYear}-${firstMonth}-01`, endDate: "", hourlyRate: rate } },
+      activeYears: { [String(chosenYear)]: chosenMonths },
+      employeeYears: { [String(chosenYear)]: true },
+      confirmedActiveYears: { [String(chosenYear)]: true },
+      hours: {},
+      payroll: Array.from({length: 12}, () => ({ rate: rate || "", advance: "", payslipHours: "" }))
+    });
+    nameInp.value = "";
+    rateInp.value = "";
+    if (yrInp) {
+      yrInp.dataset.touched = "";
+      yrInp.value = state.year;
+    }
+    saveState();
+    refreshAll();
   });
-  nameInp.value = "";
-  rateInp.value = "";
-  if (yrInp) {
-    yrInp.dataset.touched = "";
-    yrInp.value = state.year;
-  }
-  saveState();
-  refreshAll();
 }
 
 function isFullArchivedEmployeeRecord(item) {
@@ -8218,12 +8301,16 @@ function recallArchivedEmployee() {
   const id = candidate.id;
   const yKey = String(year);
   const firstMonth = String((months.length ? months[0] : 0) + 1).padStart(2, "0");
-  return commitStateMutation(() => {
+  openNewEmployeeContractChoice(function(selectedContractType) {
+    return commitStateMutation(() => {
     const existingIndex = state.employees.findIndex(emp => String(emp.id || emp.employeeId || "") === id);
     if (existingIndex >= 0 && isEmployeePresentInYear(state.employees[existingIndex], year)) throw new Error("Il dipendente è già attivo nell'anno selezionato.");
     const employee = existingIndex >= 0 ? state.employees[existingIndex] : safeClone(candidate.employee);
     if (!employee.id) employee.id = id;
     if (!employee.yearlyContract || typeof employee.yearlyContract !== "object") employee.yearlyContract = {};
+    if (!employee.yearlyContract[yKey] || typeof employee.yearlyContract[yKey] !== "object") employee.yearlyContract[yKey] = {};
+    employee.yearlyContract[yKey].contractType = selectedContractType;
+    employee.contractType = selectedContractType;
     if (!employee.yearlyPayroll || typeof employee.yearlyPayroll !== "object") employee.yearlyPayroll = {};
     if (!employee.activeYears || typeof employee.activeYears !== "object") employee.activeYears = {};
     if (!employee.confirmedActiveYears || typeof employee.confirmedActiveYears !== "object") employee.confirmedActiveYears = {};
@@ -8257,7 +8344,8 @@ function recallArchivedEmployee() {
     if (select && newIndex >= 0) select.value = String(newIndex);
     renderEmployeeDetail();
     alert(getRecallText("success"));
-  }, getRecallText("failure"));
+    }, getRecallText("failure"));
+  });
 }
 
 function deleteEmployee(idx) {
@@ -9953,9 +10041,56 @@ function persistImportedBackupTransaction(nextState, nextStore, alreadySanitized
 }
 
 async function openBackupFilePickerFromDownloads() {
-  // Nei browser compatibili chiediamo esplicitamente la cartella Download.
-  // startIn è un suggerimento al selettore di sistema: Android può ignorarlo
-  // se il gestore documenti non supporta la directory iniziale.
+  const isApkToApkBuilder = !!(
+    window.AndroidAPI && typeof window.AndroidAPI.pickFile === "function"
+  );
+
+  // Percorso dedicato APK: chiedi Download come posizione iniziale, se la
+  // WebView supporta il File System Access API.
+  if (isApkToApkBuilder) {
+    if (typeof window.showOpenFilePicker === "function") {
+      try {
+        const handles = await window.showOpenFilePicker({
+          id: "gestione-dipendenti-backup-downloads",
+          multiple: false,
+          startIn: "downloads",
+          types: [{
+            description: "Backup Gestione Dipendenti",
+            accept: { "application/json": [".json"] }
+          }]
+        });
+        if (handles && handles[0]) return await handles[0].getFile();
+        return null;
+      } catch (err) {
+        if (err && err.name === "AbortError") return null;
+        console.warn("Selettore Download non disponibile nell'APK; apro il selettore Android:", err);
+      }
+    }
+
+    // Fallback APKTO: il selettore nativo filtra i backup JSON. Il bridge
+    // pickFile documentato non consente di impostare EXTRA_INITIAL_URI, quindi
+    // la cartella iniziale è scelta dal selettore Android quando l'API web manca.
+    return await new Promise(resolve => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".json,application/json";
+      input.multiple = false;
+      input.style.display = "none";
+      document.body.appendChild(input);
+      input.addEventListener("change", () => {
+        const file = input.files && input.files[0] || null;
+        input.remove();
+        resolve(file);
+      }, { once: true });
+      input.addEventListener("cancel", () => {
+        input.remove();
+        resolve(null);
+      }, { once: true });
+      input.click();
+    });
+  }
+
+  // Browser: flusso originale, lasciato invariato.
   if (typeof window.showOpenFilePicker === "function") {
     try {
       const handles = await window.showOpenFilePicker({
@@ -10243,9 +10378,9 @@ function openOutputModal(mode) {
   const p = getLangPack(activeLangCode);
   currentOutputMode = mode;
   document.getElementById("outputModalTitle").textContent =
-    mode === "csv" ? p.modalOutTitleCsv : p.modalOutTitlePdf;
+    mode === "csv" ? p.modalOutTitleCsv : (mode === "xlsx" ? "Esporta Excel XLSX — Seleziona contenuto" : p.modalOutTitlePdf);
   document.getElementById("btnConfirmOutput").textContent =
-    mode === "csv" ? p.btnConfirmCsv : p.btnConfirmPdf;
+    mode === "csv" ? p.btnConfirmCsv : (mode === "xlsx" ? "Esporta XLSX" : p.btnConfirmPdf);
 
   const empOpts = state.employees.map((e, i) => `<option value="${i}">${e.id} — ${e.name}</option>`).join("");
   const activeDetailIdx = document.getElementById("selEmpDetail").value || "0";
@@ -10288,6 +10423,8 @@ function confirmOutputAction() {
 
   if (currentOutputMode === "csv") {
     executeSelectedCSV(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal);
+  } else if (currentOutputMode === "xlsx") {
+    executeSelectedXLSX(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal);
   } else {
     executeSelectedPrintA4(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal);
   }
@@ -10715,21 +10852,24 @@ function executeNativeOrWebViewPrint(htmlContent) {
       const fullDoc = buildStandaloneA4Document(savedHtml);
       if (bridgeInfo.mode === "printHtml") {
         bridgeInfo.bridge.printHtml(fullDoc, document.title || "Stampa A4");
-      } else if (bridgeInfo.mode === "printPdf") {
-        bridgeInfo.bridge.printPdf(fullDoc, document.title || "Stampa A4");
-      } else if (bridgeInfo.mode === "showPrintPreview") {
-        bridgeInfo.bridge.showPrintPreview(fullDoc, document.title || "Stampa A4");
-      } else if (bridgeInfo.mode === "capacitorPrinter" && typeof bridgeInfo.bridge.print === "function") {
-        bridgeInfo.bridge.print({ html: fullDoc, name: document.title || "Stampa A4" });
-      } else if (bridgeInfo.mode === "print") {
-        bridgeInfo.bridge.print(fullDoc);
-      } else {
-        throw new Error("Metodo di stampa nativo non disponibile.");
+        return;
       }
-      // Alcuni bridge non emettono afterprint/visibilitychange: evita che
-      // il contenuto nascosto di stampa resti caricato indefinitamente.
-      mainPrintCleanupTimer = setTimeout(() => cleanupPrintFrame(), 120000);
-      return;
+      if (bridgeInfo.mode === "printPdf") {
+        bridgeInfo.bridge.printPdf(fullDoc, document.title || "Stampa A4");
+        return;
+      }
+      if (bridgeInfo.mode === "showPrintPreview") {
+        bridgeInfo.bridge.showPrintPreview(fullDoc, document.title || "Stampa A4");
+        return;
+      }
+      if (bridgeInfo.mode === "capacitorPrinter" && typeof bridgeInfo.bridge.print === "function") {
+        bridgeInfo.bridge.print({ html: fullDoc, name: document.title || "Stampa A4" });
+        return;
+      }
+      if (bridgeInfo.mode === "print") {
+        bridgeInfo.bridge.print(fullDoc);
+        return;
+      }
     } catch (bridgeErr) {
       console.warn("Bridge nativo APK non disponibile o in errore, uso window.print():", bridgeErr);
     }
@@ -10756,10 +10896,7 @@ function executeNativeOrWebViewPrint(htmlContent) {
     if (document.hidden || (!sawHidden && (Date.now() - printTriggeredAt) < 2500)) {
       return;
     }
-    if (printAfterPrintHandler) {
-      window.removeEventListener("afterprint", printAfterPrintHandler);
-      printAfterPrintHandler = null;
-    }
+    window.removeEventListener("afterprint", cleanupMainPrint);
     if (printVisibilityHandler) {
       document.removeEventListener("visibilitychange", printVisibilityHandler);
       printVisibilityHandler = null;
@@ -10780,12 +10917,11 @@ function executeNativeOrWebViewPrint(htmlContent) {
     }
   };
 
-  printAfterPrintHandler = () => {
+  window.addEventListener("afterprint", () => {
     if (sawHidden || (Date.now() - printTriggeredAt) > 1800) {
       setTimeout(cleanupMainPrint, 1200);
     }
-  };
-  window.addEventListener("afterprint", printAfterPrintHandler);
+  });
   document.addEventListener("visibilitychange", printVisibilityHandler);
 
   // Doppio frame di rendering + piccolo delay per garantire che il WebView Android
@@ -10811,45 +10947,272 @@ function executeNativeOrWebViewPrint(htmlContent) {
 }
 
 function triggerPrintA4Stage(htmlContent) {
-  const printable = String(htmlContent || "").trim();
-  if (!printable) {
-    console.warn("Stampa annullata: contenuto A4 vuoto.");
-    return;
-  }
+  if (!htmlContent || !String(htmlContent).trim()) return;
   if (document.activeElement && typeof document.activeElement.blur === "function") {
     document.activeElement.blur();
   }
   cleanupPrintFrame();
   isPrintingInProgress = true;
-  pendingApkPrintHtml = printable;
-  const stage = document.getElementById("printStage");
-  if (!stage) {
-    isPrintingInProgress = false;
-    alert("Area di stampa non disponibile. Ricarica l'app e riprova.");
+  pendingApkPrintHtml = htmlContent;
+
+  // Se l'app gira in ambiente Android / APK / WebView / standalone, usa il flusso diretto
+  // con #printStage e @media print (supportato da Android PrintManager / WebView).
+  if (isAndroidWebViewOrApk()) {
+    executeNativeOrWebViewPrint(htmlContent);
     return;
   }
-  // Sovrascrive sempre lo stage: non riutilizzare mai un contenuto precedente.
-  stage.innerHTML = printable;
-  stage.style.display = "block";
-  stage.style.visibility = "visible";
-  stage.style.opacity = "1";
-  applyFitToA4Portrait(stage);
-  // Un solo percorso per browser, Opera Android e WebView APK: evita iframe
-  // fuori schermo, che in diversi motori di stampa producono PDF completamente bianchi.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    try {
-      ensurePrintStagePopulated(printable);
-      const rect = stage.getBoundingClientRect();
-      if (!stage.children.length || rect.width <= 0) {
-        throw new Error("Il contenuto di stampa non ha dimensioni visibili.");
-      }
-      executeNativeOrWebViewPrint(printable);
-    } catch (err) {
-      console.error("Preparazione stampa PDF non riuscita:", err);
-      cleanupPrintFrame();
-      alert("Impossibile preparare il documento per la stampa: " + (err.message || String(err)));
+
+  // Su browser desktop (Opera, Chrome, Edge, Firefox, Safari):
+  // usiamo un iframe off-screen con opacity: 1 così il motore di anteprima di stampa/PDF
+  // renderizza sempre tutti gli elementi senza che display/opacity ridotti alterino la preview.
+  const iframe = document.createElement("iframe");
+  iframe.id = "printSandboxFrame";
+  iframe.style.position = "fixed";
+  iframe.style.left = "-10000px";
+  iframe.style.top = "0";
+  iframe.style.width = "198mm";
+  iframe.style.height = "285mm";
+  iframe.style.border = "0";
+  iframe.style.opacity = "1";
+  iframe.style.pointerEvents = "none";
+  iframe.setAttribute("aria-hidden", "true");
+  document.body.appendChild(iframe);
+  activePrintFrame = iframe;
+
+  const doc = iframe.contentWindow.document;
+  doc.open();
+  doc.write(buildStandaloneA4Document(htmlContent));
+  doc.close();
+
+  const win = iframe.contentWindow;
+  let cleaned = false;
+  let fallbackTimer = null;
+
+  const finishPrint = () => {
+    if (cleaned) return;
+    cleaned = true;
+    if (fallbackTimer) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
     }
-  }));
+    setTimeout(cleanupPrintFrame, 300);
+  };
+
+  win.onafterprint = finishPrint;
+
+  setTimeout(() => {
+    try {
+      applyFitToA4Portrait(doc.body);
+      win.focus();
+      win.print();
+      fallbackTimer = setTimeout(finishPrint, 30000);
+    } catch (e) {
+      console.error("Errore stampa iframe, fallback diretto:", e);
+      cleanupPrintFrame();
+      isPrintingInProgress = true;
+      executeNativeOrWebViewPrint(htmlContent);
+    }
+  }, 150);
+}
+
+// XLSX: fogli Excel realmente modificabili, costruiti direttamente dai dati applicativi.
+// La formattazione A4 viene ricreata con celle, larghezze, altezze, colori e impostazioni di stampa.
+let xlsxLibraryPromise = null;
+function loadXlsxLibrary() {
+  if (window.XLSX && window.XLSX.utils && window.XLSX.writeFile) return Promise.resolve(window.XLSX);
+  if (xlsxLibraryPromise) return xlsxLibraryPromise;
+  xlsxLibraryPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";
+    script.async = true;
+    script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error("Libreria Excel non disponibile."));
+    script.onerror = () => reject(new Error("Per la prima esportazione XLSX serve una connessione Internet per caricare la libreria Excel."));
+    document.head.appendChild(script);
+  });
+  return xlsxLibraryPromise;
+}
+function xlsxCellStyle(opts = {}) {
+  const s = {
+    font: { name: "Arial", sz: opts.fontSize || 7, bold: !!opts.bold, color: { rgb: opts.color || "0F172A" } },
+    alignment: { vertical: "center", horizontal: opts.align || "left", wrapText: !!opts.wrap },
+    border: {
+      top: { style: "thin", color: { rgb: "94A3B8" } },
+      bottom: { style: "thin", color: { rgb: "94A3B8" } },
+      left: { style: "thin", color: { rgb: "94A3B8" } },
+      right: { style: "thin", color: { rgb: "94A3B8" } }
+    }
+  };
+  if (opts.fill) s.fill = { patternType: "solid", fgColor: { rgb: opts.fill } };
+  return s;
+}
+function xlsxPrepareSheet(XLSX, rows, colWidths, rowHeights, merges, filenameTitle) {
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws["!cols"] = colWidths.map(w => ({ wch: w }));
+  ws["!rows"] = rowHeights.map(h => ({ hpt: h }));
+  ws["!merges"] = merges ? merges.slice() : [];
+  ws["!pageSetup"] = { paperSize: 9, orientation: "portrait", fitToWidth: 1, fitToHeight: 1, scale: 100 };
+  ws["!margins"] = { left: 0.22, right: 0.22, top: 0.28, bottom: 0.28, header: 0.1, footer: 0.1 };
+  ws["!printOptions"] = { gridLines: false, headings: false, horizontalCentered: true, verticalCentered: false };
+  ws["!sheetPr"] = { pageSetUpPr: { fitToPage: true, autoPageBreaks: false } };
+  ws["!autofilter"] = undefined;
+  ws["!views"] = [{ showGridLines: false, zoomScale: 100 }];
+  ws["!protect"] = undefined;
+  return ws;
+}
+function xlsxSetCell(ws, r, c, value, style, type) {
+  const addr = window.XLSX.utils.encode_cell({ r, c });
+  if (!ws[addr]) ws[addr] = { t: "s", v: "" };
+  if (value !== undefined && value !== null) {
+    if (typeof value === "number" && Number.isFinite(value)) ws[addr] = { t: "n", v: value };
+    else ws[addr] = { t: "s", v: String(value) };
+  }
+  if (style) ws[addr].s = style;
+}
+function xlsxFinishRange(ws, rows, cols) {
+  ws["!ref"] = window.XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows - 1, c: cols - 1 } });
+}
+function xlsxBlockSheet(XLSX, mIdx, startIdx, endIdx) {
+  const p = getLangPack(activeLangCode), a4 = p.a4;
+  const days = getDaysInMonth(state.year, mIdx);
+  const holidaysMap = new Map(getHolidays(state.year, activeLangCode).map(h => [h.date, translateHolidayName(h.name)]));
+  const presentEmps = state.employees.filter(emp => isEmployeePresentInMonth(emp, mIdx, state.year));
+  const emps = presentEmps.slice(startIdx, endIdx);
+  const ncols = emps.length + 3;
+  const rows = [];
+  const titleRow = new Array(ncols).fill("");
+  titleRow[0] = `${a4.attTitlePrefix} ${p.months[mIdx]} ${state.year} — ${a4.blockPrefix} ${startIdx + 1}–${endIdx}`;
+  titleRow[ncols - 1] = `${state.company} · ${a4.a4Vert}`;
+  rows.push(titleRow);
+  rows.push([a4.dateCol, a4.dayCol, ...emps.map(e => `${e.id}\n${e.name}`), a4.totCol]);
+  const colSums = new Array(emps.length).fill(0);
+  let grandSum = 0;
+  const dayMeta = [];
+  for (let d = 1; d <= days; d++) {
+    const iso = `${state.year}-${String(mIdx + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const dow = new Date(iso + "T00:00:00").getDay();
+    const holiday = holidaysMap.has(iso);
+    let daySum = 0;
+    const vals = emps.map((emp, i) => {
+      const v = toFiniteNumber(emp.hours && emp.hours[iso], NaN);
+      if (Number.isFinite(v)) { colSums[i] += v; daySum += v; return v === 0 ? "" : v; }
+      return "";
+    });
+    grandSum += daySum;
+    rows.push([`${String(d).padStart(2, "0")}/${String(mIdx + 1).padStart(2, "0")}`, p.days[dow], ...vals, daySum > 0 ? daySum : ""]);
+    dayMeta.push({ fill: holiday ? "FEF08A" : (dow === 0 ? "FFE4E6" : null) });
+  }
+  rows.push([a4.totMonthRow, "", ...colSums, grandSum]);
+  const widths = [10, 12, ...emps.map(() => Math.max(10, Math.min(15, 13))), 10];
+  const heights = [22, 30, ...Array(days).fill(14), 16];
+  const ws = xlsxPrepareSheet(XLSX, rows, widths, heights, [{ s: { r: 0, c: 0 }, e: { r: 0, c: ncols - 2 } }]);
+  const titleStyle = xlsxCellStyle({ fontSize: 10, bold: true, color: "1E1B4B" });
+  const metaStyle = xlsxCellStyle({ fontSize: 6, bold: true, color: "475569", align: "right" });
+  const headerStyle = xlsxCellStyle({ fontSize: 7, bold: true, color: "1E1B4B", fill: "E0E7FF", align: "center", wrap: true });
+  const bodyStyle = xlsxCellStyle({ fontSize: 7, color: "0F172A" });
+  const bodyNumStyle = xlsxCellStyle({ fontSize: 7, color: "0F172A", align: "right" });
+  const totalStyle = xlsxCellStyle({ fontSize: 7, bold: true, color: "1E1B4B", fill: "C7D2FE", align: "right" });
+  const totalLabelStyle = xlsxCellStyle({ fontSize: 7, bold: true, color: "1E1B4B", fill: "C7D2FE" });
+  for (let c = 0; c < ncols; c++) {
+    xlsxSetCell(ws, 0, c, rows[0][c] || "", c === ncols - 1 ? metaStyle : titleStyle);
+    xlsxSetCell(ws, 1, c, rows[1][c], headerStyle);
+  }
+  for (let r = 2; r < rows.length - 1; r++) {
+    const fill = dayMeta[r - 2].fill;
+    for (let c = 0; c < ncols; c++) {
+      const base = c === 0 || c === 1 ? bodyStyle : bodyNumStyle;
+      const st = fill ? xlsxCellStyle({ fontSize: 7, color: "0F172A", align: c > 1 ? "right" : "left", fill }) : base;
+      xlsxSetCell(ws, r, c, rows[r][c], st);
+    }
+  }
+  const tr = rows.length - 1;
+  xlsxSetCell(ws, tr, 0, rows[tr][0], totalLabelStyle);
+  xlsxSetCell(ws, tr, 1, "", totalLabelStyle);
+  for (let c = 2; c < ncols; c++) xlsxSetCell(ws, tr, c, rows[tr][c], totalStyle);
+  // Mantiene l'etichetta Totale mese unita sulle prime due colonne.
+  ws["!merges"].push({ s: { r: tr, c: 0 }, e: { r: tr, c: 1 } });
+  xlsxFinishRange(ws, rows.length, ncols);
+  return ws;
+}
+function xlsxEmployeeSheet(XLSX, emp) {
+  const p = getLangPack(activeLangCode), a4 = p.a4, yr = getDetailYear();
+  const totals = empTotals(emp, yr);
+  const rows = [
+    [`${a4.sheetTitle} — ${emp.name} (${emp.id})`, `${state.company} · ${a4.yearPrefix} ${yr}`],
+    [a4.empName, emp.name || "—", a4.cardNo, emp.cardNumber || "—"],
+    [a4.role, getEmpYearField(emp, "role", yr) || "—", a4.contract, translateContractLabel(getEmpYearField(emp, "contractType", yr)) || "—"],
+    [`${a4.hireDate} (${yr})`, getEmpYearField(emp, "startDate", yr) || "—", `${a4.endDate} (${yr})`, getEmpYearField(emp, "endDate", yr) || "—"],
+    [`${a4.baseRate} (${yr})`, fmtEuro(getEmpYearField(emp, "hourlyRate", yr)), a4.cf, emp.cf || "—"],
+    [a4.birthDate, emp.birthDate || "—", a4.birthPlace, emp.birthPlace || "—"],
+    [a4.nat, emp.nationality || "—", a4.phone, emp.phone || "—"],
+    [a4.addr, emp.address || "—", a4.cityCapProv, [emp.city, emp.cap, emp.prov].filter(Boolean).join(" ") || "—"],
+    [a4.email, emp.email || "—", a4.iban, emp.iban || "—"],
+    [a4.notes, emp.notes || "—"],
+    [a4.totWorked, `${fmtNum(totals.totWorked)} h`, a4.totPayslip, `${fmtNum(totals.totPayslip)} h`],
+    [a4.totBalHours, `${fmtNum(totals.totSaldoOre)} h`, a4.totNetBal, fmtEuro(totals.totSaldoTot)]
+  ];
+  const ws = xlsxPrepareSheet(XLSX, rows, [22, 34, 22, 34], [24, ...Array(8).fill(22), 42, 24, 24]);
+  for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) {
+    const label = c % 2 === 0;
+    xlsxSetCell(ws, r, c, rows[r][c], xlsxCellStyle({ fontSize: r === 0 ? 10 : 8, bold: r === 0 || label, color: label ? "312E81" : "0F172A", fill: r === 0 ? "E0E7FF" : (r >= 10 ? "EEF2FF" : null), wrap: true }));
+  }
+  ws["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 2 } }];
+  xlsxFinishRange(ws, rows.length, 4);
+  return ws;
+}
+function xlsxEconomicSheet(XLSX, emp) {
+  const p = getLangPack(activeLangCode), a4 = p.a4, yr = getDetailYear();
+  const yrPay = getEmployeePayrollForYear(emp, yr), baseRate = getEmpYearField(emp, "hourlyRate", yr);
+  const rows = [[`${a4.ecoTitle || "Riepilogo economico"} — ${emp.name} (${emp.id})`, `${state.company} · ${yr}`], a4.ecoCols.slice()];
+  let sums = new Array(7).fill(0);
+  p.months.forEach((name, idx) => {
+    const pay = yrPay[idx] || {}, worked = empMonthHours(emp, idx, yr);
+    const rate = toFiniteNumber(pay.rate !== "" && pay.rate !== undefined ? pay.rate : (baseRate || 0), 0);
+    const adv = hasNumericEntry(pay.advance) ? toFiniteNumber(pay.advance, 0) : 0;
+    const payH = hasNumericEntry(pay.payslipHours) ? toFiniteNumber(pay.payslipHours, 0) : 0;
+    const hasH = worked > 0 || hasNumericEntry(pay.payslipHours);
+    const diff = hasH ? worked - payH : 0, euro = hasH ? diff * rate : 0, balance = hasH ? euro - adv : (adv ? -adv : 0);
+    const vals = [name, rate, adv, payH, worked, diff, euro, balance];
+    rows.push(vals);
+    [rate, adv, payH, worked, diff, euro, balance].forEach((v, i) => sums[i] += v);
+  });
+  rows.push([a4.totMonthRow || "Totale", ...sums]);
+  const ws = xlsxPrepareSheet(XLSX, rows, [18, 12, 12, 12, 12, 12, 14, 14], [24, 30, ...Array(12).fill(18), 20]);
+  for (let r = 0; r < rows.length; r++) for (let c = 0; c < 8; c++) {
+    const style = r === 0 ? xlsxCellStyle({ fontSize: 10, bold: true, color: "1E1B4B", fill: "E0E7FF" }) :
+      r === 1 ? xlsxCellStyle({ fontSize: 7, bold: true, color: "1E1B4B", fill: "E0E7FF", align: "center", wrap: true }) :
+      r === rows.length - 1 ? xlsxCellStyle({ fontSize: 7, bold: true, color: "1E1B4B", fill: "C7D2FE", align: c ? "right" : "left" }) :
+      xlsxCellStyle({ fontSize: 7, align: c ? "right" : "left" });
+    xlsxSetCell(ws, r, c, rows[r][c] ?? "", style);
+  }
+  ws["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }];
+  xlsxFinishRange(ws, rows.length, 8);
+  return ws;
+}
+async function executeSelectedXLSX(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal) {
+  try {
+    const XLSX = await loadXlsxLibrary();
+    const wb = XLSX.utils.book_new();
+    if (chosen === "scheda") {
+      const emp = state.employees[empSchedaIdx];
+      if (!emp) throw new Error("Nessun dipendente selezionato.");
+      XLSX.utils.book_append_sheet(wb, xlsxEmployeeSheet(XLSX, emp), "Scheda dipendente");
+    } else if (chosen === "blocco") {
+      const specs = getEmployeeBlockSpecs(activeLangCode);
+      const ranges = rangeVal === "both" ? specs : [specs.find(b => b.rangeKey === rangeVal) || specs[0]];
+      ranges.forEach((b, i) => XLSX.utils.book_append_sheet(wb, xlsxBlockSheet(XLSX, mIdx, b.startIdx, b.endIdx), `Blocco ${b.startIdx + 1}-${b.endIdx}`.slice(0, 31)));
+    } else if (chosen === "economico") {
+      const emp = state.employees[empEcoIdx];
+      if (!emp) throw new Error("Nessun dipendente selezionato.");
+      XLSX.utils.book_append_sheet(wb, xlsxEconomicSheet(XLSX, emp), "Riepilogo economico");
+    }
+    const p = getLangPack(activeLangCode);
+    const suffix = chosen === "blocco" ? `${p.months[mIdx]}_${state.year}` : `${state.year}`;
+    const filename = normalizeSaveFilename(`Gestione_Dipendenti_${chosen}_${suffix}`, ".xlsx");
+    XLSX.writeFile(wb, filename, { bookType: "xlsx", compression: true });
+  } catch (err) {
+    console.error("Esportazione XLSX non riuscita:", err);
+    alert("Esportazione XLSX non riuscita: " + (err && err.message ? err.message : String(err)));
+  }
 }
 
 function executeSelectedPrintA4(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal) {
