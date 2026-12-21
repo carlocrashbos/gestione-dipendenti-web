@@ -1507,6 +1507,165 @@
   #companyNewName { width:100%; min-height:42px; font-size:16px; }
   @media (max-width:420px) { #companyChooserOverlay { padding:8px; } #companyChooserCard { max-height:88dvh; } }
 
+
+
+  /* Riepilogo economico nella scheda dipendente: mese fisso a sinistra
+     e intestazione delle colonne sempre visibile durante lo scorrimento. */
+  #empEconomicTableWrap.employee-economic-wrap {
+    position: relative;
+    max-height: 62vh;
+    max-height: min(62vh, 560px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: stable;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    isolation: isolate;
+  }
+  #empEconomicTable {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
+  }
+  #empEconomicTable th,
+  #empEconomicTable td { box-sizing: border-box; }
+  #empEconomicTable thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #e0e7ff;
+    box-shadow: 0 1px 0 var(--border);
+  }
+  #empEconomicTable thead th:first-child {
+    left: 0;
+    z-index: 8;
+    min-width: 112px;
+    width: 112px;
+    white-space: normal;
+  }
+  #empEconomicTable tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    min-width: 112px;
+    width: 112px;
+    background: #ffffff;
+    box-shadow: 1px 0 0 var(--border);
+  }
+  #empEconomicTable tbody tr.total-row td:first-child {
+    z-index: 4;
+    background: #c7d2fe !important;
+  }
+  #empEconomicTable tbody tr:hover td:first-child { filter: brightness(0.98); }
+  @media (max-width: 600px) {
+    #empEconomicTableWrap.employee-economic-wrap {
+      max-height: 58vh;
+      max-height: min(58vh, 480px);
+    }
+    #empEconomicTable thead th:first-child,
+    #empEconomicTable tbody td:first-child {
+      min-width: 96px;
+      width: 96px;
+    }
+  }
+
+  /* Registro presenze mensili: scorrimento bidirezionale con intestazioni bloccate.
+     Il contenitore dedicato evita dipendenze da scroll annidati della pagina,
+     rendendo il comportamento più stabile anche nelle WebView Android. */
+  #monthTableWrap.month-table-wrap {
+    position: relative;
+    max-height: 68vh;
+    max-height: min(68vh, 720px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: stable;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    isolation: isolate;
+  }
+  #monthTable {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
+  }
+  #monthTable th,
+  #monthTable td {
+    box-sizing: border-box;
+  }
+  #monthTable thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #e0e7ff;
+    box-shadow: 0 1px 0 var(--border);
+  }
+  #monthTable thead th:first-child {
+    left: 0;
+    z-index: 8;
+    min-width: 148px;
+    width: 148px;
+    white-space: normal;
+  }
+  #monthTable tbody td:first-child,
+  #monthTable tfoot td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    min-width: 148px;
+    width: 148px;
+    background: #ffffff;
+    box-shadow: 1px 0 0 var(--border);
+  }
+  #monthTable tbody tr.sunday td:first-child { background: var(--sunday-bg); }
+  #monthTable tbody tr.holiday td:first-child { background: var(--holiday-bg); }
+  #monthTable tbody tr:hover td:first-child { filter: brightness(0.98); }
+  #monthTable tfoot td:first-child {
+    z-index: 4;
+    background: #c7d2fe !important;
+  }
+  #monthTable .month-date-cell {
+    text-align: center;
+    white-space: normal;
+    line-height: 1.25;
+    padding: 5px 6px;
+  }
+  #monthTable .month-date-value,
+  #monthTable .month-weekday-value,
+  #monthTable .month-holiday-value {
+    display: block;
+  }
+  #monthTable .month-weekday-value {
+    margin-top: 2px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+  #monthTable .month-holiday-value {
+    margin: 3px auto 0;
+    width: fit-content;
+    max-width: 100%;
+    white-space: normal;
+  }
+  #monthTable .cell-input { min-width: 58px; }
+  @media (max-width: 600px) {
+    #monthTableWrap.month-table-wrap {
+      max-height: 66vh;
+      max-height: min(66vh, 620px);
+    }
+    #monthTable thead th:first-child,
+    #monthTable tbody td:first-child,
+    #monthTable tfoot td:first-child {
+      min-width: 132px;
+      width: 132px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1642,7 +1801,7 @@
       <p id="monthHintText" style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
         Inserisci le ore giornaliere (passi consigliati da 0,25 h). Domeniche evidenziate in rosa, festività (inclusa Pasqua calcolata automaticamente) in giallo.
       </p>
-      <div class="table-wrap">
+      <div class="table-wrap month-table-wrap" id="monthTableWrap">
         <table id="monthTable"></table>
       </div>
 
@@ -1682,8 +1841,8 @@
       <div class="form-grid" id="empAnagraficaForm" style="margin-bottom:22px;"></div>
 
       <h3 id="detailSection2Title" style="font-size:0.95rem;color:var(--primary);margin-bottom:10px;">2. Riepilogo Economico Mensile e Annuale</h3>
-      <div class="table-wrap">
-        <table>
+      <div class="table-wrap employee-economic-wrap" id="empEconomicTableWrap">
+        <table id="empEconomicTable">
           <thead>
             <tr>
               <th>MESE</th>
@@ -1801,7 +1960,6 @@
         <div class="card-header">
           <h2 id="backupCardTitle">Backup, Ripristino e Archivio Recupero</h2>
           <div class="toolbar no-print" style="margin-bottom:0;">
-            <button class="btn btn-primary" id="btnCreateSnap" onclick="createSnapshot()">Crea Snapshot Backup</button>
             <button class="btn" id="btnDownloadJson" onclick="exportAndVerifyBackup()">ESPORTA BACKUP COMPLETO</button>
             <button type="button" class="btn" id="btnImportJson" onclick="openBackupImportPicker()">
               <span id="btnImportJsonText">IMPORTA BACKUP COMPLETO</span>
@@ -1812,31 +1970,7 @@
         </div>
 
         <div class="card-header" style="margin-top:10px;margin-bottom:8px;padding-bottom:6px;">
-          <h3 id="snapListTitle" style="font-size:0.92rem;color:var(--primary);margin:0;">Snapshot Salvati</h3>
-          <div class="toolbar no-print" style="margin-bottom:0;">
-            <button type="button" id="btnSelAllSnaps" class="btn btn-sm" onclick="toggleSelectAllSnapshots(true)">Seleziona tutti</button>
-            <button type="button" id="btnDeselSnaps" class="btn btn-sm" onclick="toggleSelectAllSnapshots(false)">Deseleziona</button>
-            <button type="button" class="btn btn-sm btn-danger" id="btnDeleteSelectedSnaps" onclick="deleteSelectedSnapshots()" disabled>Elimina selezionati (0)</button>
-          </div>
-        </div>
-        <div class="table-wrap" style="margin-bottom:18px;">
-          <table>
-            <thead>
-              <tr>
-                <th class="center" style="width:42px;"><input type="checkbox" id="chkAllSnaps" onchange="toggleSelectAllSnapshots(this.checked)"></th>
-                <th id="thSnapDate">Data / Ora</th>
-                <th id="thSnapComp">Ragione Sociale</th>
-                <th id="thSnapYear">Anno</th>
-                <th id="thSnapEmp">Dipendenti</th>
-                <th id="thSnapAct" class="center">Azioni</th>
-              </tr>
-            </thead>
-            <tbody id="snapshotsBody"></tbody>
-          </table>
-        </div>
-
-        <div class="card-header" style="margin-top:10px;margin-bottom:8px;padding-bottom:6px;">
-          <h3 id="archListTitle" style="font-size:0.92rem;color:var(--primary);margin:0;">Archivio Recupero (Elementi Eliminati / Azzerati)</h3>
+          <h3 id="archListTitle" style="font-size:0.92rem;color:var(--primary);margin:0;">Archivio Recupero (Dipendenti e società eliminate)</h3>
           <div class="toolbar no-print" style="margin-bottom:0;">
             <button type="button" id="btnSelAllArch" class="btn btn-sm" onclick="toggleSelectAllArchive(true)">Seleziona tutti</button>
             <button type="button" id="btnDeselArch" class="btn btn-sm" onclick="toggleSelectAllArchive(false)">Deseleziona</button>
@@ -2349,7 +2483,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "Ripristina",
     "noSnaps": "Nessuno snapshot salvato.",
-    "archListTitle": "Archivio Recupero (Elementi Eliminati / Azzerati)",
+    "archListTitle": "Archivio Recupero (Dipendenti e società eliminate)",
+    "archDeletedCompany": "SOCIETÀ ELIMINATA",
+    "archCompanyDetail": "Anno: {year} · {count} dipendenti",
     "thArch": [
       "Data Archiviazione",
       "ID",
@@ -2723,7 +2859,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "Restore",
     "noSnaps": "No snapshots saved.",
-    "archListTitle": "Recovery Archive (Deleted / Wiped Items)",
+    "archListTitle": "Recovery Archive (Employees and deleted companies)",
+    "archDeletedCompany": "DELETED COMPANY",
+    "archCompanyDetail": "Year: {year} · {count} employees",
     "thArch": [
       "Archived Date",
       "Employee ID",
@@ -3073,7 +3211,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "Restore",
     "noSnaps": "No snapshots saved.",
-    "archListTitle": "Recovery Archive (Deleted / Wiped Items)",
+    "archListTitle": "Recovery Archive (Employees and deleted companies)",
+    "archDeletedCompany": "DELETED COMPANY",
+    "archCompanyDetail": "Year: {year} · {count} employees",
     "thArch": [
       "Archived Date",
       "Employee ID",
@@ -3435,7 +3575,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "Restaurar",
     "noSnaps": "No hay instantáneas guardadas.",
-    "archListTitle": "Archivo de Recuperación (Eliminados / Vaciados)",
+    "archListTitle": "Archivo de recuperación (empleados y empresas eliminadas)",
+    "archDeletedCompany": "EMPRESA ELIMINADA",
+    "archCompanyDetail": "Año: {year} · {count} empleados",
     "thArch": [
       "Fecha Archivo",
       "ID empleado",
@@ -3797,7 +3939,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "Restaurer",
     "noSnaps": "Aucun instantané enregistré.",
-    "archListTitle": "Archive de Récupération (Supprimés / Effacés)",
+    "archListTitle": "Archive de récupération (employés et sociétés supprimées)",
+    "archDeletedCompany": "SOCIÉTÉ SUPPRIMÉE",
+    "archCompanyDetail": "Année : {year} · {count} employés",
     "thArch": [
       "Date Archivage",
       "ID employé",
@@ -4159,7 +4303,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "恢复",
     "noSnaps": "暂无已保存快照。",
-    "archListTitle": "回收档案（已删除 / 已清空）",
+    "archListTitle": "恢复档案（员工和已删除公司）",
+    "archDeletedCompany": "已删除公司",
+    "archCompanyDetail": "年份：{year} · {count} 名员工",
     "thArch": [
       "归档日期",
       "员工编号",
@@ -4521,7 +4667,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "復元",
     "noSnaps": "スナップショットはありません。",
-    "archListTitle": "復元アーカイブ（削除・消去済み）",
+    "archListTitle": "復元アーカイブ（従業員・削除済み会社）",
+    "archDeletedCompany": "削除済み会社",
+    "archCompanyDetail": "年：{year} · 従業員 {count} 人",
     "thArch": [
       "アーカイブ日",
       "従業員ID",
@@ -4883,7 +5031,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "Przywróć",
     "noSnaps": "Brak zapisanych migawek.",
-    "archListTitle": "Archiwum Odzyskiwania (Usunięte / Wyczyszczone)",
+    "archListTitle": "Archiwum odzyskiwania (pracownicy i usunięte firmy)",
+    "archDeletedCompany": "USUNIĘTA FIRMA",
+    "archCompanyDetail": "Rok: {year} · {count} pracowników",
     "thArch": [
       "Data Archiwizacji",
       "ID pracownika",
@@ -5245,7 +5395,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "Восстановить",
     "noSnaps": "Снимков нет.",
-    "archListTitle": "Архив восстановления (Удалённые / Очищенные)",
+    "archListTitle": "Архив восстановления (сотрудники и удалённые компании)",
+    "archDeletedCompany": "УДАЛЁННАЯ КОМПАНИЯ",
+    "archCompanyDetail": "Год: {year} · сотрудников: {count}",
     "thArch": [
       "Дата архивации",
       "ID сотрудника",
@@ -5607,7 +5759,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "Wiederherstellen",
     "noSnaps": "Keine Snapshots gespeichert.",
-    "archListTitle": "Wiederherstellungsarchiv (Gelöschte / Zurückgesetzte)",
+    "archListTitle": "Wiederherstellungsarchiv (Mitarbeiter und gelöschte Firmen)",
+    "archDeletedCompany": "GELÖSCHTE FIRMA",
+    "archCompanyDetail": "Jahr: {year} · {count} Mitarbeiter",
     "thArch": [
       "Archiviert am",
       "Mitarbeiter-ID",
@@ -5969,7 +6123,9 @@ const FULL_I18N = {
     ],
     "btnRestore": "Repor",
     "noSnaps": "Nenhum ponto de restauro guardado.",
-    "archListTitle": "Arquivo de Recuperação (Itens Eliminados / Limpos)",
+    "archListTitle": "Arquivo de recuperação (funcionários e empresas eliminadas)",
+    "archDeletedCompany": "EMPRESA ELIMINADA",
+    "archCompanyDetail": "Ano: {year} · {count} funcionários",
     "thArch": [
       "Data de Arquivo",
       "ID do funcionário",
@@ -8578,7 +8734,7 @@ function renderMonthGrid() {
     `${p.monthTitlePrefix} ${p.months[mIdx]} ${state.year} (${blockLabel})`;
 
   const tbl = document.getElementById("monthTable");
-  let thead = `<thead><tr><th>${p.thDate}</th><th>${p.thDay}</th>`;
+  let thead = `<thead><tr><th class="month-date-head">${p.thDate} / ${p.thDay}</th>`;
   visibleEmps.forEach(({ emp }) => {
     thead += `<th class="num">${emp.name}<br><span style="font-weight:500;font-size:0.74rem;color:var(--muted);">${emp.id}</span></th>`;
   });
@@ -8594,11 +8750,15 @@ function renderMonthGrid() {
     const dow = dt.getDay();
     const holName = holidaysMap.get(iso);
     const rowClass = holName ? "holiday" : (dow === 0 ? "sunday" : "");
+    const fullDayName = dt.toLocaleDateString(getActiveLocale(), { weekday: "long" });
 
     let daySum = 0;
     tbody += `<tr class="${rowClass}">
-      <td><strong>${String(d).padStart(2,'0')}/${String(mIdx+1).padStart(2,'0')}/${state.year}</strong></td>
-      <td>${p.days[dow]} ${holName ? `<span class="badge badge-holiday">${holName}</span>` : (dow === 0 ? `<span class="badge badge-sunday">${p.days[0]}</span>` : "")}</td>`;
+      <td class="month-date-cell">
+        <strong class="month-date-value">${String(d).padStart(2,'0')}/${String(mIdx+1).padStart(2,'0')}/${state.year}</strong>
+        <span class="month-weekday-value">${escapeHTML(fullDayName)}</span>
+        ${holName ? `<span class="badge badge-holiday month-holiday-value">${escapeHTML(holName)}</span>` : ""}
+      </td>`;
 
     visibleEmps.forEach(({ emp, idx }, colI) => {
       const val = emp.hours[iso] !== undefined ? emp.hours[iso] : "";
@@ -8618,7 +8778,7 @@ function renderMonthGrid() {
   }
 
   tbody += `</tbody>`;
-  let tfoot = `<tfoot><tr class="total-row"><td colspan="2"><strong>${escapeHTML(p.monthSummaryTitle)} ${escapeHTML(p.months[mIdx])}</strong></td>`;
+  let tfoot = `<tfoot><tr class="total-row"><td class="month-date-cell"><strong>${escapeHTML(p.monthSummaryTitle)} ${escapeHTML(p.months[mIdx])}</strong></td>`;
   colTotals.forEach(total => {
     tfoot += `<td class="num"><strong>${total > 0 ? fmtNum(total) : ""}</strong></td>`;
   });
@@ -9126,22 +9286,8 @@ function renderSettingsAndBackup() {
   }).join("");
 
 
-  document.getElementById("snapshotsBody").innerHTML = state.snapshots.length
-    ? state.snapshots.map((s, i) => `<tr>
-        <td class="center"><input type="checkbox" class="snap-chk" value="${i}" onchange="updateSnapshotSelectionUI()"></td>
-        <td>${escapeHTML(s.createdAt)}</td>
-        <td>${escapeHTML(s.payload.company)}</td>
-        <td>${escapeHTML(s.payload.year)}</td>
-        <td>${s.payload.employees.length}</td>
-        <td class="center">
-          <button type="button" class="btn btn-sm btn-primary" onclick="restoreSnapshot(${i})">${p.btnRestore}</button>
-          <button type="button" class="btn btn-sm btn-danger" onclick="deleteSingleSnapshot(${i})">${p.btnDel}</button>
-        </td>
-      </tr>`).join("")
-    : `<tr><td colspan="6" style="color:var(--muted);">${p.noSnaps}</td></tr>`;
-  updateSnapshotSelectionUI();
 
-  document.getElementById("archiveBody").innerHTML = state.archive.length
+  const employeeArchiveRows = state.archive.length
     ? state.archive.map((a, i) => {
         const dObj = a.data || {};
         const archId = dObj.id || dObj.employeeId || "—";
@@ -9159,7 +9305,30 @@ function renderSettingsAndBackup() {
         </td>
       </tr>`;
       }).join("")
-    : `<tr><td colspan="7" style="color:var(--muted);">${p.noArchive}</td></tr>`;
+    : "";
+  const deletedCompanyRows = (Array.isArray(state.snapshots) ? state.snapshots : [])
+    .map((snap, i) => ({ snap, i }))
+    .filter(x => x.snap && x.snap.payload && x.snap.payload.deletedCompanySnapshot)
+    .map(({ snap, i }) => {
+      const payload = snap.payload || {};
+      const companyName = String(payload.company || "SOCIETÀ");
+      const employeeCount = Array.isArray(payload.employees) ? payload.employees.length : 0;
+      const detail = String(p.archCompanyDetail || "Anno: {year} · {count} dipendenti").replace("{year}", String(payload.year || "—")).replace("{count}", String(employeeCount));
+      return `<tr class="deleted-company-recovery-row">
+        <td class="center">—</td>
+        <td>${escapeHTML(snap.createdAt || "—")}</td>
+        <td>—</td>
+        <td><strong>${escapeHTML(companyName)}</strong></td>
+        <td>${escapeHTML(p.archDeletedCompany || "SOCIETÀ ELIMINATA")}</td>
+        <td>${escapeHTML(detail)}</td>
+        <td class="center">
+          <button type="button" class="btn btn-sm btn-success" onclick="restoreDeletedCompanyFromArchive(${i})">${p.btnRecover}</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteDeletedCompanyFromArchive(${i})">${p.btnDelDef}</button>
+        </td>
+      </tr>`;
+    }).join("");
+  document.getElementById("archiveBody").innerHTML = employeeArchiveRows + deletedCompanyRows ||
+    `<tr><td colspan="7" style="color:var(--muted);">${p.noArchive}</td></tr>`;
   updateArchiveSelectionUI();
 }
 
@@ -9198,39 +9367,6 @@ function commitStateMutation(mutator, successCallback, failureMessage) {
   }
 }
 
-function createSnapshot() {
-  return commitStateMutation(() => {
-    const copy = safeClone(state);
-    delete copy.snapshots;
-    state.snapshots = Array.isArray(state.snapshots) ? state.snapshots : [];
-    state.snapshots.unshift({
-      createdAt: new Date().toLocaleString(getActiveLocale()),
-      payload: copy
-    });
-  }, () => renderSettingsAndBackup(), "Snapshot non creato: il salvataggio non è riuscito. I dati precedenti sono stati mantenuti.");
-}
-
-function updateSnapshotSelectionUI() {
-  const p = getLangPack(activeLangCode);
-  const chks = Array.from(document.querySelectorAll(".snap-chk"));
-  const checkedCount = chks.filter(c => c.checked).length;
-  const btn = document.getElementById("btnDeleteSelectedSnaps");
-  const chkAll = document.getElementById("chkAllSnaps");
-  if (btn) {
-    btn.textContent = `${p.btnDelSel} (${checkedCount})`;
-    btn.disabled = checkedCount === 0;
-  }
-  if (chkAll) {
-    chkAll.checked = chks.length > 0 && checkedCount === chks.length;
-    chkAll.indeterminate = checkedCount > 0 && checkedCount < chks.length;
-  }
-}
-
-function toggleSelectAllSnapshots(checked) {
-  document.querySelectorAll(".snap-chk").forEach(c => { c.checked = checked; });
-  updateSnapshotSelectionUI();
-}
-
 function deleteSingleSnapshot(idx) {
   const snap = state.snapshots[idx];
   if (!snap) return false;
@@ -9238,44 +9374,6 @@ function deleteSingleSnapshot(idx) {
   return commitStateMutation(() => {
     state.snapshots.splice(idx, 1);
   }, () => renderSettingsAndBackup(), "Eliminazione snapshot annullata: impossibile salvare la modifica.");
-}
-
-function deleteSelectedSnapshots() {
-  const indices = Array.from(document.querySelectorAll(".snap-chk:checked"))
-    .map(c => parseInt(c.value, 10))
-    .filter(n => !isNaN(n) && Array.isArray(state.snapshots) && !!state.snapshots[n]);
-  if (!indices.length) return;
-  const msg = indices.length === 1
-    ? tAlert("confirmDelSelSnap1")
-    : tAlert("confirmDelSelSnapN", { n: indices.length });
-  if (!confirm(msg)) return;
-
-  // Operazione transazionale: non lasciare la memoria dell'app diversa
-  // dall'archivio persistente se il salvataggio viene rifiutato.
-  const previousState = safeClone(state);
-  const previousStoreRaw = localStorage.getItem(MULTI_COMPANY_STORE_KEY);
-  const previousMainRaw = typeof STORAGE_KEY !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
-  const toRemove = new Set(indices);
-  state.snapshots = state.snapshots.filter((_, idx) => !toRemove.has(idx));
-
-  if (saveState() === false) {
-    state = safeClone(previousState);
-    try {
-      if (previousStoreRaw === null) localStorage.removeItem(MULTI_COMPANY_STORE_KEY);
-      else localStorage.setItem(MULTI_COMPANY_STORE_KEY, previousStoreRaw);
-      if (typeof STORAGE_KEY !== "undefined") {
-        if (previousMainRaw === null) localStorage.removeItem(STORAGE_KEY);
-        else localStorage.setItem(STORAGE_KEY, previousMainRaw);
-      }
-    } catch (rollbackError) {
-      console.error("Rollback eliminazione snapshot non riuscito:", rollbackError);
-      alert("ATTENZIONE: eliminazione snapshot non salvata e ripristino automatico non riuscito. Esporta subito un backup.");
-      return;
-    }
-    alert("Eliminazione snapshot annullata: non è stato possibile salvare le modifiche. Gli snapshot precedenti sono stati ripristinati.");
-    return;
-  }
-  renderSettingsAndBackup();
 }
 
 function restoreSnapshot(idx) {
@@ -9376,6 +9474,18 @@ function restoreSnapshot(idx) {
     if (typeof refreshAll === "function") refreshAll();
     return false;
   }
+}
+
+function restoreDeletedCompanyFromArchive(snapshotIndex) {
+  const snap = Array.isArray(state.snapshots) ? state.snapshots[snapshotIndex] : null;
+  if (!snap || !snap.payload || !snap.payload.deletedCompanySnapshot) return false;
+  return restoreSnapshot(snapshotIndex);
+}
+
+function deleteDeletedCompanyFromArchive(snapshotIndex) {
+  const snap = Array.isArray(state.snapshots) ? state.snapshots[snapshotIndex] : null;
+  if (!snap || !snap.payload || !snap.payload.deletedCompanySnapshot) return false;
+  return deleteSingleSnapshot(snapshotIndex);
 }
 
 function updateArchiveSelectionUI() {
@@ -11580,26 +11690,6 @@ function applyFullTranslations(code) {
   setText("thHolDay", p.thHol[2]);
 
   setText("backupCardTitle", p.backupCardTitle);
-  setText("btnCreateSnap", p.btnCreateSnap);
-  setText("btnDownloadJson", p.btnDownloadJson);
-  setText("btnImportJsonText", p.btnImportJson);
-  setText("btnResetDemo", p.btnResetDemo);
-  setText("snapListTitle", p.snapListTitle);
-  setText("btnSelAllSnaps", p.btnSelAll);
-  setText("btnDeselSnaps", p.btnDesel);
-  const snapDeleteBtn = document.getElementById("btnDeleteSelectedSnaps");
-  if (snapDeleteBtn) {
-    const n = (snapDeleteBtn.textContent.match(/\((\d+)\)/) || [,"0"])[1];
-    snapDeleteBtn.textContent = `${p.btnDelSel} (${n})`;
-  }
-  const chkAllSnaps = document.getElementById("chkAllSnaps");
-  if (chkAllSnaps) chkAllSnaps.title = p.btnSelAll;
-  setText("thSnapDate", p.thSnap[0]);
-  setText("thSnapComp", p.thSnap[1]);
-  setText("thSnapYear", p.thSnap[2]);
-  setText("thSnapEmp", p.thSnap[3]);
-  setText("thSnapAct", p.thSnap[4]);
-
   setText("archListTitle", p.archListTitle);
   setText("btnSelAllArch", p.btnSelAll);
   setText("btnDeselArch", p.btnDesel);
@@ -13958,7 +14048,7 @@ function renameOrSwitchCompanyFromInput(rawInputValue) {
 }
 
 
-function showSnapshotsInSettingsTab() {
+function showRecoveryArchiveInSettingsTab() {
   const settingsBtn = document.querySelector('nav button[data-tab="tab-impostazioni"]');
   const settingsPanel = document.getElementById("tab-impostazioni");
   if (settingsBtn && settingsPanel) {
@@ -13972,7 +14062,7 @@ function showSnapshotsInSettingsTab() {
   if (typeof renderSettingsAndBackup === "function") renderSettingsAndBackup();
 
   setTimeout(() => {
-    const targetEl = document.getElementById("snapListTitle") || document.getElementById("snapshotsBody");
+    const targetEl = document.getElementById("archListTitle") || document.getElementById("archiveBody");
     if (targetEl && typeof targetEl.scrollIntoView === "function") {
       targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
@@ -14081,12 +14171,12 @@ async function deleteCompanyBucketWithSnapshot(targetCompanyKey) {
   const preDeleteActiveKey = activeCompanyKey;
   const preDeleteMainRaw = typeof STORAGE_KEY !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
 
-  if (!confirm(`Eliminare la società "${companyDisplayName}"? Verrà conservato uno snapshot interno, senza creare un backup esterno.`)) {
+  if (!confirm(`Eliminare la società "${companyDisplayName}"? La società sarà conservata nell'Archivio Recupero e potrai ripristinarla in seguito.`)) {
     renderCompanySwitcherUI();
     return;
   }
 
-  // Crea uno snapshot autonomo della società eliminata e lo conserva nel profilo che rimane.
+  // Conserva una copia autonoma della società eliminata nell’archivio globale di recupero.
   const snapSource = safeClone(bucketToRemove);
   const deletionSnapshot = {
     createdAt: new Date().toLocaleString(typeof getActiveLocale === "function" ? getActiveLocale() : "it-IT"),
@@ -14096,8 +14186,8 @@ async function deleteCompanyBucketWithSnapshot(targetCompanyKey) {
       employees: Array.isArray(snapSource.employees) ? safeClone(snapSource.employees) : [],
       archive: Array.isArray(snapSource.archive) ? safeClone(snapSource.archive) : [],
       nextEmployeeIdNumber: Math.max(1, parseInt(bucketToRemove.nextEmployeeIdNumber, 10) || 1),
-      // Gli snapshot precedenti sono conservati nell'archivio globale separato.
-      // Non vanno copiati dentro il nuovo snapshot: causerebbe annidamenti e duplicazioni.
+      // Le voci di recupero precedenti restano nell’archivio globale separato.
+      // Non vanno copiate dentro questa voce: causerebbe annidamenti e duplicazioni.
       deletionReason: "delete_company_from_menu",
       deletedCompanySnapshot: true
     }
@@ -14106,7 +14196,7 @@ async function deleteCompanyBucketWithSnapshot(targetCompanyKey) {
   const currentKey = resolveCompanyStorageKey(activeCompanyKey || "__DEFAULT__", mapStore);
   const deletingActive = keyToRemove === currentKey;
 
-  // Raccoglie TUTTI gli snapshot già esistenti prima di rimuovere il bucket.
+  // Raccoglie tutte le voci di recupero già esistenti prima di rimuovere il contenitore.
   // In questo modo, eliminando in successione anche l'ultima società rimasta,
   // gli snapshot precedenti non vengono persi insieme al bucket che li ospitava.
   // Unifica gli snapshot di tutti i bucket e appiattisce gli eventuali
@@ -14128,7 +14218,7 @@ async function deleteCompanyBucketWithSnapshot(targetCompanyKey) {
   }
 
   const nextBucket = mapStore.companies[nextKey];
-  // Il nuovo snapshot viene aggiunto in testa; tutti i precedenti restano in archivio.
+  // La nuova voce viene aggiunta in testa; tutte le precedenti restano nell’archivio.
   const deletionSignature = JSON.stringify(deletionSnapshot);
   if (!seenSnapshots.has(deletionSignature)) allSnapshots.unshift(deletionSnapshot);
   // Archivio snapshot centralizzato: non duplicare lo stesso elenco in ogni
@@ -14173,7 +14263,7 @@ async function deleteCompanyBucketWithSnapshot(targetCompanyKey) {
         else localStorage.setItem(STORAGE_KEY, preDeleteMainRaw);
       }
     } catch (rollbackError) { console.error("Rollback eliminazione società non riuscito:", rollbackError); }
-    alert("Snapshot non salvato: eliminazione annullata. I dati della società sono stati mantenuti.");
+    alert("Archivio di recupero non salvato: eliminazione annullata. I dati della società sono stati mantenuti.");
     if (typeof renderCompanySwitcherUI === "function") renderCompanySwitcherUI();
     return false;
   }
@@ -14181,8 +14271,8 @@ async function deleteCompanyBucketWithSnapshot(targetCompanyKey) {
   if (detYear) { delete detYear.dataset.cleared; detYear.dataset.manualYear = ""; detYear.value = state.year ?? ""; }
   if (typeof refreshAll === "function") refreshAll();
   else renderCompanySwitcherUI();
-  showSnapshotsInSettingsTab();
-  alert(`Società "${companyDisplayName}" eliminata. Snapshot conservato in Impostazioni.`);
+  showRecoveryArchiveInSettingsTab();
+  alert(`Società "${companyDisplayName}" eliminata. Puoi recuperarla da Impostazioni > Archivio Recupero.`);
   return true;
 }
 
