@@ -2030,6 +2030,10 @@
         <span><strong id="lblLicMobileSlot">Slot 1 — Smartphone Android:</strong></span>
         <span id="licMobileSlotStatus" class="lic-slot-badge lic-slot-free">Disponibile (0/1)</span>
       </div>
+      <div class="lic-info-row">
+        <span><strong id="lblLicPcSlot">Slot 2 — PC Fisso / Portatile:</strong></span>
+        <span id="licPcSlotStatus" class="lic-slot-badge lic-slot-free">Disponibile (0/1)</span>
+      </div>
     </div>
 
     <div id="licClientActions" style="display:flex;flex-direction:column;gap:7px;">
@@ -10849,6 +10853,18 @@ function buildStandaloneA4Document(htmlContent) {
     word-break: break-word;
   }
   .a4-eco-table th { background: #e0e7ff; color: #1e1b4b; font-weight: 800; }
+
+
+/* Allineamento preciso del selettore lingua con il campo Anno */
+@media (max-width: 900px) {
+  .top-action-row #btnLangSwitch {
+    flex: 0 0 92px !important;
+    width: 92px !important;
+    min-width: 92px !important;
+    max-width: 92px !important;
+    box-sizing: border-box !important;
+  }
+}
 </style>
 </head>
 <body>${htmlContent}
@@ -11912,6 +11928,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "Aggiorna Password Amministratore",
     "admConfirmResetMobile": "Azzerare lo slot Smartphone Android associato?",
     "admAlertResetMobile": "Slot Smartphone Android azzerato."
+  ,
+    "pcSlotLbl": "Slot 2 — PC Fisso / Portatile:",
+    "typePc": "PC Fisso / Portatile",
+    "bindBtnPc": "Associa Questo PC Fisso / Portatile",
+    "errPcOccupied": "Accesso bloccato: lo slot PC Fisso / Portatile è già associato ad un altro computer ({id}). È consentito 1 solo PC Fisso o Portatile.",
+    "errBindPcBusy": "Slot PC Fisso / Portatile già associato a un altro computer.",
+    "admSlotPc": "Slot PC Fisso / Portatile:",
+    "admResetPc": "Azzera Slot PC",
+    "admConfirmResetPc": "Azzerare lo slot PC Fisso / Portatile associato?",
+    "admAlertResetPc": "Slot PC Fisso / Portatile azzerato."
   },
   "en": {
     "sysNoFolderSupport": "Your browser does not support direct folder selection: use the 'Or Select File (.txt)' button.",
@@ -11965,6 +11991,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "Update Administrator Password",
     "admConfirmResetMobile": "Reset the bound Android Smartphone slot?",
     "admAlertResetMobile": "Android Smartphone slot reset."
+  ,
+    "pcSlotLbl": "Slot 2 — Desktop / Laptop PC:",
+    "typePc": "Desktop / Laptop PC",
+    "bindBtnPc": "Bind This Desktop / Laptop PC",
+    "errPcOccupied": "Access blocked: the Desktop / Laptop PC slot is already bound to another computer ({id}). Only 1 Desktop or Laptop PC is allowed.",
+    "errBindPcBusy": "Desktop / Laptop PC slot is already bound to another computer.",
+    "admSlotPc": "Desktop / Laptop PC Slot:",
+    "admResetPc": "Reset PC Slot",
+    "admConfirmResetPc": "Reset the bound Desktop / Laptop PC slot?",
+    "admAlertResetPc": "Desktop / Laptop PC slot reset."
   },
   "en-us": {
     "sysNoFolderSupport": "Your browser does not support direct folder selection: use the 'Or Select File (.txt)' button.",
@@ -12018,6 +12054,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "Update Administrator Password",
     "admConfirmResetMobile": "Reset the bound Android Smartphone slot?",
     "admAlertResetMobile": "Android Smartphone slot reset."
+  ,
+    "pcSlotLbl": "Slot 2 — Desktop / Laptop PC:",
+    "typePc": "Desktop / Laptop PC",
+    "bindBtnPc": "Bind This Desktop / Laptop PC",
+    "errPcOccupied": "Access blocked: the Desktop / Laptop PC slot is already bound to another computer ({id}). Only 1 Desktop or Laptop PC is allowed.",
+    "errBindPcBusy": "Desktop / Laptop PC slot is already bound to another computer.",
+    "admSlotPc": "Desktop / Laptop PC Slot:",
+    "admResetPc": "Reset PC Slot",
+    "admConfirmResetPc": "Reset the bound Desktop / Laptop PC slot?",
+    "admAlertResetPc": "Desktop / Laptop PC slot reset."
   },
   "es": {
     "sysNoFolderSupport": "El navegador no admite la selección directa de carpeta: usa el botón 'O Seleccionar Archivo (.txt)'.",
@@ -12071,6 +12117,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "Actualizar Contraseña Administrador",
     "admConfirmResetMobile": "¿Restablecer la ranura Smartphone Android vinculada?",
     "admAlertResetMobile": "Ranura Smartphone Android restablecida."
+  ,
+    "pcSlotLbl": "Ranura 2 — PC Sobremesa / Portátil:",
+    "typePc": "PC de Sobremesa / Portátil",
+    "bindBtnPc": "Vincular Este PC Sobremesa / Portátil",
+    "errPcOccupied": "Acceso bloqueado: la ranura PC Sobremesa / Portátil ya está vinculada a otro equipo ({id}). Solo se permite 1 PC.",
+    "errBindPcBusy": "La ranura PC Sobremesa / Portátil ya está vinculada a otro equipo.",
+    "admSlotPc": "Ranura PC Sobremesa / Portátil:",
+    "admResetPc": "Restablecer Ranura PC",
+    "admConfirmResetPc": "¿Restablecer la ranura PC vinculada?",
+    "admAlertResetPc": "Ranura PC restablecida."
   },
   "fr": {
     "sysNoFolderSupport": "Votre navigateur ne prend pas en charge la sélection directe de dossier : utilisez le bouton 'Ou Sélectionner Fichier (.txt)'.",
@@ -12124,6 +12180,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "Mettre à jour Mot de Passe Admin",
     "admConfirmResetMobile": "Réinitialiser l'emplacement Smartphone Android associé ?",
     "admAlertResetMobile": "Emplacement Smartphone Android réinitialisé."
+  ,
+    "pcSlotLbl": "Emplacement 2 — PC Fixe / Portable :",
+    "typePc": "PC Fixe / Portable",
+    "bindBtnPc": "Associer Ce PC Fixe / Portable",
+    "errPcOccupied": "Accès bloqué : l'emplacement PC Fixe / Portable est déjà associé à un autre ordinateur ({id}). 1 seul PC autorisé.",
+    "errBindPcBusy": "L'emplacement PC Fixe / Portable est déjà associé à un autre ordinateur.",
+    "admSlotPc": "Emplacement PC Fixe / Portable :",
+    "admResetPc": "Réinitialiser Emplacement PC",
+    "admConfirmResetPc": "Réinitialiser l'emplacement PC associé ?",
+    "admAlertResetPc": "Emplacement PC réinitialisé."
   },
   "zh": {
     "sysNoFolderSupport": "当前浏览器不支持直接选择文件夹：请使用“或选择文件 (.txt)”按钮。",
@@ -12177,6 +12243,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "更新管理员密码",
     "admConfirmResetMobile": "确定重置已绑定的 Android 智能手机插槽吗？",
     "admAlertResetMobile": "Android 智能手机插槽已重置。"
+  ,
+    "pcSlotLbl": "插槽 2 — 台式机 / 笔记本电脑：",
+    "typePc": "台式机 / 笔记本电脑",
+    "bindBtnPc": "绑定此台式机 / 笔记本电脑",
+    "errPcOccupied": "访问受限：台式机 / 笔记本电脑插槽已绑定到另一台电脑 ({id})。仅允许 1 台电脑。",
+    "errBindPcBusy": "台式机 / 笔记本电脑插槽已绑定到另一台电脑。",
+    "admSlotPc": "台式机 / 笔记本电脑插槽：",
+    "admResetPc": "重置电脑插槽",
+    "admConfirmResetPc": "确定重置已绑定的台式机 / 笔记本电脑插槽吗？",
+    "admAlertResetPc": "台式机 / 笔记本电脑插槽已重置。"
   },
   "ja": {
     "sysNoFolderSupport": "お使いのブラウザはフォルダの直接選択に対応していません：「またはファイルを選択 (.txt)」を使用してください。",
@@ -12230,6 +12306,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "管理者パスワードを更新",
     "admConfirmResetMobile": "登録済みのAndroidスマートフォンスロットをリセットしますか？",
     "admAlertResetMobile": "Androidスマートフォンスロットをリセットしました。"
+  ,
+    "pcSlotLbl": "スロット 2 — デスクトップ / ノートPC：",
+    "typePc": "デスクトップ / ノートPC",
+    "bindBtnPc": "このデスクトップ / ノートPCを登録",
+    "errPcOccupied": "アクセス制限：PCスロットは既に別のコンピュータ ({id}) に登録されています。登録可能なのは1台のみです。",
+    "errBindPcBusy": "PCスロットは既に別のコンピュータに登録されています。",
+    "admSlotPc": "デスクトップ / ノートPCスロット：",
+    "admResetPc": "PCスロットをリセット",
+    "admConfirmResetPc": "登録済みのPCスロットをリセットしますか？",
+    "admAlertResetPc": "PCスロットをリセットしました。"
   },
   "pl": {
     "sysNoFolderSupport": "Przeglądarka nie obsługuje bezpośredniego wyboru folderu: użyj przycisku 'Lub Wybierz Plik (.txt)'.",
@@ -12283,6 +12369,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "Zaktualizuj Hasło Administratora",
     "admConfirmResetMobile": "Wyzerować przypisany slot Smartfon Android?",
     "admAlertResetMobile": "Slot Smartfon Android został wyzerowany."
+  ,
+    "pcSlotLbl": "Slot 2 — Komputer Stacjonarny / Laptop:",
+    "typePc": "Komputer Stacjonarny / Laptop",
+    "bindBtnPc": "Powiąż Ten Komputer Stacjonarny / Laptop",
+    "errPcOccupied": "Dostęp zablokowany: slot Komputer Stacjonarny / Laptop jest już przypisany do innego komputera ({id}). Dozwolony jest tylko 1 komputer.",
+    "errBindPcBusy": "Slot Komputer Stacjonarny / Laptop jest już przypisany do innego komputera.",
+    "admSlotPc": "Slot Komputer Stacjonarny / Laptop:",
+    "admResetPc": "Wyczyść Slot PC",
+    "admConfirmResetPc": "Wyzerować przypisany slot Komputer Stacjonarny / Laptop?",
+    "admAlertResetPc": "Slot Komputer Stacjonarny / Laptop został wyzerowany."
   },
   "ru": {
     "sysNoFolderSupport": "Браузер не поддерживает прямой выбор папки: используйте кнопку «Или выбрать файл (.txt)».",
@@ -12336,6 +12432,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "Обновить пароль администратора",
     "admConfirmResetMobile": "Сбросить привязанный слот смартфона Android?",
     "admAlertResetMobile": "Слот смартфона Android сброшен."
+  ,
+    "pcSlotLbl": "Слот 2 — Настольный ПК / Ноутбук:",
+    "typePc": "Настольный ПК / Ноутбук",
+    "bindBtnPc": "Привязать этот ПК / ноутбук",
+    "errPcOccupied": "Доступ заблокирован: слот ПК / ноутбука уже привязан к другому компьютеру ({id}). Разрешён только 1 ПК.",
+    "errBindPcBusy": "Слот ПК / ноутбука уже привязан к другому компьютеру.",
+    "admSlotPc": "Слот настольного ПК / ноутбука:",
+    "admResetPc": "Сбросить слот ПК",
+    "admConfirmResetPc": "Сбросить привязанный слот ПК / ноутбука?",
+    "admAlertResetPc": "Слот ПК / ноутбука сброшен."
   },
   "de": {
     "sysNoFolderSupport": "Ihr Browser unterstützt keine direkte Ordnerauswahl: Bitte verwenden Sie 'Oder Datei auswählen (.txt)'.",
@@ -12389,6 +12495,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "Administrator-Passwort aktualisieren",
     "admConfirmResetMobile": "Verknüpften Android-Smartphone-Steckplatz zurücksetzen?",
     "admAlertResetMobile": "Android-Smartphone-Steckplatz zurückgesetzt."
+  ,
+    "pcSlotLbl": "Steckplatz 2 — Desktop-PC / Laptop:",
+    "typePc": "Desktop-PC / Laptop",
+    "bindBtnPc": "Diesen Desktop-PC / Laptop verknüpfen",
+    "errPcOccupied": "Zugriff gesperrt: Der PC-/Laptop-Steckplatz ist bereits mit einem anderen Computer ({id}) verknüpft. Es ist nur 1 PC erlaubt.",
+    "errBindPcBusy": "Der PC-/Laptop-Steckplatz ist bereits mit einem anderen Computer verknüpft.",
+    "admSlotPc": "Desktop-PC / Laptop-Steckplatz:",
+    "admResetPc": "PC-Steckplatz zurücksetzen",
+    "admConfirmResetPc": "Verknüpften PC-/Laptop-Steckplatz zurücksetzen?",
+    "admAlertResetPc": "PC-/Laptop-Steckplatz zurückgesetzt."
   },
   "pt": {
     "sysNoFolderSupport": "O navegador não suporta a abertura direta de pastas: utilize o botão 'Ou Selecionar Ficheiro (.txt)' ao lado.",
@@ -12442,6 +12558,16 @@ const LIC_GATE_I18N = {
     "admUpdatePwdBtn": "Atualizar Palavra-passe de Administrador",
     "admConfirmResetMobile": "Limpar o espaço de Smartphone Android associado?",
     "admAlertResetMobile": "Espaço de Smartphone Android limpo."
+  ,
+    "pcSlotLbl": "Espaço 2 — PC Fixo / Portátil:",
+    "typePc": "PC Fixo / Portátil",
+    "bindBtnPc": "Associar Este PC Fixo / Portátil",
+    "errPcOccupied": "Acesso bloqueado: o espaço de PC Fixo / Portátil já está associado a outro computador ({id}). É permitido apenas 1 PC Fixo ou Portátil.",
+    "errBindPcBusy": "Espaço de PC Fixo / Portátil já associado a outro computador.",
+    "admSlotPc": "Espaço PC Fixo / Portátil:",
+    "admResetPc": "Limpar Espaço PC",
+    "admConfirmResetPc": "Limpar o espaço de PC Fixo / Portátil associado?",
+    "admAlertResetPc": "Espaço de PC Fixo / Portátil limpo."
   }
 };
 
@@ -12537,18 +12663,9 @@ function toggleAdminRecovery() {
 
 function detectDeviceCategory() {
   const ua = (navigator.userAgent || "").toLowerCase();
-  const isAndroid = /android/.test(ua);
-  if (isAndroid) {
-    return "android_smartphone";
-  }
-  const isOtherMobileOrTablet = /iphone|ipad|ipod|windows phone|blackberry|symbian|webos/.test(ua);
-  if (isOtherMobileOrTablet) {
-    return "unsupported_device";
-  }
-  const isDesktopOrLaptop = /windows nt|macintosh|mac os x|linux x86_64|linux i686|x11|cros/.test(ua) || !/mobile|tablet/.test(ua);
-  if (isDesktopOrLaptop) {
-    return "pc_blocked";
-  }
+  if (/android/.test(ua)) return "android_smartphone";
+  if (/iphone|ipad|ipod|windows phone|blackberry|symbian|webos/.test(ua)) return "unsupported_device";
+  if (/windows nt|macintosh|mac os x|linux x86_64|linux i686|x11|cros/.test(ua) || !/mobile|tablet/.test(ua)) return "pc_desktop_laptop";
   return "unsupported_device";
 }
 
@@ -12574,21 +12691,16 @@ function computeHardwareSignature() {
 
 function getOrCreateDeviceId() {
   const cat = detectDeviceCategory();
-  const prefix = cat === "android_smartphone" ? "AND" : (cat === "pc_blocked" ? "PC-BLOCKED" : "DEV");
+  const prefix = cat === "android_smartphone" ? "AND" : (cat === "pc_desktop_laptop" ? "PC" : "DEV");
   const hwSig = computeHardwareSignature();
   let stored = "";
-  try {
-    stored = localStorage.getItem(DEV_FP_STORAGE_KEY) || "";
-  } catch (e) {}
-  if (stored && stored.startsWith("AND-")) {
-    return stored;
-  }
+  try { stored = localStorage.getItem(DEV_FP_STORAGE_KEY) || ""; } catch (e) {}
+  if ((cat === "android_smartphone" && stored.startsWith("AND-")) ||
+      (cat === "pc_desktop_laptop" && stored.startsWith("PC-"))) return stored;
   const rnd = Math.random().toString(36).substring(2, 7).toUpperCase();
   const newId = `${prefix}-${hwSig}-${rnd}`;
-  if (cat === "android_smartphone") {
-    try {
-      localStorage.setItem(DEV_FP_STORAGE_KEY, newId);
-    } catch (e) {}
+  if (cat === "android_smartphone" || cat === "pc_desktop_laptop") {
+    try { localStorage.setItem(DEV_FP_STORAGE_KEY, newId); } catch (e) {}
   }
   return newId;
 }
@@ -12601,38 +12713,34 @@ function loadLicenseRegistry() {
       return {
         androidDeviceId: parsed.androidDeviceId || parsed.mobileDeviceId || "",
         androidBoundAt: parsed.androidBoundAt || parsed.mobileBoundAt || "",
+        pcDeviceId: parsed.pcDeviceId || "",
+        pcBoundAt: parsed.pcBoundAt || "",
         sysHash: parsed.sysHash || DEFAULT_SYS_HASH,
-        activationKey: parsed.activationKey || ""
+        activationKey: parsed.activationKey || "",
+        upgradedFromLegacy: Boolean(parsed.upgradedFromLegacy)
       };
     }
   } catch (e) {}
-  return {
-    androidDeviceId: "",
-    androidBoundAt: "",
-    sysHash: DEFAULT_SYS_HASH,
-    activationKey: ""
-  };
+  return {androidDeviceId:"",androidBoundAt:"",pcDeviceId:"",pcBoundAt:"",sysHash:DEFAULT_SYS_HASH,activationKey:"",upgradedFromLegacy:false};
 }
 
 function saveLicenseRegistry(reg) {
   try {
     localStorage.setItem(LIC_REGISTRY_KEY, JSON.stringify({
-      androidDeviceId: reg.androidDeviceId || "",
-      androidBoundAt: reg.androidBoundAt || "",
-      sysHash: reg.sysHash || DEFAULT_SYS_HASH,
-      activationKey: reg.activationKey || "",
-      upgradedFromLegacy: Boolean(reg.upgradedFromLegacy)
+      androidDeviceId:reg.androidDeviceId||"", androidBoundAt:reg.androidBoundAt||"",
+      pcDeviceId:reg.pcDeviceId||"", pcBoundAt:reg.pcBoundAt||"",
+      sysHash:reg.sysHash||DEFAULT_SYS_HASH, activationKey:reg.activationKey||"",
+      upgradedFromLegacy:Boolean(reg.upgradedFromLegacy)
     }));
-  } catch (e) {}
+  } catch(e) {}
 }
 
 function isCurrentDeviceAuthorized(reg) {
   if (elevatedSessionActive) return true;
-  const cat = detectDeviceCategory();
-  const devId = getOrCreateDeviceId();
-  if (cat === "android_smartphone") {
-    return Boolean(reg.androidDeviceId && reg.androidDeviceId === devId);
-  }
+  const cat=detectDeviceCategory(), devId=getOrCreateDeviceId();
+  // La licenza consente un solo dispositivo complessivo: smartphone OPPURE PC.
+  if (cat==="android_smartphone") return Boolean(reg.androidDeviceId===devId && !reg.pcDeviceId);
+  if (cat==="pc_desktop_laptop") return Boolean(reg.pcDeviceId===devId && !reg.androidDeviceId);
   return false;
 }
 
@@ -12670,7 +12778,24 @@ function applyLicenseGateTranslations(code) {
   setTxt("licGateAppTitle", fp.defaultAppTitle || "GESTIONE DIPENDENTI");
   setTxt("lblLicGateLang", lp.langLabel);
   setTxt("licGateTitle", lp.title);
-  setTxt("licGateSub", lp.sub);
+  const detectedCategory = detectDeviceCategory();
+  const pcLicenseSubtitles = {
+    it: "Licenza personale: 1 PC fisso o portatile",
+    en: "Personal License: 1 Desktop or Laptop PC",
+    "en-us": "Personal License: 1 Desktop or Laptop PC",
+    es: "Licencia personal: 1 PC de sobremesa o portátil",
+    fr: "Licence personnelle : 1 PC fixe ou portable",
+    zh: "个人授权：仅限 1 台台式电脑或笔记本电脑",
+    ja: "個人ライセンス：デスクトップまたはノートPC 1台",
+    pl: "Licencja osobista: 1 komputer stacjonarny lub laptop",
+    ru: "Персональная лицензия: 1 настольный компьютер или ноутбук",
+    de: "Persönliche Lizenz: 1 Desktop-PC oder Laptop",
+    pt: "Licença pessoal: 1 PC de secretária ou portátil"
+  };
+  const subtitle = detectedCategory === "pc_desktop_laptop"
+    ? (pcLicenseSubtitles[String(code || "it").toLowerCase()] || pcLicenseSubtitles.en)
+    : lp.sub;
+  setTxt("licGateSub", subtitle);
   setTxt("lblLicDetectedType", lp.detectedTypeLbl);
   setTxt("lblLicCurrentId", lp.currentIdLbl);
   setTxt("lblLicMobileSlot", lp.mobileSlotLbl);
@@ -12697,6 +12822,8 @@ function applyLicenseGateTranslations(code) {
   const tech = getLicTechUiPack(code);
   const sysPwdLabel = document.querySelector('label[for="sysPwdInput"]');
   const recoveryBox = document.getElementById("adminRecoveryBox");
+  const pcSlotLabel = document.getElementById("lblLicPcSlot");
+  if (pcSlotLabel) pcSlotLabel.textContent = lp.pcSlotLbl || "Slot 2 — PC Fisso / Portatile:";
   const recoveryInputs = [
     ["adminRecoveryKeyInput", tech.recoveryKey],
     ["adminNewPwdInput", tech.newPwd],
@@ -12717,75 +12844,57 @@ function applyLicenseGateTranslations(code) {
 }
 
 function updateLicenseGateUI() {
-  const reg = loadLicenseRegistry();
-  const devId = getOrCreateDeviceId();
-  const cat = detectDeviceCategory();
-  const anyBound = Boolean(reg.androidDeviceId);
-  const lp = getLicGatePack(activeLangCode);
+  const reg=loadLicenseRegistry(), devId=getOrCreateDeviceId(), cat=detectDeviceCategory();
+  const anyBound=Boolean(reg.androidDeviceId||reg.pcDeviceId), lp=getLicGatePack(activeLangCode);
+  if(anyBound&&!elevatedSessionActive) purgeElevatedDomReferences();
+  const gate=document.getElementById("deviceLicenseGate"); if(!gate)return;
+  if(isCurrentDeviceAuthorized(reg)){gate.classList.remove("open");renderElevatedPanelIfActive();return;}
+  gate.classList.add("open");applyLicenseGateTranslations(activeLangCode);
 
-  if (anyBound && !elevatedSessionActive) {
-    purgeElevatedDomReferences();
+  const isAndroid=cat==="android_smartphone", isPc=cat==="pc_desktop_laptop";
+  const detected=document.getElementById("licDetectedType");
+  if(detected) detected.textContent=isAndroid?lp.typeAndroid:(isPc?(lp.typePc||"PC Fisso / Portatile"):lp.typeUnsupported);
+  const currentId=document.getElementById("licCurrentId"); if(currentId)currentId.textContent=devId;
+
+  // Mostra una sola riga, con etichetta e stato coerenti con il dispositivo rilevato.
+  const mobileLabel=document.getElementById("lblLicMobileSlot");
+  const mobileStatus=document.getElementById("licMobileSlotStatus");
+  const mobileRow=mobileLabel?mobileLabel.closest(".lic-info-row"):null;
+  const pcStatus=document.getElementById("licPcSlotStatus");
+  const pcRow=pcStatus?pcStatus.closest(".lic-info-row"):null;
+  if(pcRow)pcRow.style.display="none";
+  if(mobileLabel)mobileLabel.textContent=isAndroid?(lp.mobileSlotLbl||"Slot unico — Smartphone Android:"):(isPc?(lp.pcSlotLbl||"Slot unico — PC Fisso / Portatile:"):"Slot unico — Dispositivo:");
+  const occupiedId=reg.androidDeviceId||reg.pcDeviceId||"";
+  if(mobileStatus){
+    mobileStatus.textContent=occupiedId?tFmt(lp.slotOccupied,{id:occupiedId}):(lp.slotFree||"Disponibile (0/1)");
+    mobileStatus.className="lic-slot-badge "+(occupiedId?"lic-slot-used":"lic-slot-free");
   }
-
-  const gate = document.getElementById("deviceLicenseGate");
-  if (!gate) return;
-
-  if (isCurrentDeviceAuthorized(reg)) {
-    gate.classList.remove("open");
-    renderElevatedPanelIfActive();
+  const btn=document.getElementById("btnBindDevice"), exp=document.getElementById("btnExportLicGate");
+  if(anyBound&&exp)exp.style.display="inline-flex";
+  if(!btn)return;
+  btn.textContent=isAndroid?lp.bindBtnAndroid:(isPc?(lp.bindBtnPc||"Associa Questo PC Fisso / Portatile"):lp.bindBtnGeneric);
+  btn.disabled=false;btn.style.opacity="1";
+  if(!isAndroid&&!isPc){btn.disabled=true;btn.style.opacity="0.55";showLicMessage("err",lp.errUnsupported);return;}
+  const otherSlotOccupied=isAndroid?Boolean(reg.pcDeviceId):Boolean(reg.androidDeviceId);
+  const currentSlotId=isAndroid?reg.androidDeviceId:reg.pcDeviceId;
+  if(otherSlotOccupied){
+    btn.disabled=true;btn.style.opacity="0.55";
+    showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a un altro dispositivo. È consentito un solo dispositivo complessivo.");
     return;
   }
-
-  gate.classList.add("open");
-  applyLicenseGateTranslations(activeLangCode);
-
-  document.getElementById("licDetectedType").textContent =
-    cat === "android_smartphone" ? lp.typeAndroid : (cat === "pc_blocked" ? lp.typePcBlocked : lp.typeUnsupported);
-  document.getElementById("licCurrentId").textContent = devId;
-
-  const mobBadge = document.getElementById("licMobileSlotStatus");
-  const btnBind = document.getElementById("btnBindDevice");
-  const btnExportLic = document.getElementById("btnExportLicGate");
-
-  if (reg.androidDeviceId) {
-    mobBadge.textContent = tFmt(lp.slotOccupied, { id: reg.androidDeviceId });
-    mobBadge.className = "lic-slot-badge lic-slot-used";
-  } else {
-    mobBadge.textContent = lp.slotFree;
-    mobBadge.className = "lic-slot-badge lic-slot-free";
-  }
-
-  if (anyBound && btnExportLic) {
-    btnExportLic.style.display = "inline-flex";
-  }
-
-  btnBind.textContent = cat === "android_smartphone" ? lp.bindBtnAndroid : lp.bindBtnGeneric;
-
-  if (cat !== "android_smartphone") {
-    btnBind.disabled = true;
-    btnBind.style.opacity = "0.55";
-    showLicMessage("err", lp.errUnsupported);
+  if(currentSlotId&&currentSlotId!==devId){
+    btn.disabled=true;btn.style.opacity="0.55";
+    showLicMessage("err",isAndroid?tFmt(lp.errMobileOccupied,{id:currentSlotId}):tFmt(lp.errPcOccupied||"Slot PC già associato ({id}).",{id:currentSlotId}));
     return;
   }
-
-  if (reg.androidDeviceId && reg.androidDeviceId !== devId) {
-    btnBind.disabled = true;
-    btnBind.style.opacity = "0.55";
-    showLicMessage("err", tFmt(lp.errMobileOccupied, { id: reg.androidDeviceId }));
-    return;
-  }
-
-  btnBind.disabled = false;
-  btnBind.style.opacity = "1";
-  showLicMessage("", "");
+  showLicMessage("","");
 }
 
 function generateDeviceActivationKey(devId) {
-  const cleanDev = String(devId || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
-  const partA = cleanDev.slice(-6).padStart(6, "X");
-  const partB = Math.random().toString(36).substring(2, 6).toUpperCase();
-  const partC = Math.random().toString(36).substring(2, 6).toUpperCase();
-  return `GSD-AND-${partA}-${partB}-${partC}`;
+  const clean=String(devId||"").replace(/[^A-Z0-9]/gi,"").toUpperCase();
+  const platform=detectDeviceCategory()==="pc_desktop_laptop"?"PC":"AND";
+  const a=clean.slice(-6).padStart(6,"X"), b=Math.random().toString(36).substring(2,6).toUpperCase(), c=Math.random().toString(36).substring(2,6).toUpperCase();
+  return `GSD-${platform}-${a}-${b}-${c}`;
 }
 
 const LIC_ACTIVATION_UI_I18N = {
@@ -12867,47 +12976,35 @@ function showActivationKeyNoticeModal(activationKey, devId) {
 }
 
 function bindCurrentDeviceSlot() {
-  const reg = loadLicenseRegistry();
-  const devId = getOrCreateDeviceId();
-  const cat = detectDeviceCategory();
-  const nowStr = new Date().toLocaleString(getActiveLocale());
-  const lp = getLicGatePack(activeLangCode);
-
-  if (cat !== "android_smartphone") {
-    showLicMessage("err", lp.errBindUnsupported);
-    return;
+  const reg=loadLicenseRegistry(),devId=getOrCreateDeviceId(),cat=detectDeviceCategory();
+  const nowStr=new Date().toLocaleString(getActiveLocale()),lp=getLicGatePack(activeLangCode);
+  if(cat==="unsupported_device"){showLicMessage("err",lp.errBindUnsupported);return;}
+  // Smartphone e PC sono alternative: non è possibile associare entrambi.
+  if(cat==="android_smartphone"){
+    if(reg.pcDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a un PC. Non è possibile associare anche lo smartphone.");return;}
+    if(reg.androidDeviceId&&reg.androidDeviceId!==devId){showLicMessage("err",lp.errMobileOccupied);return;}
+    reg.androidDeviceId=devId;reg.androidBoundAt=nowStr;
+  } else {
+    if(reg.androidDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a uno smartphone. Non è possibile associare anche il PC.");return;}
+    if(reg.pcDeviceId&&reg.pcDeviceId!==devId){showLicMessage("err",lp.errPcOccupied);return;}
+    reg.pcDeviceId=devId;reg.pcBoundAt=nowStr;
   }
-
-  if (reg.androidDeviceId && reg.androidDeviceId !== devId) {
-    showLicMessage("err", lp.errBindMobileBusy);
-    return;
-  }
-
-  reg.androidDeviceId = devId;
-  reg.androidBoundAt = nowStr;
-
-  const activationKey = reg.activationKey || generateDeviceActivationKey(devId);
-  reg.activationKey = activationKey;
-
-  try {
-    localStorage.setItem(APP_LANG_KEY, activeLangCode);
-    localStorage.setItem(ACTIVATION_KEY_STORAGE, activationKey);
-  } catch (e) {}
-
-  saveLicenseRegistry(reg);
-  purgeElevatedDomReferences();
-  showActivationKeyNoticeModal(activationKey, devId);
+  const key=reg.activationKey||generateDeviceActivationKey(devId);reg.activationKey=key;
+  try{localStorage.setItem(APP_LANG_KEY,activeLangCode);localStorage.setItem(ACTIVATION_KEY_STORAGE,key);}catch(e){}
+  saveLicenseRegistry(reg);purgeElevatedDomReferences();showActivationKeyNoticeModal(key,devId);
 }
 
 async function exportLicenseStateFile() {
   const reg = loadLicenseRegistry();
   const payload = {
     format: "gestione-dipendenti-license-state",
-    version: 8,
+    version: 9,
     exportedAt: new Date().toISOString(),
-    platform: "android_only",
+    platform: "android_and_pc",
     androidDeviceId: reg.androidDeviceId || "",
     androidBoundAt: reg.androidBoundAt || "",
+    pcDeviceId: reg.pcDeviceId || "",
+    pcBoundAt: reg.pcBoundAt || "",
     activationKey: reg.activationKey || "",
     sysHash: reg.sysHash || DEFAULT_SYS_HASH
   };
@@ -13002,10 +13099,13 @@ function importLicenseStateFile(ev) {
     try {
       const parsed = JSON.parse(e.target.result);
       const importedAndroidId = parsed && (parsed.androidDeviceId || parsed.mobileDeviceId);
-      if (parsed && importedAndroidId !== undefined) {
+      const importedPcId = parsed && parsed.pcDeviceId;
+      if (parsed && (importedAndroidId !== undefined || importedPcId !== undefined)) {
         const reg = loadLicenseRegistry();
         reg.androidDeviceId = importedAndroidId || "";
         reg.androidBoundAt = parsed.androidBoundAt || parsed.mobileBoundAt || "";
+        reg.pcDeviceId = importedPcId || "";
+        reg.pcBoundAt = parsed.pcBoundAt || "";
         if (parsed.activationKey) reg.activationKey = parsed.activationKey;
         if (parsed.sysHash) reg.sysHash = parsed.sysHash;
         saveLicenseRegistry(reg);
@@ -13112,7 +13212,9 @@ function renderElevatedPanelIfActive() {
       <p>${lp.admDesc}</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:0.8rem;">
         <span>${lp.admSlotMobile} <strong>${reg.androidDeviceId || lp.admFree}</strong></span>
-        <button type="button" class="btn btn-sm btn-warning" onclick="resetClientDeviceSlot()">${lp.admResetMobile}</button>
+        <button type="button" class="btn btn-sm btn-warning" onclick="resetClientDeviceSlot('android')">${lp.admResetMobile}</button>
+        <span style="margin-left:6px;">${lp.admSlotPc || "Slot PC Fisso / Portatile:"} <strong>${reg.pcDeviceId || lp.admFree}</strong></span>
+        <button type="button" class="btn btn-sm btn-warning" onclick="resetClientDeviceSlot('pc')">${lp.admResetPc || "Azzera Slot PC"}</button>
         <button type="button" class="btn btn-sm" onclick="exportLicenseStateFile()">${lp.admExportLic}</button>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -13152,16 +13254,16 @@ async function changeElevatedPassword() {
   alert("Password amministratore aggiornata. La chiave di recupero rimane invariata.");
 }
 
-function resetClientDeviceSlot() {
-  if (!elevatedSessionActive) return;
-  const lp = getLicGatePack(activeLangCode);
-  const reg = loadLicenseRegistry();
-  if (!confirm(lp.admConfirmResetMobile)) return;
-  reg.androidDeviceId = "";
-  reg.androidBoundAt = "";
-  saveLicenseRegistry(reg);
-  renderElevatedPanelIfActive();
-  alert(lp.admAlertResetMobile);
+function resetClientDeviceSlot(slotType) {
+  if(!elevatedSessionActive)return;
+  const lp=getLicGatePack(activeLangCode),reg=loadLicenseRegistry();
+  if(slotType==="pc"){
+    if(!confirm(lp.admConfirmResetPc||"Azzerare lo slot PC associato?"))return;
+    reg.pcDeviceId="";reg.pcBoundAt="";saveLicenseRegistry(reg);renderElevatedPanelIfActive();alert(lp.admAlertResetPc||"Slot PC azzerato.");
+  }else{
+    if(!confirm(lp.admConfirmResetMobile))return;
+    reg.androidDeviceId="";reg.androidBoundAt="";saveLicenseRegistry(reg);renderElevatedPanelIfActive();alert(lp.admAlertResetMobile);
+  }
 }
 
 function clearAllFillableFieldsAndMonths() {
@@ -13222,101 +13324,50 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function renderDeviceUnbindCard() {
-  const p = getLangPack(activeLangCode);
-  const lp = getLicGatePack(activeLangCode);
-  const statusBox = document.getElementById("settingsDeviceStatusBox");
-  const badgeEl = document.getElementById("unbindSlotBadge");
-  const btnCur = document.getElementById("btnUnbindCurrentDevice");
-  const btnSlot = document.getElementById("btnUnbindCategorySlot");
-  if (!statusBox) return;
-
-  const reg = loadLicenseRegistry();
-  const cat = detectDeviceCategory();
-  const devId = getOrCreateDeviceId();
-  const catLabel = cat === "android_smartphone" ? lp.typeAndroid : (cat === "pc_blocked" ? lp.typePcBlocked : lp.typeUnsupported);
-
-  const isBoundCur = (cat === "android_smartphone" && reg.androidDeviceId === devId);
-
-  if (badgeEl) {
-    badgeEl.textContent = isBoundCur ? `${catLabel} · ${devId}` : catLabel;
-    badgeEl.className = isBoundCur ? "lic-slot-badge lic-slot-current" : "badge";
-  }
-
-  statusBox.innerHTML = `
-    <div class="lic-info-row">
-      <span><strong>${p.unbindCurDevLbl}</strong></span>
-      <span>${catLabel} — <code style="font-size:0.78rem;font-weight:800;color:#312e81;">${devId}</code></span>
-    </div>
-    <div class="lic-info-row">
-      <span><strong>${p.unbindAndroidSlotLbl}</strong></span>
-      <span class="lic-slot-badge ${reg.androidDeviceId ? "lic-slot-used" : "lic-slot-free"}">${reg.androidDeviceId ? tFmt(p.unbindBoundText, { id: reg.androidDeviceId }) : p.unbindFreeText}</span>
-    </div>
-  `;
-
-  if (btnCur) {
-    btnCur.disabled = !isBoundCur;
-    btnCur.style.opacity = isBoundCur ? "1" : "0.55";
-  }
-  if (btnSlot) {
-    const canClearSlot = cat === "android_smartphone";
-    btnSlot.disabled = !canClearSlot;
-    btnSlot.style.opacity = canClearSlot ? "1" : "0.55";
-  }
+  const p=getLangPack(activeLangCode),lp=getLicGatePack(activeLangCode);
+  const box=document.getElementById("settingsDeviceStatusBox"),badge=document.getElementById("unbindSlotBadge");
+  const btnCur=document.getElementById("btnUnbindCurrentDevice"),btnSlot=document.getElementById("btnUnbindCategorySlot");
+  if(!box)return;
+  const reg=loadLicenseRegistry(),cat=detectDeviceCategory(),devId=getOrCreateDeviceId();
+  const label=cat==="android_smartphone"?lp.typeAndroid:(cat==="pc_desktop_laptop"?(lp.typePc||"PC Fisso / Portatile"):lp.typeUnsupported);
+  const current=(cat==="android_smartphone"&&reg.androidDeviceId===devId)||(cat==="pc_desktop_laptop"&&reg.pcDeviceId===devId);
+  if(badge){badge.textContent=current?`${label} · ${devId}`:label;badge.className=current?"lic-slot-badge lic-slot-current":"badge";}
+  box.innerHTML=`
+    <div class="lic-info-row"><span><strong>${p.unbindCurDevLbl}</strong></span><span>${label} — <code>${devId}</code></span></div>
+    <div class="lic-info-row"><span><strong>${p.unbindAndroidSlotLbl}</strong></span><span class="lic-slot-badge ${reg.androidDeviceId?"lic-slot-used":"lic-slot-free"}">${reg.androidDeviceId?tFmt(p.unbindBoundText,{id:reg.androidDeviceId}):p.unbindFreeText}</span></div>
+    <div class="lic-info-row"><span><strong>${p.unbindPcSlotLbl||"PC Fisso / Portatile:"}</strong></span><span class="lic-slot-badge ${reg.pcDeviceId?"lic-slot-used":"lic-slot-free"}">${reg.pcDeviceId?tFmt(p.unbindBoundText,{id:reg.pcDeviceId}):p.unbindFreeText}</span></div>`;
+  if(btnCur){btnCur.disabled=!current;btnCur.style.opacity=current?"1":"0.55";}
+  if(btnSlot){const can=cat==="android_smartphone"||cat==="pc_desktop_laptop";btnSlot.disabled=!can;btnSlot.style.opacity=can?"1":"0.55";}
 }
 
 function unbindCurrentDeviceAndRebind() {
-  const p = getLangPack(activeLangCode);
-  const reg = loadLicenseRegistry();
-  const cat = detectDeviceCategory();
-  const devId = getOrCreateDeviceId();
-
-  if (cat !== "android_smartphone" || reg.androidDeviceId !== devId) {
-    alert(p.unbindNoSlotForDev);
-    return;
-  }
-
-  if (!confirm(tFmt(p.unbindConfirmCurrent, { devId }))) return;
-  reg.androidDeviceId = "";
-  reg.androidBoundAt = "";
-
-  try {
-    localStorage.removeItem(DEV_FP_STORAGE_KEY);
-  } catch (e) {}
-  saveLicenseRegistry(reg);
-  elevatedSessionActive = false;
-  updateLicenseGateUI();
-  showLicMessage("ok", p.unbindDoneNotice);
+  const p=getLangPack(activeLangCode),reg=loadLicenseRegistry(),cat=detectDeviceCategory(),devId=getOrCreateDeviceId();
+  let matched=false;
+  if(cat==="android_smartphone"&&reg.androidDeviceId===devId){if(!confirm(tFmt(p.unbindConfirmCurrent,{devId})))return;reg.androidDeviceId="";reg.androidBoundAt="";matched=true;}
+  else if(cat==="pc_desktop_laptop"&&reg.pcDeviceId===devId){if(!confirm(tFmt(p.unbindConfirmCurrent,{devId})))return;reg.pcDeviceId="";reg.pcBoundAt="";matched=true;}
+  if(!matched){alert(p.unbindNoSlotForDev);return;}
+  try{localStorage.removeItem(DEV_FP_STORAGE_KEY);}catch(e){}
+  saveLicenseRegistry(reg);elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);
 }
 
 function unbindCategoryDeviceSlot() {
-  const p = getLangPack(activeLangCode);
-  const lp = getLicGatePack(activeLangCode);
-  const reg = loadLicenseRegistry();
-  const cat = detectDeviceCategory();
-  const devId = getOrCreateDeviceId();
-
-  if (cat !== "android_smartphone") {
-    alert(p.unbindNoSlotForDev);
-    return;
-  }
-
-  const boundId = reg.androidDeviceId || p.unbindFreeText;
-  if (!confirm(tFmt(p.unbindConfirmSlot, { slotName: lp.typeAndroid, boundId }))) return;
-  const wasCurrent = reg.androidDeviceId === devId;
-  reg.androidDeviceId = "";
-  reg.androidBoundAt = "";
-  if (wasCurrent) {
-    try { localStorage.removeItem(DEV_FP_STORAGE_KEY); } catch (e) {}
-  }
-  saveLicenseRegistry(reg);
-  if (wasCurrent) {
-    elevatedSessionActive = false;
-    updateLicenseGateUI();
-    showLicMessage("ok", p.unbindDoneNotice);
-  } else {
-    renderDeviceUnbindCard();
-    alert(p.unbindDoneNotice);
-  }
+  const p=getLangPack(activeLangCode),lp=getLicGatePack(activeLangCode),reg=loadLicenseRegistry();
+  const cat=detectDeviceCategory(),devId=getOrCreateDeviceId();
+  if(cat==="android_smartphone"){
+    const bound=reg.androidDeviceId||p.unbindFreeText;
+    if(!confirm(tFmt(p.unbindConfirmSlot,{slotName:lp.typeAndroid,boundId:bound})))return;
+    const was=reg.androidDeviceId===devId;reg.androidDeviceId="";reg.androidBoundAt="";
+    if(was){try{localStorage.removeItem(DEV_FP_STORAGE_KEY);}catch(e){}}
+    saveLicenseRegistry(reg);
+    if(was){elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);}else{renderDeviceUnbindCard();alert(p.unbindDoneNotice);}
+  }else if(cat==="pc_desktop_laptop"){
+    const bound=reg.pcDeviceId||p.unbindFreeText;
+    if(!confirm(tFmt(p.unbindConfirmSlot,{slotName:lp.typePc||"PC",boundId:bound})))return;
+    const was=reg.pcDeviceId===devId;reg.pcDeviceId="";reg.pcBoundAt="";
+    if(was){try{localStorage.removeItem(DEV_FP_STORAGE_KEY);}catch(e){}}
+    saveLicenseRegistry(reg);
+    if(was){elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);}else{renderDeviceUnbindCard();alert(p.unbindDoneNotice);}
+  }else alert(p.unbindNoSlotForDev);
 }
 
 
@@ -13353,7 +13404,7 @@ function hasSavedUpgradeEntitlement() {
       const raw = localStorage.getItem(k);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && (parsed.androidDeviceId || parsed.mobileDeviceId || parsed.activated === true)) {
+        if (parsed && (parsed.androidDeviceId || parsed.mobileDeviceId || parsed.pcDeviceId || parsed.activated === true)) {
           return true;
         }
       }
@@ -13372,6 +13423,8 @@ function migrateLegacyLicenseIfPresent() {
   let merged = {
     androidDeviceId: (current && (current.androidDeviceId || current.mobileDeviceId)) || "",
     androidBoundAt: (current && (current.androidBoundAt || current.mobileBoundAt)) || "",
+    pcDeviceId: (current && current.pcDeviceId) || "",
+    pcBoundAt: (current && current.pcBoundAt) || "",
     sysHash: (current && current.sysHash) || DEFAULT_SYS_HASH,
     upgradedFromLegacy: Boolean(current && current.upgradedFromLegacy),
     activationKey: (current && current.activationKey) || ""
@@ -13386,7 +13439,12 @@ function migrateLegacyLicenseIfPresent() {
       if (!leg || typeof leg !== "object") continue;
 
       const legAndroid = leg.androidDeviceId || leg.mobileDeviceId || "";
-
+      const legPc = leg.pcDeviceId || "";
+      if (!merged.pcDeviceId && legPc) {
+        merged.pcDeviceId = legPc;
+        merged.pcBoundAt = leg.pcBoundAt || new Date().toISOString();
+        migrated = true;
+      }
       if (!merged.androidDeviceId && legAndroid) {
         merged.androidDeviceId = legAndroid;
         merged.androidBoundAt = leg.androidBoundAt || leg.mobileBoundAt || new Date().toISOString();
@@ -13421,42 +13479,26 @@ function migrateLegacyLicenseIfPresent() {
 }
 
 function activateFreeUpgradeWithKey(manualKey) {
-  const inputEl = document.getElementById("existingActivationKeyInput");
-  const keyToCheck = String(manualKey !== undefined ? manualKey : (inputEl ? inputEl.value : "")).trim().toUpperCase();
-  const reg = loadLicenseRegistry();
-  const cat = detectDeviceCategory();
-  const devId = getOrCreateDeviceId();
-  const nowStr = new Date().toLocaleString(getActiveLocale());
-  const lp = getLicGatePack(activeLangCode);
-
-  if (cat !== "android_smartphone") {
-    showLicMessage("err", lp.errBindUnsupported);
-    return false;
+  const input=document.getElementById("existingActivationKeyInput");
+  const key=String(manualKey!==undefined?manualKey:(input?input.value:"")).trim().toUpperCase();
+  const reg=loadLicenseRegistry(),cat=detectDeviceCategory(),devId=getOrCreateDeviceId();
+  const now=new Date().toLocaleString(getActiveLocale()),lp=getLicGatePack(activeLangCode);
+  if(cat==="unsupported_device"){showLicMessage("err",lp.errBindUnsupported);return false;}
+  const entitled=hasSavedUpgradeEntitlement()||Boolean(reg.upgradedFromLegacy)||Boolean(reg.androidDeviceId||reg.pcDeviceId);
+  if(!entitled&&!isValidActivationKey(key)){showLicMessage("err","Inserisci una chiave di attivazione valida già in tuo possesso per effettuare l'aggiornamento gratuito.");return false;}
+  if(cat==="android_smartphone"){
+    if(reg.pcDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a un PC.");return false;}
+    if(reg.androidDeviceId&&reg.androidDeviceId!==devId){showLicMessage("err",lp.errMobileOccupied);return false;}
+    reg.androidDeviceId=devId;reg.androidBoundAt=reg.androidBoundAt||now;
+  }else{
+    if(reg.androidDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a uno smartphone.");return false;}
+    if(reg.pcDeviceId&&reg.pcDeviceId!==devId){showLicMessage("err",lp.errPcOccupied);return false;}
+    reg.pcDeviceId=devId;reg.pcBoundAt=reg.pcBoundAt||now;
   }
-
-  const alreadyHasEntitlement = hasSavedUpgradeEntitlement() || Boolean(reg.upgradedFromLegacy) || Boolean(reg.androidDeviceId);
-
-  if (!alreadyHasEntitlement && !isValidActivationKey(keyToCheck)) {
-    showLicMessage("err", "Inserisci una chiave di attivazione valida già in tuo possesso per effettuare l'aggiornamento gratuito.");
-    return false;
-  }
-
-  reg.androidDeviceId = devId;
-  reg.androidBoundAt = reg.androidBoundAt || nowStr;
-
-  if (keyToCheck) {
-    reg.activationKey = keyToCheck;
-    try {
-      localStorage.setItem(ACTIVATION_KEY_STORAGE, keyToCheck);
-    } catch (e) {}
-  }
-  reg.upgradedFromLegacy = true;
-  saveLicenseRegistry(reg);
-
-  showLicMessage("ok", "Aggiornamento gratuito attivato: la tua chiave/licenza precedente è stata riconosciuta.");
-  updateLicenseGateUI();
-  refreshAll();
-  return true;
+  if(key){reg.activationKey=key;try{localStorage.setItem(ACTIVATION_KEY_STORAGE,key);}catch(e){}}
+  reg.upgradedFromLegacy=true;saveLicenseRegistry(reg);
+  showLicMessage("ok","Aggiornamento gratuito attivato: la tua chiave/licenza precedente è stata riconosciuta.");
+  updateLicenseGateUI();refreshAll();return true;
 }
 
 
@@ -13523,6 +13565,10 @@ function injectFreeUpgradeUi() {
     if (cat === "android_smartphone" && !reg.androidDeviceId) {
       reg.androidDeviceId = devId;
       reg.androidBoundAt = new Date().toLocaleString(getActiveLocale());
+      saveLicenseRegistry(reg);
+    } else if (cat === "pc_desktop_laptop" && !reg.pcDeviceId) {
+      reg.pcDeviceId = devId;
+      reg.pcBoundAt = new Date().toLocaleString(getActiveLocale());
       saveLicenseRegistry(reg);
     }
   }
