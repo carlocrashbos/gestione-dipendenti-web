@@ -1900,6 +1900,23 @@
   </div>
 </div>
 
+<div id="exportConfirmModal" class="modal-backdrop no-print" onclick="if(event.target===this) cancelExportConfirmation()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exportConfirmTitle" style="max-width:420px;">
+    <div class="modal-header">
+      <h3 id="exportConfirmTitle">Conferma esportazione</h3>
+      <button type="button" class="btn btn-sm" onclick="cancelExportConfirmation()" aria-label="Chiudi">✕</button>
+    </div>
+    <div class="modal-scroll-body">
+      <p id="exportConfirmMessage" style="font-size:0.88rem;line-height:1.45;color:var(--text);margin:8px 0 12px;">Confermi l'esportazione?</p>
+      <p id="exportConfirmDestination" style="font-size:0.78rem;line-height:1.4;color:var(--muted);margin:0 0 8px;">Il file verrà salvato nella cartella Download.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn" id="btnCancelExportConfirm" onclick="cancelExportConfirmation()">Annulla</button>
+      <button type="button" class="btn btn-success" id="btnDoExportConfirm" onclick="runConfirmedOutputAction()">Conferma</button>
+    </div>
+  </div>
+</div>
+
 <div id="outputModal" class="modal-backdrop no-print" onclick="if(event.target===this) closeOutputModal()">
   <div class="modal-card">
     <div class="modal-header">
@@ -10412,22 +10429,66 @@ function closeOutputModal() {
   document.getElementById("outputModal").classList.remove("open");
 }
 
+let pendingConfirmedOutput = null;
+
+function getExportConfirmCopy(mode) {
+  const code = String(activeLangCode || "it").toLowerCase();
+  const copy = {
+    it: { title:"Conferma esportazione", file:"Confermi l'esportazione del file?", dest:"Dopo la conferma, il file verrà scaricato nella cartella Download del dispositivo.", pdf:"Confermi la preparazione della stampa? Si aprirà la schermata di stampa Android o del browser.", confirm:"Conferma", cancel:"Annulla" },
+    en: { title:"Confirm export", file:"Do you want to export this file?", dest:"After confirmation, the file will be downloaded to the device's Downloads folder.", pdf:"Do you want to prepare the printout? The Android or browser print screen will open.", confirm:"Confirm", cancel:"Cancel" },
+    "en-us": { title:"Confirm export", file:"Do you want to export this file?", dest:"After confirmation, the file will be downloaded to the device's Downloads folder.", pdf:"Do you want to prepare the printout? The Android or browser print screen will open.", confirm:"Confirm", cancel:"Cancel" },
+    es: { title:"Confirmar exportación", file:"¿Confirmas la exportación del archivo?", dest:"Después de confirmar, el archivo se descargará en la carpeta Descargas del dispositivo.", pdf:"¿Confirmas la preparación de la impresión? Se abrirá la pantalla de impresión de Android o del navegador.", confirm:"Confirmar", cancel:"Cancelar" },
+    fr: { title:"Confirmer l’exportation", file:"Confirmez-vous l’exportation du fichier ?", dest:"Après confirmation, le fichier sera téléchargé dans le dossier Téléchargements.", pdf:"Confirmez-vous la préparation de l’impression ? L’écran d’impression Android ou du navigateur s’ouvrira.", confirm:"Confirmer", cancel:"Annuler" },
+    de: { title:"Export bestätigen", file:"Möchtest du die Datei exportieren?", dest:"Nach der Bestätigung wird die Datei im Download-Ordner gespeichert.", pdf:"Möchtest du den Druck vorbereiten? Der Android- oder Browser-Dialog wird geöffnet.", confirm:"Bestätigen", cancel:"Abbrechen" },
+    pt: { title:"Confirmar exportação", file:"Confirma a exportação do ficheiro?", dest:"Após a confirmação, o ficheiro será transferido para a pasta Transferências.", pdf:"Confirma a preparação da impressão? Será aberta a janela de impressão do Android ou do navegador.", confirm:"Confirmar", cancel:"Cancelar" },
+    "pt-br": { title:"Confirmar exportação", file:"Confirma a exportação do arquivo?", dest:"Após a confirmação, o arquivo será baixado para a pasta Downloads.", pdf:"Confirma a preparação da impressão? Será aberta a tela de impressão do Android ou do navegador.", confirm:"Confirmar", cancel:"Cancelar" },
+    zh: { title:"确认导出", file:"确认导出此文件吗？", dest:"确认后，文件将下载到设备的下载文件夹。", pdf:"确认准备打印吗？将打开 Android 或浏览器的打印界面。", confirm:"确认", cancel:"取消" },
+    ja: { title:"エクスポートの確認", file:"ファイルをエクスポートしますか？", dest:"確認後、ファイルは端末のダウンロードフォルダーに保存されます。", pdf:"印刷を準備しますか？Android またはブラウザーの印刷画面が開きます。", confirm:"確認", cancel:"キャンセル" },
+    pl: { title:"Potwierdź eksport", file:"Czy potwierdzasz eksport pliku?", dest:"Po potwierdzeniu plik zostanie pobrany do folderu Pobrane.", pdf:"Czy przygotować wydruk? Otworzy się ekran drukowania Androida lub przeglądarki.", confirm:"Potwierdź", cancel:"Anuluj" },
+    ru: { title:"Подтвердить экспорт", file:"Подтвердить экспорт файла?", dest:"После подтверждения файл будет загружен в папку «Загрузки».", pdf:"Подготовить печать? Откроется экран печати Android или браузера.", confirm:"Подтвердить", cancel:"Отмена" }
+  };
+  return copy[code] || copy.it;
+}
+
+function showExportConfirmation(action) {
+  pendingConfirmedOutput = action;
+  const t = getExportConfirmCopy(action.mode);
+  document.getElementById("exportConfirmTitle").textContent = t.title;
+  document.getElementById("exportConfirmMessage").textContent = action.mode === "pdf" ? t.pdf : t.file;
+  document.getElementById("exportConfirmDestination").textContent = action.mode === "pdf" ? "" : t.dest;
+  document.getElementById("btnDoExportConfirm").textContent = t.confirm;
+  document.getElementById("btnCancelExportConfirm").textContent = t.cancel;
+  document.getElementById("exportConfirmModal").classList.add("open");
+}
+
+function cancelExportConfirmation() {
+  document.getElementById("exportConfirmModal").classList.remove("open");
+  pendingConfirmedOutput = null;
+}
+
+async function runConfirmedOutputAction() {
+  const action = pendingConfirmedOutput;
+  if (!action) return;
+  document.getElementById("exportConfirmModal").classList.remove("open");
+  pendingConfirmedOutput = null;
+  if (action.mode === "csv") {
+    executeSelectedCSV(action.chosen, action.empSchedaIdx, action.empEcoIdx, action.mIdx, action.rangeVal);
+  } else if (action.mode === "xlsx") {
+    await executeSelectedXLSX(action.chosen, action.empSchedaIdx, action.empEcoIdx, action.mIdx, action.rangeVal);
+  } else {
+    executeSelectedPrintA4(action.chosen, action.empSchedaIdx, action.empEcoIdx, action.mIdx, action.rangeVal);
+  }
+}
+
 function confirmOutputAction() {
   const chosen = document.querySelector('input[name="outChoice"]:checked')?.value || "scheda";
   const empSchedaIdx = parseInt(document.getElementById("modalEmpScheda").value || "0", 10);
   const empEcoIdx = parseInt(document.getElementById("modalEmpEco").value || "0", 10);
   const mIdx = parseInt(document.getElementById("modalMonthBlocco").value || "0", 10);
   const rangeVal = document.getElementById("modalRangeBlocco").value || "1-8";
-
+  const action = { mode: currentOutputMode, chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal };
   closeOutputModal();
-
-  if (currentOutputMode === "csv") {
-    executeSelectedCSV(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal);
-  } else if (currentOutputMode === "xlsx") {
-    executeSelectedXLSX(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal);
-  } else {
-    executeSelectedPrintA4(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal);
-  }
+  showExportConfirmation(action);
 }
 
 function buildEmployeeSheetHTML(emp) {
@@ -11188,6 +11249,28 @@ function xlsxEconomicSheet(XLSX, emp) {
   xlsxFinishRange(ws, rows.length, 8);
   return ws;
 }
+async function saveExportBlobToDownloads(blob, fileName, mimeType) {
+  const safeName = String(fileName || "export").replace(/[\\/:*?"<>|]+/g, "_");
+  const api = window.AndroidAPI;
+  if (api && typeof api.downloadBlobUrl === "function" && typeof downloadBlobWithAndroidAPI === "function") {
+    await downloadBlobWithAndroidAPI(blob, safeName, mimeType || blob.type || "application/octet-stream");
+    return { saved: true, method: "android", fileName: safeName };
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = safeName;
+  link.rel = "noopener";
+  link.style.display = "none";
+  document.body.appendChild(link);
+  try { link.click(); }
+  finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  return { saved: false, method: "browser-download-started", fileName: safeName };
+}
+
 async function executeSelectedXLSX(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal) {
   try {
     const XLSX = await loadXlsxLibrary();
@@ -11208,7 +11291,9 @@ async function executeSelectedXLSX(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeV
     const p = getLangPack(activeLangCode);
     const suffix = chosen === "blocco" ? `${p.months[mIdx]}_${state.year}` : `${state.year}`;
     const filename = normalizeSaveFilename(`Gestione_Dipendenti_${chosen}_${suffix}`, ".xlsx");
-    XLSX.writeFile(wb, filename, { bookType: "xlsx", compression: true });
+    const xlsxData = XLSX.write(wb, { bookType: "xlsx", type: "array", compression: true });
+    const xlsxBlob = new Blob([xlsxData], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    await saveExportBlobToDownloads(xlsxBlob, filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   } catch (err) {
     console.error("Esportazione XLSX non riuscita:", err);
     alert("Esportazione XLSX non riuscita: " + (err && err.message ? err.message : String(err)));
@@ -11235,7 +11320,7 @@ function executeSelectedPrintA4(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal)
   triggerPrintA4Stage(html);
 }
 
-function downloadCSVFile(filename, rows) {
+async function downloadCSVFile(filename, rows) {
   // CSV UTF-8 con BOM, separatore ; e protezione contro formula injection.
   const csv = "\uFEFF" + rows.map(r => (Array.isArray(r) ? r : []).map(v => {
     let value = v ?? "";
@@ -11243,19 +11328,11 @@ function downloadCSVFile(filename, rows) {
     return `"${String(value).replace(/"/g, '""')}"`;
   }).join(";")).join("\r\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = normalizeSaveFilename(filename, ".csv");
-  a.rel = "noopener";
-  a.style.display = "none";
-  document.body.appendChild(a);
   try {
-    a.click();
-  } finally {
-    a.remove();
-    // Mantiene l'URL disponibile abbastanza a lungo per i browser Android.
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    await saveExportBlobToDownloads(blob, normalizeSaveFilename(filename, ".csv"), "text/csv;charset=utf-8");
+  } catch (error) {
+    console.error("Esportazione CSV non riuscita:", error);
+    alert("Esportazione CSV non riuscita: " + (error && error.message ? error.message : String(error)));
   }
 }
 
