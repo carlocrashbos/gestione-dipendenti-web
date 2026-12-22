@@ -1572,6 +1572,98 @@
     }
   }
 
+  /* Elenco dipendenti: scorrimento verticale/orizzontale; intestazione,
+     ID e nome restano bloccati. L'ID è disposto su due righe (DIP / numero). */
+  #employeeListTableWrap.employee-list-wrap {
+    position: relative;
+    max-height: 62vh;
+    max-height: min(62vh, 560px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: stable;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    isolation: isolate;
+  }
+  #employeeListTable {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
+  }
+  #employeeListTable th,
+  #employeeListTable td { box-sizing: border-box; }
+  #employeeListTable thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #e0e7ff;
+    box-shadow: 0 1px 0 var(--border);
+  }
+  #employeeListTable thead th:first-child,
+  #employeeListTable tbody td:first-child {
+    width: 42px;
+    min-width: 42px;
+    max-width: 42px;
+    padding-left: 2px;
+    padding-right: 2px;
+    text-align: center;
+    white-space: normal;
+  }
+  #employeeListTable thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 9;
+  }
+  #employeeListTable tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    background: #ffffff;
+    box-shadow: 1px 0 0 var(--border);
+    font-size: 0.68rem;
+    line-height: 1.12;
+  }
+  #employeeListTable .employee-id-prefix,
+  #employeeListTable .employee-id-number {
+    display: block;
+    white-space: nowrap;
+  }
+  #employeeListTable td:nth-child(3) {
+    white-space: normal;
+    min-width: 118px;
+  }
+  #employeeListTable .employee-role-line,
+  #employeeListTable .employee-contract-line {
+    display: block;
+    line-height: 1.25;
+  }
+  #employeeListTable .employee-contract-line { margin-top: 3px; }
+  #employeeListTable thead th:nth-child(2) {
+    position: sticky;
+    left: 42px;
+    z-index: 8;
+    background: #e0e7ff;
+    box-shadow: 1px 0 0 var(--border), 0 1px 0 var(--border);
+  }
+  #employeeListTable tbody td:nth-child(2) {
+    position: sticky;
+    left: 42px;
+    z-index: 3;
+    background: #ffffff;
+    box-shadow: 1px 0 0 var(--border);
+  }
+  #employeeListTable tbody tr:hover td:first-child,
+  #employeeListTable tbody tr:hover td:nth-child(2) { background: #f5f3ff; }
+  @media (max-width: 600px) {
+    #employeeListTableWrap.employee-list-wrap {
+      max-height: 58vh;
+      max-height: min(58vh, 480px);
+    }
+  }
+
   /* Registro presenze mensili: scorrimento bidirezionale con intestazioni bloccate.
      Il contenitore dedicato evita dipendenze da scroll annidati della pagina,
      rendendo il comportamento più stabile anche nelle WebView Android. */
@@ -1721,23 +1813,35 @@
     <div class="card">
       <div class="card-header">
         <h2 id="empListTitle">Elenco Dipendenti Attivi</h2>
-        <div class="toolbar no-print" style="margin-bottom:0;">
-          <input type="text" id="newEmpName" placeholder="Cognome e Nome nuovo dipendente..." style="min-width:220px;height:30px;min-height:30px;padding:6px 10px;font-size:0.88rem;box-sizing:border-box;">
-          <input type="number" id="newEmpRate" placeholder="Paga €/h" step="0.01" style="width:95px;">
-          <label id="lblNewEmpYear" style="font-size:0.8rem;font-weight:700;display:flex;align-items:center;gap:4px;"><span id="lblNewEmpYearText">Anno:</span>
-            <input type="number" id="newEmpYear" min="2000" max="2100" value="" style="width:82px;" oninput="this.dataset.touched='1'; delete this.dataset.cleared;">
-          </label>
-          <div class="month-picker-bar" id="newEmpMonthsBox">
+        <div class="toolbar no-print" style="margin-bottom:0;width:100%;display:flex;flex-direction:column;align-items:stretch;gap:9px;">
+          <input type="text" id="newEmpName" placeholder="Cognome e Nome nuovo dipendente..."
+            style="display:block;width:100%;min-width:0;height:40px;min-height:40px;padding:6px 10px;font-size:0.88rem;box-sizing:border-box;">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;">
+            <input type="number" id="newEmpRate" placeholder="Paga €/h" step="0.01"
+              style="width:100%;min-width:0;height:40px;min-height:40px;padding:6px 10px;box-sizing:border-box;">
+            <label for="newEmpYear" id="newEmpYearWrap" style="display:flex;align-items:center;gap:7px;width:100%;min-width:0;height:40px;min-height:40px;padding:0 10px;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;background:#fff;font-size:0.88rem;font-weight:600;white-space:nowrap;">
+              <span id="newEmpYearPrefix">Anno</span>
+              <input type="number" id="newEmpYear" min="2000" max="2100" value=""
+                aria-label="Anno" style="flex:1;width:100%;min-width:0;height:36px;border:0;outline:0;background:transparent;padding:0;box-sizing:border-box;font:inherit;font-weight:500;"
+                oninput="this.dataset.touched='1'; delete this.dataset.cleared;">
+            </label>
+          </div>
+          <div class="month-picker-bar" id="newEmpMonthsBox" style="width:100%;box-sizing:border-box;">
             <span class="month-picker-label">Mesi:</span>
           </div>
-          <button class="btn btn-primary" id="btnAddEmployee" onclick="addEmployee()">+ Aggiungi Dipendente</button>
-          <button type="button" class="btn btn-success" id="btnRecallEmployee" onclick="openRecallEmployeeModal()">↻ Richiama Dipendente</button>
+          <div id="employeeAddActions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;">
+            <button class="btn btn-primary" id="btnAddEmployee" onclick="addEmployee()"
+              style="width:100%;min-width:0;padding:8px 5px;font-size:clamp(0.68rem,2.7vw,0.82rem);line-height:1.2;white-space:normal;">+ Aggiungi Dipendente</button>
+            <button type="button" class="btn btn-success" id="btnRecallEmployee" onclick="openRecallEmployeeModal()"
+              style="width:100%;min-width:0;padding:8px 5px;font-size:clamp(0.68rem,2.7vw,0.82rem);line-height:1.2;white-space:normal;">↻ Richiama Dipendente</button>
+          </div>
         </div>
       </div>
 
-      <div class="toolbar no-print">
-        <input type="text" id="searchEmp" placeholder="Cerca per nome, codice o qualifica..." oninput="renderEmployees()" style="min-width:260px;">
-        <select id="filterContract" onchange="renderEmployees()">
+      <div class="toolbar no-print" style="width:100%;display:flex;flex-direction:column;align-items:stretch;gap:8px;">
+        <input type="text" id="searchEmp" placeholder="Cerca per nome, codice o qualifica..." oninput="renderEmployees()"
+          style="display:block;width:100%;min-width:0;height:42px;min-height:42px;padding:6px 10px;box-sizing:border-box;">
+        <select id="filterContract" onchange="renderEmployees()" style="display:block;width:100%;min-width:0;height:42px;min-height:42px;box-sizing:border-box;">
           <option value="">Tutti i contratti</option>
           <option value="Tempo Indeterminato">Tempo Indeterminato</option>
           <option value="Tempo Determinato">Tempo Determinato</option>
@@ -1747,8 +1851,8 @@
         </select>
       </div>
 
-      <div class="table-wrap">
-        <table>
+      <div class="table-wrap employee-list-wrap" id="employeeListTableWrap">
+        <table id="employeeListTable">
           <thead>
             <tr>
               <th>ID</th>
@@ -1774,12 +1878,14 @@
     <div class="card">
       <div class="card-header">
         <h2 id="monthTitle">ORE MESE DI GENNAIO</h2>
-        <div class="toolbar no-print" style="margin-bottom:0;">
-          <label id="lblSelMonth" style="font-size:0.82rem;font-weight:700;"><span id="lblSelMonthText">Mese:</span>
-            <select id="selMonth" onchange="renderMonthGrid()"></select>
+        <div class="toolbar no-print" style="margin-bottom:0;width:100%;display:flex;flex-direction:column;align-items:stretch;gap:9px;box-sizing:border-box;">
+          <label id="lblSelMonth" style="font-size:0.82rem;font-weight:700;display:flex;flex-direction:column;gap:4px;width:100%;box-sizing:border-box;">
+            <span id="lblSelMonthText">Mese:</span>
+            <select id="selMonth" onchange="renderMonthGrid()" style="width:100%;min-height:42px;box-sizing:border-box;"></select>
           </label>
-          <label id="lblSelBlock" style="font-size:0.82rem;font-weight:700;"><span id="lblSelBlockText">Blocco Dipendenti:</span>
-            <select id="selBlock" onchange="renderMonthGrid()">
+          <label id="lblSelBlock" style="font-size:0.82rem;font-weight:700;display:flex;flex-direction:column;gap:4px;width:100%;box-sizing:border-box;">
+            <span id="lblSelBlockText">Blocco Dipendenti:</span>
+            <select id="selBlock" onchange="renderMonthGrid()" style="width:100%;min-height:42px;box-sizing:border-box;">
               <option value="all">Tutti</option>
               <option value="0">Da 1 a 8</option>
               <option value="1">Da 9 a 16</option>
@@ -1796,6 +1902,8 @@
               <option value="12">Da 97 a 100</option>
             </select>
           </label>
+          <input type="search" id="searchMonthEmployee" placeholder="Cerca dipendente per nome..." oninput="renderMonthGrid()"
+            aria-label="Cerca dipendente per nome" style="display:block;width:100%;min-width:0;max-width:none;height:42px;min-height:42px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text);box-sizing:border-box;font-size:0.88rem;">
         </div>
       </div>
       <p id="monthHintText" style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
@@ -1815,23 +1923,29 @@
     <div class="card">
       <div class="card-header">
         <h2 id="detailCardTitle">Scheda Individuale Dipendente</h2>
-        <div class="toolbar no-print" style="margin-bottom:0;">
-          <label id="lblDetailYear" style="font-size:0.82rem;font-weight:700;"><span id="lblDetailYearText">Anno Scheda:</span>
-            <input type="number" id="detailYear" min="2000" max="2100" style="width:86px;" oninput="delete this.dataset.cleared; delete this.dataset.manualYear;" onchange="delete this.dataset.cleared; onDetailYearChange(this.value)">
+        <div class="toolbar no-print" id="detailTopControls" style="margin-bottom:0;display:flex;flex-direction:column;gap:8px;width:100%;">
+          <label id="lblDetailYear" style="display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;font-size:0.82rem;font-weight:700;">
+            <span id="lblDetailYearText">Anno Scheda:</span>
+            <input type="number" id="detailYear" min="2000" max="2100" style="width:100%;min-width:0;height:40px;min-height:40px;box-sizing:border-box;" oninput="delete this.dataset.cleared; delete this.dataset.manualYear;" onchange="delete this.dataset.cleared; onDetailYearChange(this.value)">
           </label>
-          <label id="lblSelEmpDetail" style="font-size:0.82rem;font-weight:700;"><span id="lblSelEmpDetailText">Seleziona Dipendente:</span>
-            <select id="selEmpDetail" onchange="renderEmployeeDetail()"></select>
-          </label>
-          <button type="button" id="btnDeleteEmployeeFromDetail" class="btn btn-sm btn-danger" onclick="deleteEmployeePermanentlyFromDetail()" style="display:none;">Elimina dipendente</button>
+          <div style="display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;">
+            <label id="lblSelEmpDetail" for="selEmpDetail" style="display:block;min-width:0;font-size:0.82rem;font-weight:700;">
+              <span id="lblSelEmpDetailText">Seleziona Dipendente:</span>
+            </label>
+            <div style="display:flex;gap:7px;min-width:0;align-items:center;width:100%;">
+              <select id="selEmpDetail" onchange="renderEmployeeDetail()" style="flex:1 1 0;width:0;min-width:0;height:40px;min-height:40px;box-sizing:border-box;"></select>
+              <button type="button" id="btnDeleteEmployeeFromDetail" class="btn btn-sm btn-danger" onclick="deleteEmployeePermanentlyFromDetail()" style="display:none;flex:0 0 auto;width:auto;min-width:84px;height:40px;min-height:40px;padding:0 10px;box-sizing:border-box;white-space:nowrap;">Elimina</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <div style="background:#f8fafc;border:1.5px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:18px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
           <h3 id="detailPresenceTitle" style="font-size:0.92rem;color:var(--primary);margin:0;">Presenza Mesi (determina la comparsa nelle Presenze Mensili)</h3>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-            <button type="button" id="btnDetailAllMonths" class="btn btn-sm" onclick="setDetailAllMonths(true)">Tutti i mesi</button>
-            <button type="button" id="btnDetailNoMonths" class="btn btn-sm" onclick="setDetailAllMonths(false)">Nessun mese</button>
+          <div id="detailMonthActions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center;width:100%;box-sizing:border-box;">
+            <button type="button" id="btnDetailAllMonths" class="btn btn-sm" onclick="setDetailAllMonths(true)" style="width:100%;min-width:0;height:38px;min-height:38px;box-sizing:border-box;">Tutti i mesi</button>
+            <button type="button" id="btnDetailNoMonths" class="btn btn-sm" onclick="setDetailAllMonths(false)" style="width:100%;min-width:0;height:38px;min-height:38px;box-sizing:border-box;">Nessun mese</button>
           </div>
         </div>
         <div id="detailMonthsCheckboxes" class="month-checkbox-grid month-checkbox-grid--detail"></div>
@@ -1937,8 +2051,20 @@
 
 
 
-      <div class="card">
-        <div class="card-header">
+      <div class="card" style="margin-bottom:12px;">
+        <button type="button" id="btnOpenHolidays" class="btn" onclick="openHolidaysView()" style="width:100%;min-height:40px;display:flex;justify-content:center;align-items:center;text-align:center;font-weight:800;letter-spacing:.25px;background:linear-gradient(135deg,#fff8df 0%,#f8e6ad 50%,#fff4d2 100%);color:#674b12;border:1px solid #d6b65c;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);">🎉 ELENCO FESTIVITÀ 🎉</button>
+      </div>
+
+      <div id="holidaysViewOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="holidaysCardTitle"
+        onclick="if(event.target===this) closeHolidaysView()"
+        style="display:none;position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.68);align-items:flex-start;justify-content:center;padding:16px;box-sizing:border-box;overflow:auto;">
+        <div style="width:min(100%,760px);margin:auto;background:var(--bg,#fff);border-radius:16px;padding:12px;box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.35);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+            <strong>FESTIVITÀ</strong>
+            <button type="button" class="btn btn-sm" onclick="closeHolidaysView()" aria-label="Chiudi elenco festività">✕ CHIUDI</button>
+          </div>
+          <div class="card">
+            <div class="card-header">
           <h2 id="holidaysCardTitle">Calendario e Festività Calcolate</h2>
           <span class="badge" id="daysInYearBadge">365 giorni</span>
         </div>
@@ -1953,6 +2079,8 @@
             </thead>
             <tbody id="holidaysBody"></tbody>
           </table>
+        </div>
+          </div>
         </div>
       </div>
 
@@ -1996,12 +2124,48 @@
         </div>
       </div>
 
-      <div class="card" style="margin-top:18px;text-align:center;">
-        <a id="btnPrivacyPolicy" href="https://sites.google.com/view/carlocrashbos/home-page/privacy-policy" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;font-weight:800;letter-spacing:0.4px;padding:10px 22px;">PRIVACY POLICY</a>
+      <div class="card" style="margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;box-sizing:border-box;align-items:stretch;">
+        <a id="btnPrivacyPolicy" href="https://sites.google.com/view/carlocrashbos/home-page/privacy-policy" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">PRIVACY POLICY</a>
+        <a id="btnTerminiCondizioni" href="https://sites.google.com/view/carlocrashbos/home-page/termini-e-condizioni" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">TERMINI E CONDIZIONI</a>
       </div>
+
+      <button type="button" id="btnManualeUso" class="btn"
+        onclick="openManualLanguageChooser()"
+        style="box-sizing:border-box;width:100%;min-height:32px;height:32px;margin-top:10px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;font-weight:800;letter-spacing:0.3px;padding:3px 8px;background:#ffffff !important;color:#000000 !important;border:1px solid #bdbdbd;">
+        MANUALE D'USO – 11 LINGUE
+      </button>
     </div>
   </section>
 </main>
+
+<!-- Selettore lingua del manuale d'uso: i PDF saranno pubblicati nella cartella /manuali su GitHub Pages. -->
+<div id="manualLanguageOverlay" role="dialog" aria-modal="true" aria-hidden="true"
+  aria-labelledby="manualLanguageTitle"
+  onclick="if(event.target===this) closeManualLanguageChooser()"
+  style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.68);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;">
+  <div style="width:min(100%,480px);max-height:85vh;overflow:auto;background:var(--card-bg,#fff);color:var(--text,#222);border-radius:16px;padding:16px;box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.35);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+      <h3 id="manualLanguageTitle" style="margin:0;font-size:1.05rem;">Scegli la lingua del manuale</h3>
+      <button type="button" class="btn btn-sm" onclick="closeManualLanguageChooser()" aria-label="Chiudi">✕</button>
+    </div>
+    <div id="manualLanguageList" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+      <button type="button" class="btn" onclick="openUserManual('it')">🇮🇹 Italiano</button>
+      <button type="button" class="btn" onclick="openUserManual('en')">🇬🇧 English</button>
+      <button type="button" class="btn" onclick="openUserManual('en-us')">🇺🇸 English (US)</button>
+      <button type="button" class="btn" onclick="openUserManual('es')">🇪🇸 Español</button>
+      <button type="button" class="btn" onclick="openUserManual('fr')">🇫🇷 Français</button>
+      <button type="button" class="btn" onclick="openUserManual('zh')">🇨🇳 中文</button>
+      <button type="button" class="btn" onclick="openUserManual('ja')">🇯🇵 日本語</button>
+      <button type="button" class="btn" onclick="openUserManual('pl')">🇵🇱 Polski</button>
+      <button type="button" class="btn" onclick="openUserManual('ru')">🇷🇺 Русский</button>
+      <button type="button" class="btn" onclick="openUserManual('de')">🇩🇪 Deutsch</button>
+      <button type="button" class="btn" onclick="openUserManual('pt')">🇵🇹 Português</button>
+    </div>
+    <p style="font-size:.78rem;color:var(--muted);margin:12px 0 0;text-align:center;">
+      Il manuale si apre in PDF. È necessaria una connessione Internet.
+    </p>
+  </div>
+</div>
 
 <!-- MODALE SCELTA STAMPA PDF / ESPORTA CSV -->
 <div id="recallEmployeeModal" class="modal-backdrop no-print" onclick="if(event.target===this) closeRecallEmployeeModal()">
@@ -2349,6 +2513,7 @@ const FULL_I18N = {
     "block1_8": "Da 1 a 8",
     "block9_16": "Da 9 a 16",
     "monthTitlePrefix": "ORE MESE DI",
+    "monthSearchPh": "Cerca dipendente per nome...",
     "thDate": "DATA",
     "thDay": "GIORNO",
     "thDayTotal": "TOTALE GIORNO",
@@ -2713,6 +2878,7 @@ const FULL_I18N = {
     "block1_8": "1 to 8",
     "block9_16": "9 to 16",
     "monthTitlePrefix": "HOURS FOR",
+    "monthSearchPh": "Search employee by name...",
     "thDate": "DATE",
     "thDay": "DAY",
     "thDayTotal": "DAILY TOTAL",
@@ -3089,6 +3255,7 @@ const FULL_I18N = {
     "block1_8": "1 to 8",
     "block9_16": "9 to 16",
     "monthTitlePrefix": "HOURS FOR",
+    "monthSearchPh": "Search employee by name...",
     "thDate": "DATE",
     "thDay": "DAY",
     "thDayTotal": "DAILY TOTAL",
@@ -3441,6 +3608,7 @@ const FULL_I18N = {
     "block1_8": "1 a 8",
     "block9_16": "9 a 16",
     "monthTitlePrefix": "HORAS MES DE",
+    "monthSearchPh": "Buscar empleado por nombre...",
     "thDate": "FECHA",
     "thDay": "DÍA",
     "thDayTotal": "TOTAL DÍA",
@@ -3805,6 +3973,7 @@ const FULL_I18N = {
     "block1_8": "1 à 8",
     "block9_16": "9 à 16",
     "monthTitlePrefix": "HEURES DU MOIS DE",
+    "monthSearchPh": "Rechercher un employé par nom...",
     "thDate": "DATE",
     "thDay": "JOUR",
     "thDayTotal": "TOTAL JOUR",
@@ -4169,6 +4338,7 @@ const FULL_I18N = {
     "block1_8": "第 1 至 8 位",
     "block9_16": "第 9 至 16 位",
     "monthTitlePrefix": "月度工时：",
+    "monthSearchPh": "按姓名搜索员工...",
     "thDate": "日期",
     "thDay": "星期",
     "thDayTotal": "当日合计",
@@ -4533,6 +4703,7 @@ const FULL_I18N = {
     "block1_8": "1〜8番目",
     "block9_16": "9〜16番目",
     "monthTitlePrefix": "月間勤怠：",
+    "monthSearchPh": "従業員名で検索...",
     "thDate": "日付",
     "thDay": "曜日",
     "thDayTotal": "日計",
@@ -4897,6 +5068,7 @@ const FULL_I18N = {
     "block1_8": "1 do 8",
     "block9_16": "9 do 16",
     "monthTitlePrefix": "GODZINY MIESIĄCA",
+    "monthSearchPh": "Szukaj pracownika według nazwiska...",
     "thDate": "Data",
     "thDay": "DZIEŃ",
     "thDayTotal": "SUMA DNIA",
@@ -5261,6 +5433,7 @@ const FULL_I18N = {
     "block1_8": "1–8",
     "block9_16": "9–16",
     "monthTitlePrefix": "ЧАСЫ ЗА МЕСЯЦ",
+    "monthSearchPh": "Поиск сотрудника по имени...",
     "thDate": "ДАТА",
     "thDay": "ДЕНЬ",
     "thDayTotal": "ИТОГО ДЕНЬ",
@@ -5625,6 +5798,7 @@ const FULL_I18N = {
     "block1_8": "1 bis 8",
     "block9_16": "9 bis 16",
     "monthTitlePrefix": "STUNDEN IM",
+    "monthSearchPh": "Mitarbeiter nach Namen suchen...",
     "thDate": "DATUM",
     "thDay": "TAG",
     "thDayTotal": "TAGESSUMME",
@@ -5989,6 +6163,7 @@ const FULL_I18N = {
     "block1_8": "1 a 8",
     "block9_16": "9 a 16",
     "monthTitlePrefix": "HORAS DO MÊS DE",
+    "monthSearchPh": "Pesquisar funcionário por nome...",
     "thDate": "Data",
     "thDay": "DIA",
     "thDayTotal": "TOTAL DO DIA",
@@ -8636,13 +8811,21 @@ function renderEmployees() {
       ? `${p.allMonthsLabel} (${state.year})`
       : (activeM.length > 0 ? `${activeM.map(m => p.shortMonths[m]).join(", ")} (${state.year})` : `${p.absentYearLabel} ${state.year}`);
     const tr = document.createElement("tr");
+    const employeeId = String(emp.id || "");
+    const idParts = employeeId.match(/^([A-Za-z]+)[-_ ]?(\d+)$/);
+    const employeeIdMarkup = idParts
+      ? `<strong><span class="employee-id-prefix">${escapeHTML(idParts[1])}</span><span class="employee-id-number">${escapeHTML(idParts[2])}</span></strong>`
+      : `<strong>${escapeHTML(employeeId)}</strong>`;
     tr.innerHTML = `
-      <td><strong>${escapeHTML(emp.id)}</strong></td>
+      <td>${employeeIdMarkup}</td>
       <td>
         <a href="#" onclick="openEmployee(${idx});return false;" style="color:var(--primary);font-weight:800;text-decoration:none;">${escapeHTML(emp.name)}</a><br>
         <span style="font-size:0.74rem;color:${activeM.length > 0 ? '#059669' : '#dc2626'};font-weight:700;">${presenceLabel}</span>
       </td>
-      <td>${escapeHTML(yearRole || "—")} <span class="badge">${escapeHTML(yearContract ? translatedContract : p.notDefined)}</span></td>
+      <td>
+        <span class="employee-role-line">${escapeHTML(yearRole || "—")}</span>
+        <span class="employee-contract-line"><span class="badge">${escapeHTML(yearContract ? translatedContract : p.notDefined)}</span></span>
+      </td>
       <td class="num">${fmtEuro(getEmpYearField(emp, "hourlyRate", state.year))}</td>
       <td class="num">${fmtNum(t.totWorked)}</td>
       <td class="num">${fmtNum(t.totPayslip)}</td>
@@ -8719,15 +8902,37 @@ function renderMonthGrid() {
   const days = getDaysInMonth(state.year, mIdx);
   const holidaysMap = new Map(getHolidays(state.year, activeLangCode).map(h => [h.date, translateHolidayName(h.name)]));
 
-  let visibleEmps = state.employees
-    .map((emp, idx) => ({ emp, idx }))
-    .filter(({ emp }) => isEmployeePresentInMonth(emp, mIdx, state.year));
+  const monthSearchRaw = (document.getElementById("searchMonthEmployee")?.value || "").trim();
+  const normalizeEmployeeName = value => String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+  const normalizedQuery = normalizeEmployeeName(monthSearchRaw);
+
+  let visibleEmps = [];
   let blockLabel = p.blockPresent;
   const blockSpecs = getEmployeeBlockSpecs(activeLangCode);
   const matchedBlock = blockSpecs.find(b => b.val === blockVal);
-  if (matchedBlock) {
-    visibleEmps = visibleEmps.slice(matchedBlock.startIdx, matchedBlock.endIdx);
-    blockLabel = matchedBlock.label;
+
+  if (normalizedQuery) {
+    // La ricerca cerca nell'intero elenco, non solo tra i dipendenti attivi nel mese
+    // o nel blocco visualizzato: così il nome viene richiamato anche se il mese non è selezionato.
+    visibleEmps = state.employees
+      .map((emp, idx) => ({ emp, idx }))
+      .filter(({ emp }) => normalizeEmployeeName(emp.name).includes(normalizedQuery));
+    blockLabel = p.blockPresent;
+  } else {
+    visibleEmps = state.employees
+      .map((emp, idx) => ({ emp, idx }))
+      .filter(({ emp }) => isEmployeePresentInMonth(emp, mIdx, state.year));
+    if (matchedBlock) {
+      visibleEmps = visibleEmps.filter(({ idx }) =>
+        idx >= matchedBlock.startIdx && idx < matchedBlock.endIdx
+      );
+      blockLabel = matchedBlock.label;
+    }
   }
 
   document.getElementById("monthTitle").textContent =
@@ -11549,6 +11754,77 @@ function executeSelectedCSV(chosen, empSchedaIdx, empEcoIdx, mIdx, rangeVal) {
   }
 }
 
+
+const SETTINGS_ADDED_I18N = {
+  it: {
+    holidays:"🎉 ELENCO FESTIVITÀ 🎉", holidaysTitle:"Calendario e festività", holidaysHeader:"FESTIVITÀ",
+    close:"✕ CHIUDI", manual:"MANUALE D'USO – 11 LINGUE", manualTitle:"Scegli la lingua del manuale",
+    manualHint:"Il manuale si apre in PDF. È necessaria una connessione Internet.",
+    privacy:"PRIVACY POLICY", terms:"TERMINI E CONDIZIONI"
+  },
+  en: {
+    holidays:"🎉 PUBLIC HOLIDAYS 🎉", holidaysTitle:"Calendar and public holidays", holidaysHeader:"PUBLIC HOLIDAYS",
+    close:"✕ CLOSE", manual:"USER MANUAL – 11 LANGUAGES", manualTitle:"Choose the manual language",
+    manualHint:"The manual opens as a PDF. An Internet connection is required.",
+    privacy:"PRIVACY POLICY", terms:"TERMS AND CONDITIONS"
+  },
+  "en-us": {
+    holidays:"🎉 HOLIDAYS 🎉", holidaysTitle:"Calendar and holidays", holidaysHeader:"HOLIDAYS",
+    close:"✕ CLOSE", manual:"USER MANUAL – 11 LANGUAGES", manualTitle:"Choose the manual language",
+    manualHint:"The manual opens as a PDF. An internet connection is required.",
+    privacy:"PRIVACY POLICY", terms:"TERMS AND CONDITIONS"
+  },
+  es: {
+    holidays:"🎉 DÍAS FESTIVOS 🎉", holidaysTitle:"Calendario y días festivos", holidaysHeader:"DÍAS FESTIVOS",
+    close:"✕ CERRAR", manual:"MANUAL DE USUARIO – 11 IDIOMAS", manualTitle:"Elige el idioma del manual",
+    manualHint:"El manual se abre en PDF. Se necesita conexión a Internet.",
+    privacy:"POLÍTICA DE PRIVACIDAD", terms:"TÉRMINOS Y CONDICIONES"
+  },
+  fr: {
+    holidays:"🎉 JOURS FÉRIÉS 🎉", holidaysTitle:"Calendrier et jours fériés", holidaysHeader:"JOURS FÉRIÉS",
+    close:"✕ FERMER", manual:"MANUEL D’UTILISATION – 11 LANGUES", manualTitle:"Choisissez la langue du manuel",
+    manualHint:"Le manuel s’ouvre au format PDF. Une connexion Internet est nécessaire.",
+    privacy:"POLITIQUE DE CONFIDENTIALITÉ", terms:"CONDITIONS GÉNÉRALES"
+  },
+  zh: {
+    holidays:"🎉 节假日列表 🎉", holidaysTitle:"日历与节假日", holidaysHeader:"节假日",
+    close:"✕ 关闭", manual:"用户手册 – 11种语言", manualTitle:"选择手册语言",
+    manualHint:"手册将以 PDF 格式打开，需要连接互联网。",
+    privacy:"隐私政策", terms:"条款与条件"
+  },
+  ja: {
+    holidays:"🎉 祝日一覧 🎉", holidaysTitle:"カレンダーと祝日", holidaysHeader:"祝日",
+    close:"✕ 閉じる", manual:"ユーザーマニュアル – 11言語", manualTitle:"マニュアルの言語を選択",
+    manualHint:"マニュアルはPDFで開きます。インターネット接続が必要です。",
+    privacy:"プライバシーポリシー", terms:"利用規約"
+  },
+  pl: {
+    holidays:"🎉 ŚWIĘTA 🎉", holidaysTitle:"Kalendarz i święta", holidaysHeader:"ŚWIĘTA",
+    close:"✕ ZAMKNIJ", manual:"INSTRUKCJA OBSŁUGI – 11 JĘZYKÓW", manualTitle:"Wybierz język instrukcji",
+    manualHint:"Instrukcja otwiera się w formacie PDF. Wymagane jest połączenie z Internetem.",
+    privacy:"POLITYKA PRYWATNOŚCI", terms:"REGULAMIN"
+  },
+  ru: {
+    holidays:"🎉 ПРАЗДНИЧНЫЕ ДНИ 🎉", holidaysTitle:"Календарь и праздничные дни", holidaysHeader:"ПРАЗДНИКИ",
+    close:"✕ ЗАКРЫТЬ", manual:"РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ – 11 ЯЗЫКОВ", manualTitle:"Выберите язык руководства",
+    manualHint:"Руководство открывается в формате PDF. Требуется подключение к Интернету.",
+    privacy:"ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ", terms:"УСЛОВИЯ ИСПОЛЬЗОВАНИЯ"
+  },
+  de: {
+    holidays:"🎉 FEIERTAGE 🎉", holidaysTitle:"Kalender und Feiertage", holidaysHeader:"FEIERTAGE",
+    close:"✕ SCHLIESSEN", manual:"BENUTZERHANDBUCH – 11 SPRACHEN", manualTitle:"Sprache des Handbuchs wählen",
+    manualHint:"Das Handbuch wird als PDF geöffnet. Eine Internetverbindung ist erforderlich.",
+    privacy:"DATENSCHUTZERKLÄRUNG", terms:"NUTZUNGSBEDINGUNGEN"
+  },
+  pt: {
+    holidays:"🎉 FERIADOS 🎉", holidaysTitle:"Calendário e feriados", holidaysHeader:"FERIADOS",
+    close:"✕ FECHAR", manual:"MANUAL DO UTILIZADOR – 11 IDIOMAS", manualTitle:"Escolha o idioma do manual",
+    manualHint:"O manual abre em PDF. É necessária uma ligação à Internet.",
+    privacy:"POLÍTICA DE PRIVACIDADE", terms:"TERMOS E CONDIÇÕES"
+  }
+};
+
+const MANUAL_LANGUAGE_LABELS = {"it": ["🇮🇹 Italiano", "🇬🇧 Inglese", "🇺🇸 Inglese (USA)", "🇪🇸 Spagnolo", "🇫🇷 Francese", "🇨🇳 Cinese", "🇯🇵 Giapponese", "🇵🇱 Polacco", "🇷🇺 Russo", "🇩🇪 Tedesco", "🇵🇹 Portoghese"], "en": ["🇮🇹 Italian", "🇬🇧 English", "🇺🇸 English (US)", "🇪🇸 Spanish", "🇫🇷 French", "🇨🇳 Chinese", "🇯🇵 Japanese", "🇵🇱 Polish", "🇷🇺 Russian", "🇩🇪 German", "🇵🇹 Portuguese"], "en-us": ["🇮🇹 Italian", "🇬🇧 English (UK)", "🇺🇸 English (US)", "🇪🇸 Spanish", "🇫🇷 French", "🇨🇳 Chinese", "🇯🇵 Japanese", "🇵🇱 Polish", "🇷🇺 Russian", "🇩🇪 German", "🇵🇹 Portuguese"], "es": ["🇮🇹 Italiano", "🇬🇧 Inglés", "🇺🇸 Inglés (EE. UU.)", "🇪🇸 Español", "🇫🇷 Francés", "🇨🇳 Chino", "🇯🇵 Japonés", "🇵🇱 Polaco", "🇷🇺 Ruso", "🇩🇪 Alemán", "🇵🇹 Portugués"], "fr": ["🇮🇹 Italien", "🇬🇧 Anglais", "🇺🇸 Anglais (États-Unis)", "🇪🇸 Espagnol", "🇫🇷 Français", "🇨🇳 Chinois", "🇯🇵 Japonais", "🇵🇱 Polonais", "🇷🇺 Russe", "🇩🇪 Allemand", "🇵🇹 Portugais"], "zh": ["🇮🇹 意大利语", "🇬🇧 英语", "🇺🇸 美式英语", "🇪🇸 西班牙语", "🇫🇷 法语", "🇨🇳 中文", "🇯🇵 日语", "🇵🇱 波兰语", "🇷🇺 俄语", "🇩🇪 德语", "🇵🇹 葡萄牙语"], "ja": ["🇮🇹 イタリア語", "🇬🇧 英語", "🇺🇸 アメリカ英語", "🇪🇸 スペイン語", "🇫🇷 フランス語", "🇨🇳 中国語", "🇯🇵 日本語", "🇵🇱 ポーランド語", "🇷🇺 ロシア語", "🇩🇪 ドイツ語", "🇵🇹 ポルトガル語"], "pl": ["🇮🇹 włoski", "🇬🇧 angielski", "🇺🇸 angielski (USA)", "🇪🇸 hiszpański", "🇫🇷 francuski", "🇨🇳 chiński", "🇯🇵 japoński", "🇵🇱 polski", "🇷🇺 rosyjski", "🇩🇪 niemiecki", "🇵🇹 portugalski"], "ru": ["🇮🇹 итальянский", "🇬🇧 английский", "🇺🇸 английский (США)", "🇪🇸 испанский", "🇫🇷 французский", "🇨🇳 китайский", "🇯🇵 японский", "🇵🇱 польский", "🇷🇺 русский", "🇩🇪 немецкий", "🇵🇹 португальский"], "de": ["🇮🇹 Italienisch", "🇬🇧 Englisch", "🇺🇸 Englisch (USA)", "🇪🇸 Spanisch", "🇫🇷 Französisch", "🇨🇳 Chinesisch", "🇯🇵 Japanisch", "🇵🇱 Polnisch", "🇷🇺 Russisch", "🇩🇪 Deutsch", "🇵🇹 Portugiesisch"], "pt": ["🇮🇹 Italiano", "🇬🇧 Inglês", "🇺🇸 Inglês (EUA)", "🇪🇸 Espanhol", "🇫🇷 Francês", "🇨🇳 Chinês", "🇯🇵 Japonês", "🇵🇱 Polaco", "🇷🇺 Russo", "🇩🇪 Alemão", "🇵🇹 Português"]};
 function applyFullTranslations(code) {
   const p = getLangPack(code);
   document.documentElement.lang = code;
@@ -11585,6 +11861,29 @@ function applyFullTranslations(code) {
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
 
+  const added = SETTINGS_ADDED_I18N[code] || SETTINGS_ADDED_I18N.it;
+  const setAddedText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  setAddedText("btnOpenHolidays", added.holidays);
+  setAddedText("holidaysCardTitle", added.holidaysTitle);
+  const holidayHeader = document.querySelector("#holidaysViewOverlay > div > div:first-child > strong");
+  if (holidayHeader) holidayHeader.textContent = added.holidaysHeader;
+  const holidayClose = document.querySelector('#holidaysViewOverlay button[onclick="closeHolidaysView()"]');
+  if (holidayClose) holidayClose.textContent = added.close;
+  setAddedText("btnManualeUso", added.manual);
+  setAddedText("manualLanguageTitle", added.manualTitle);
+  const manualHint = document.querySelector("#manualLanguageOverlay p");
+  if (manualHint) manualHint.textContent = added.manualHint;
+  setAddedText("btnPrivacyPolicy", added.privacy);
+  setAddedText("btnTerminiCondizioni", added.terms);
+
+  const manualButtons = document.querySelectorAll("#manualLanguageList button");
+  const languageLabels = MANUAL_LANGUAGE_LABELS[code] || MANUAL_LANGUAGE_LABELS.it;
+  manualButtons.forEach((button, index) => {
+    if (languageLabels[index]) button.textContent = languageLabels[index];
+  });
+
+
+
   setText("hdrCompany", p.defaultAppTitle || "GESTIONE DIPENDENTI");
   setText("hdrSubtitle", p.subtitle);
   setText("lblCompanyText", p.companyLbl);
@@ -11601,10 +11900,12 @@ function applyFullTranslations(code) {
   // Tab 1: Home
   setText("empListTitle", p.empListTitle);
   setPh("newEmpName", p.newEmpPh);
+  setText("newEmpYearPrefix", (p.yearLbl || "Year").replace(/[:：]$/, ""));
   setPh("newEmpRate", p.newRatePh);
   setText("lblNewEmpYearText", `${p.yearLbl}:`);
   setText("btnAddEmployee", p.addEmpBtn);
   setPh("searchEmp", p.searchPh);
+  setPh("searchMonthEmployee", p.monthSearchPh || "Search employee by name...");
 
   const fc = document.getElementById("filterContract");
   if (fc) {
@@ -13413,55 +13714,136 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+function getDeviceInfoForDisplay() {
+  const ua = navigator.userAgent || "";
+  const platform = navigator.userAgentData?.platform || navigator.platform || "";
+  let os = "Sistema operativo non identificato";
+  let model = "";
+  let brand = "";
+
+  const androidVersion = ua.match(/Android\s+([0-9.]+)/i);
+  if (/android/i.test(ua)) {
+    os = "Android" + (androidVersion ? " " + androidVersion[1] : "");
+    const modelMatch = ua.match(/;\s*([^;)]+?)\s+Build\//i) ||
+      ua.match(/(SM-[A-Z0-9-]+|Pixel\s?[A-Za-z0-9 ]*|Redmi\s?[A-Za-z0-9 ]*|CPH[0-9]+|ONEPLUS[A-Z0-9-]*)/i);
+    if (modelMatch) model = modelMatch[1].trim();
+    if (/SM-[A-Z0-9-]+/i.test(ua)) brand = "Samsung";
+    else if (/Pixel/i.test(ua)) brand = "Google";
+    else if (/Redmi|POCO|Mi\s/i.test(ua)) brand = "Xiaomi";
+    else if (/HUAWEI|HONOR/i.test(ua)) brand = /HONOR/i.test(ua) ? "HONOR" : "Huawei";
+    else if (/OPPO/i.test(ua)) brand = "OPPO";
+    else if (/OnePlus/i.test(ua)) brand = "OnePlus";
+  } else if (/windows nt 10|windows nt 11/i.test(ua)) {
+    os = "Windows";
+    model = "PC desktop o portatile";
+  } else if (/macintosh|mac os x/i.test(ua) || /mac/i.test(platform)) {
+    os = "macOS";
+    model = "Mac";
+  } else if (/cros/i.test(ua)) {
+    os = "ChromeOS";
+    model = "Chromebook";
+  } else if (/linux/i.test(ua) || /linux/i.test(platform)) {
+    os = "Linux";
+    model = "PC desktop o portatile";
+  } else if (/iphone|ipad|ipod/i.test(ua)) {
+    os = "iOS / iPadOS";
+  }
+
+  return {
+    os: os,
+    device: [brand, model].filter(Boolean).join(" ") || "Marca e modello non comunicati dal browser"
+  };
+}
+
+function getDeviceInfoTranslations(code) {
+  const packs = {
+    it:{os:"Sistema operativo",device:"Marca / modello",unknown:"Non rilevabile dal browser"},
+    en:{os:"Operating system",device:"Brand / model",unknown:"Not provided by browser"},
+    "en-us":{os:"Operating system",device:"Brand / model",unknown:"Not provided by browser"},
+    es:{os:"Sistema operativo",device:"Marca / modelo",unknown:"No disponible en el navegador"},
+    fr:{os:"Système d’exploitation",device:"Marque / modèle",unknown:"Non communiqué par le navigateur"},
+    zh:{os:"操作系统",device:"品牌 / 型号",unknown:"浏览器未提供"},
+    ja:{os:"オペレーティングシステム",device:"メーカー / モデル",unknown:"ブラウザーから取得できません"},
+    pl:{os:"System operacyjny",device:"Marka / model",unknown:"Brak danych z przeglądarki"},
+    ru:{os:"Операционная система",device:"Марка / модель",unknown:"Браузер не предоставляет данные"},
+    de:{os:"Betriebssystem",device:"Marke / Modell",unknown:"Vom Browser nicht bereitgestellt"},
+    pt:{os:"Sistema operativo",device:"Marca / modelo",unknown:"Não fornecido pelo navegador"}
+  };
+  const normalized = String(code || "it").toLowerCase().replace("_", "-");
+  return packs[normalized] || packs.it;
+}
+
 function renderDeviceUnbindCard() {
+  // Le etichette della scheda e degli slot appartengono al pacchetto FULL_I18N;
+  // i nomi delle categorie dispositivo appartengono al pacchetto LIC_GATE_I18N.
   const p=getLangPack(activeLangCode),lp=getLicGatePack(activeLangCode);
   const box=document.getElementById("settingsDeviceStatusBox"),badge=document.getElementById("unbindSlotBadge");
   const btnCur=document.getElementById("btnUnbindCurrentDevice"),btnSlot=document.getElementById("btnUnbindCategorySlot");
   if(!box)return;
-  const reg=loadLicenseRegistry(),cat=detectDeviceCategory(),devId=getOrCreateDeviceId();
-  const label=cat==="android_smartphone"?lp.typeAndroid:(cat==="pc_desktop_laptop"?(lp.typePc||"PC Fisso / Portatile"):lp.typeUnsupported);
-  const current=(cat==="android_smartphone"&&reg.androidDeviceId===devId)||(cat==="pc_desktop_laptop"&&reg.pcDeviceId===devId);
-  if(badge){badge.textContent=current?`${label} · ${devId}`:label;badge.className=current?"lic-slot-badge lic-slot-current":"badge";}
+  const reg=loadLicenseRegistry(),devId=getOrCreateDeviceId();
+  // Mostra esclusivamente lo slot effettivamente occupato, senza rilevare il tipo
+  // del dispositivo dal quale si sta visualizzando la schermata.
+  const isAndroid=Boolean(reg.androidDeviceId);
+  const isPc=!isAndroid&&Boolean(reg.pcDeviceId);
+  const boundId=isAndroid?reg.androidDeviceId:(isPc?reg.pcDeviceId:"");
+  const slotLabel=isAndroid?p.unbindAndroidSlotLbl:(isPc?p.unbindPcSlotLbl:(p.unbindAndroidSlotLbl||p.unbindCurDevLbl));
+  const deviceLabel=isAndroid?(lp.typeAndroid||"Smartphone Android"):(isPc?(lp.typePc||"PC Fisso / Portatile"):"");
+  const current=Boolean(boundId&&boundId===devId);
+  const statusText=boundId?tFmt(p.unbindBoundText,{id:boundId}):p.unbindFreeText;
+  const infoPack=getDeviceInfoTranslations(activeLangCode);
+  let info=isAndroid?reg.androidDeviceInfo:reg.pcDeviceInfo;
+  try { info=info ? JSON.parse(info) : {}; } catch(e) { info={}; }
+  if(current) {
+    info=getDeviceInfoForDisplay();
+    const encoded=JSON.stringify(info);
+    if(isAndroid) reg.androidDeviceInfo=encoded;
+    else if(isPc) reg.pcDeviceInfo=encoded;
+    saveLicenseRegistry(reg);
+  }
+  const osText=info.os||infoPack.unknown;
+  const savedUnknownModel="Marca e modello non comunicati dal browser";
+  const modelText=(!info.device || info.device===savedUnknownModel) ? infoPack.unknown : info.device;
   box.innerHTML=`
-    <div class="lic-info-row"><span><strong>${p.unbindCurDevLbl}</strong></span><span>${label} — <code>${devId}</code></span></div>
-    <div class="lic-info-row"><span><strong>${p.unbindAndroidSlotLbl}</strong></span><span class="lic-slot-badge ${reg.androidDeviceId?"lic-slot-used":"lic-slot-free"}">${reg.androidDeviceId?tFmt(p.unbindBoundText,{id:reg.androidDeviceId}):p.unbindFreeText}</span></div>
-    <div class="lic-info-row"><span><strong>${p.unbindPcSlotLbl||"PC Fisso / Portatile:"}</strong></span><span class="lic-slot-badge ${reg.pcDeviceId?"lic-slot-used":"lic-slot-free"}">${reg.pcDeviceId?tFmt(p.unbindBoundText,{id:reg.pcDeviceId}):p.unbindFreeText}</span></div>`;
+    <div class="lic-info-row device-info-expanded" style="display:block!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:7px 0!important;white-space:normal!important;">
+      <div style="font-weight:700;margin-bottom:5px;white-space:normal!important;">${p.unbindCurDevLbl}</div>
+      <div style="display:block!important;width:100%!important;max-width:none!important;min-width:0!important;overflow:visible!important;white-space:normal!important;text-align:left!important;line-height:1.55!important;overflow-wrap:anywhere!important;">
+        <div style="white-space:normal!important;overflow-wrap:anywhere!important;">${deviceLabel}</div>
+        <div style="white-space:normal!important;overflow-wrap:anywhere!important;"><strong>${infoPack.os}:</strong> ${osText}</div>
+        <div style="white-space:normal!important;overflow-wrap:anywhere!important;"><strong>${infoPack.device}:</strong> ${modelText}</div>
+        <div style="white-space:normal!important;overflow-wrap:anywhere!important;"><strong>ID:</strong> <code style="white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important;">${boundId||""}</code></div>
+      </div>
+    </div>
+    ${boundId?`<div class="lic-info-row" style="height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:normal!important;flex-wrap:wrap!important;padding:5px 0!important;"><span style="white-space:normal!important;overflow:visible!important;"><strong>${slotLabel}</strong></span><span class="lic-slot-badge lic-slot-used" style="white-space:normal!important;max-width:100%!important;overflow-wrap:anywhere!important;">${statusText}</span></div>`:""}`;
+  if(badge){badge.textContent=boundId?`${deviceLabel} · ${boundId}`:p.unbindFreeText;badge.className=boundId?"lic-slot-badge lic-slot-used":"lic-slot-badge lic-slot-free";}
   if(btnCur){btnCur.disabled=!current;btnCur.style.opacity=current?"1":"0.55";}
-  if(btnSlot){const can=cat==="android_smartphone"||cat==="pc_desktop_laptop";btnSlot.disabled=!can;btnSlot.style.opacity=can?"1":"0.55";}
+  if(btnSlot){btnSlot.disabled=!boundId;btnSlot.style.opacity=boundId?"1":"0.55";}
 }
 
 function unbindCurrentDeviceAndRebind() {
-  const p=getLangPack(activeLangCode),reg=loadLicenseRegistry(),cat=detectDeviceCategory(),devId=getOrCreateDeviceId();
-  let matched=false;
-  if(cat==="android_smartphone"&&reg.androidDeviceId===devId){if(!confirm(tFmt(p.unbindConfirmCurrent,{devId})))return;reg.androidDeviceId="";reg.androidBoundAt="";matched=true;}
-  else if(cat==="pc_desktop_laptop"&&reg.pcDeviceId===devId){if(!confirm(tFmt(p.unbindConfirmCurrent,{devId})))return;reg.pcDeviceId="";reg.pcBoundAt="";matched=true;}
+  const p=getLangPack(activeLangCode),reg=loadLicenseRegistry(),devId=getOrCreateDeviceId();
+  const matched=(reg.androidDeviceId===devId)||(reg.pcDeviceId===devId);
   if(!matched){alert(p.unbindNoSlotForDev);return;}
+  if(!confirm(tFmt(p.unbindConfirmCurrent,{devId})))return;
+  if(reg.androidDeviceId===devId){reg.androidDeviceId="";reg.androidBoundAt="";}
+  if(reg.pcDeviceId===devId){reg.pcDeviceId="";reg.pcBoundAt="";}
   try{localStorage.removeItem(DEV_FP_STORAGE_KEY);}catch(e){}
-  saveLicenseRegistry(reg);elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);
+  saveLicenseRegistry(reg);elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);renderDeviceUnbindCard();
 }
 
 function unbindCategoryDeviceSlot() {
-  const p=getLangPack(activeLangCode),lp=getLicGatePack(activeLangCode),reg=loadLicenseRegistry();
-  const cat=detectDeviceCategory(),devId=getOrCreateDeviceId();
-  if(cat==="android_smartphone"){
-    const bound=reg.androidDeviceId||p.unbindFreeText;
-    if(!confirm(tFmt(p.unbindConfirmSlot,{slotName:lp.typeAndroid,boundId:bound})))return;
-    const was=reg.androidDeviceId===devId;reg.androidDeviceId="";reg.androidBoundAt="";
-    if(was){try{localStorage.removeItem(DEV_FP_STORAGE_KEY);}catch(e){}}
-    saveLicenseRegistry(reg);
-    if(was){elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);}else{renderDeviceUnbindCard();alert(p.unbindDoneNotice);}
-  }else if(cat==="pc_desktop_laptop"){
-    const bound=reg.pcDeviceId||p.unbindFreeText;
-    if(!confirm(tFmt(p.unbindConfirmSlot,{slotName:lp.typePc||"PC",boundId:bound})))return;
-    const was=reg.pcDeviceId===devId;reg.pcDeviceId="";reg.pcBoundAt="";
-    if(was){try{localStorage.removeItem(DEV_FP_STORAGE_KEY);}catch(e){}}
-    saveLicenseRegistry(reg);
-    if(was){elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);}else{renderDeviceUnbindCard();alert(p.unbindDoneNotice);}
-  }else alert(p.unbindNoSlotForDev);
+  const p=getLangPack(activeLangCode),reg=loadLicenseRegistry(),devId=getOrCreateDeviceId();
+  const boundId=reg.androidDeviceId||reg.pcDeviceId||"";
+  if(!boundId){alert(p.unbindNoSlotForDev);return;}
+  if(!confirm(tFmt(p.unbindConfirmSlot,{slotName:p.unbindCurDevLbl,boundId})))return;
+  const wasCurrent=boundId===devId;
+  reg.androidDeviceId="";reg.androidBoundAt="";
+  reg.pcDeviceId="";reg.pcBoundAt="";
+  if(wasCurrent){try{localStorage.removeItem(DEV_FP_STORAGE_KEY);}catch(e){}}
+  saveLicenseRegistry(reg);
+  if(wasCurrent){elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);}
+  renderDeviceUnbindCard();
 }
 
-
-// ============================================================================
 // AGGIORNAMENTO GRATUITO PER CHI POSSIEDE GIÀ UNA CHIAVE / ATTIVAZIONE PRECEDENTE
 // ============================================================================
 const LEGACY_LIC_KEYS = [
@@ -14741,6 +15123,46 @@ window.setInterval(() => {
     if (typeof updateSaveBadge === "function") updateSaveBadge("err");
   }
 }, 20000);
+
+
+// Vista secondaria dell'elenco festività all'interno di Impostazioni.
+function openHolidaysView() {
+  const overlay = document.getElementById("holidaysViewOverlay");
+  if (!overlay) return;
+  if (typeof renderSettingsAndBackup === "function") renderSettingsAndBackup();
+  overlay.style.display = "flex";
+  overlay.setAttribute("aria-hidden", "false");
+}
+function closeHolidaysView() {
+  const overlay = document.getElementById("holidaysViewOverlay");
+  if (!overlay) return;
+  overlay.style.display = "none";
+  overlay.setAttribute("aria-hidden", "true");
+}
+
+// Manuale d'uso multilingue. I PDF sono ospitati separatamente su GitHub Pages.
+function openManualLanguageChooser() {
+  const overlay = document.getElementById("manualLanguageOverlay");
+  if (!overlay) return;
+  overlay.style.display = "flex";
+  overlay.setAttribute("aria-hidden", "false");
+}
+function closeManualLanguageChooser() {
+  const overlay = document.getElementById("manualLanguageOverlay");
+  if (!overlay) return;
+  overlay.style.display = "none";
+  overlay.setAttribute("aria-hidden", "true");
+}
+function openUserManual(language) {
+  const allowed = ["it", "en", "en-us", "es", "fr", "zh", "ja", "pl", "ru", "de", "pt"];
+  if (!allowed.includes(language)) return;
+  const url = "https://carlocrashbos.github.io/gestione-dipendenti-web/manuali/manuale-" + language + ".pdf";
+  closeManualLanguageChooser();
+  window.open(url, "_blank", "noopener");
+}
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") { closeManualLanguageChooser(); closeHolidaysView(); }
+});
 
 </script>
 
