@@ -392,8 +392,6 @@
   }
   .btn-header:hover { background: rgba(255,255,255,0.34); transform: translateY(-1px); }
   nav {
-    position: relative;
-    left: -4px; /* Spostamento complessivo di 4 px a sinistra dell'intera barra. */
     background: var(--surface);
     border-bottom: 2px solid var(--border);
     padding: 12px 24px;
@@ -953,18 +951,27 @@
   .lang-modal-footer {
     flex-shrink: 0;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 8px;
     padding-top: 12px;
     border-top: 2px solid var(--surface-alt);
     background: #ffffff;
   }
   .btn-confirm-lang {
-    padding: 10px 18px;
+    box-sizing: border-box;
+    width: 224px;
+    min-width: 224px;
+    max-width: 224px;
+    padding: 10px 12px;
     font-size: 0.92rem;
     font-weight: 800;
+    white-space: nowrap;
+    justify-content: center;
+    align-self: flex-start;
+    direction: ltr;
   }
   .lang-card {
     border: 2px solid var(--border);
@@ -987,6 +994,9 @@
     box-shadow: 0 0 0 2px rgba(79,70,229,0.22);
   }
   .lang-top-banner {
+    /* Allineato alla larghezza effettiva delle schede lingua nel contenitore scrollabile. */
+    width: calc(100% - 4px);
+    box-sizing: border-box;
     background: linear-gradient(135deg, #4338ca 0%, #6366f1 55%, #0ea5e9 100%);
     color: #ffffff;
     border-radius: 10px;
@@ -1076,32 +1086,6 @@
     gap: 6px;
   }
 
-  .activation-panel-box--upgrade {
-    background: #ecfdf5;
-    border-color: #6ee7b7;
-  }
-
-  .activation-panel-box--upgrade .upgrade-label-text {
-    display: block;
-    font-size: 0.54rem !important;
-    font-weight: 700;
-    color: #065f46;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-  }
-
-  .activation-panel-box--upgrade .btn-success {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    text-align: center;
-    line-height: 1.1;
-    min-height: 30px;
-    padding: 3px 4px !important;
-    font-size: 0.54rem !important;
-    letter-spacing: -0.015em;
-    max-width: 100%;
-  }
 
   .lic-top-bar {
     display: flex;
@@ -1507,8 +1491,6 @@
   #companyNewName { width:100%; min-height:42px; font-size:16px; }
   @media (max-width:420px) { #companyChooserOverlay { padding:8px; } #companyChooserCard { max-height:88dvh; } }
 
-
-
   /* Riepilogo economico nella scheda dipendente: mese fisso a sinistra
      e intestazione delle colonne sempre visibile durante lo scorrimento. */
   #empEconomicTableWrap.employee-economic-wrap {
@@ -1758,7 +1740,141 @@
     }
   }
 
+
+  /* Correzione mirata intestazione multilingua: la geometria italiana resta invariata. */
+  html:not([lang="it"]) header .brand,
+  html:not([lang="it"]) nav,
+  html:not([lang="it"]) nav > *,
+  html:not([lang="it"]) nav .settings-cluster,
+  html:not([lang="it"]) nav .peach-row {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  @media (max-width: 1120px) {
+    html:not([lang="it"]) nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+  }
+  @media (max-width: 560px) {
+    html:not([lang="it"]) header .brand {
+      width: 100%;
+      min-width: 0;
+    }
+    html:not([lang="it"]) header .brand h1 {
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    html:not([lang="it"]) nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    html:not([lang="it"]) nav > button[data-tab],
+    html:not([lang="it"]) nav > .settings-cluster {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+  html:not([lang="it"]) nav button[data-tab],
+  html:not([lang="it"]) nav .btn-peach {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+  html:not([lang="it"]) nav .peach-row > button {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* Riduzione mirata del testo del pulsante Stampa/PDF nelle sole lingue
+     in cui la dicitura tradotta supera lo spazio disponibile. */
+  html[lang="es"] #btnPrintPdf,
+  html[lang="fr"] #btnPrintPdf,
+  html[lang="pt"] #btnPrintPdf,
+  html[lang="de"] #btnPrintPdf {
+    font-size: 0.76rem;
+  }
+
+
+  /* Solo lingue straniere: lieve aumento della larghezza utile dei
+     quattro pulsanti principali verso destra. Il layout italiano resta
+     completamente invariato. */
+  html:not([lang="it"]) nav {
+    padding-right: 20px;
+  }
+
+  /* Micro-rientro: sposta i quattro pulsanti principali di 4 px a sinistra
+     in tutte le lingue, senza cambiare larghezza, altezza, font o spaziatura. */
+  nav > button[data-tab],
+  nav > .settings-cluster {
+    position: relative;
+    left: -4px;
+  }
+
+  /* Solo APK/WebView e solo italiano: trasla i 4 pulsanti di 1 px
+     verso destra (ulteriori 0,5 px), senza modificarne la larghezza.
+     L'HTML resta invariato. */
+  html.apk-runtime[lang="it"] nav > button[data-tab],
+  html.apk-runtime[lang="it"] nav > .settings-cluster {
+    transform: translateX(1px);
+  }
+
+
+  /* Passaggio 16: i quattro pulsanti principali sono allargati di 1px
+     esclusivamente nell'APK con lingua italiana; il bordo sinistro resta fermo. */
+  html.apk-runtime[lang="it"] nav > button[data-tab],
+  html.apk-runtime[lang="it"] nav > .settings-cluster {
+    box-sizing: border-box;
+    width: calc(100% + 1px);
+  }
+
+  /* Passaggio 16: testo Esporta CSV ridotto di 1px solo in tedesco e polacco,
+     sia nel browser HTML sia nell'APK. */
+  html[lang="de"] #btnExportCsv,
+  html[lang="pl"] #btnExportCsv {
+    font-size: calc(0.85rem - 1px);
+  }
+
+  /* Passaggio 17: testo Esporta CSV centrato nelle sole lingue tedesca e polacca,
+     sia in HTML sia in APK. */
+  html[lang="de"] #btnExportCsv {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  html[lang="pl"] #btnExportCsv {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
 </style>
+<script>
+/* Rileva l'esecuzione dentro l'APK Android/WebView; non attiva la regola
+   nella versione HTML aperta normalmente dal browser. */
+(function markApkRuntime() {
+  const ua = navigator.userAgent || "";
+  const isAndroidWebView = /Android/i.test(ua) && (/;\s*wv\)/i.test(ua) || /Version\/\d+.*Chrome\//i.test(ua));
+  const isLocalAndroidAsset = location.protocol === "file:" && /Android/i.test(ua);
+  const hasNativeBridge = !!(window.Android || window.AndroidInterface || window.AppInventor);
+  if (isAndroidWebView || isLocalAndroidAsset || hasNativeBridge) {
+    document.documentElement.classList.add("apk-runtime");
+  }
+})();
+</script>
 </head>
 <body>
 
@@ -2040,9 +2156,6 @@
           <button type="button" class="btn btn-warning" id="btnUnbindCurrentDevice" onclick="unbindCurrentDeviceAndRebind()">
             Dissocia Questo Dispositivo e Riassocia
           </button>
-          <button type="button" class="btn btn-danger" id="btnUnbindCategorySlot" onclick="unbindCategoryDeviceSlot()">
-            Dissocia Slot di Questa Categoria
-          </button>
           <button type="button" class="btn" id="btnExportLicFromSettings" onclick="exportLicenseStateFile()">
             Esporta Stato Licenza (.lic)
           </button>
@@ -2294,11 +2407,6 @@
 <div id="deviceLicenseGate" class="no-print">
   <div class="lic-card">
     <div class="lic-top-bar">
-      <div id="preBindAccessTriggerWrap">
-        <button type="button" id="btnOpenSysGate" style="background:none;border:none;color:#64748b;font-size:0.72rem;cursor:pointer;text-decoration:underline;" onclick="toggleSysAccessBox()">
-          Accesso tecnico
-        </button>
-      </div>
       <div style="display:inline-flex;align-items:center;gap:4px;background:#eef2ff;border:1.5px solid #c7d2fe;border-radius:7px;padding:2px 6px;max-width:100%;">
         <span style="font-size:0.8rem;">🌐</span>
         <label for="licGateLangSelect" id="lblLicGateLang" style="font-size:0.71rem;font-weight:800;color:#312e81;letter-spacing:-0.02em;white-space:nowrap;">Lingua:</label>
@@ -2354,6 +2462,34 @@
         </div>
       </div>
 
+      <div id="supportUnlockBox" style="border-top:1px dashed var(--border);padding-top:8px;margin-top:4px;">
+        <button type="button" class="btn btn-sm" style="width:100%;justify-content:center;" onclick="createSupportUnlockRequest()">Richiedi assistenza per sbloccare questo dispositivo</button>
+        <div id="supportUnlockFeedback" style="font-size:.72rem;margin-top:6px;" aria-live="polite"></div>
+        <div id="supportUnlockResponsePanel" style="display:none;margin-top:9px;padding:9px;border:1px solid var(--border);border-radius:9px;background:var(--surface);">
+          <label for="supportUnlockResponseCode" style="display:block;font-size:.78rem;font-weight:800;margin-bottom:5px;">Codice di sblocco ricevuto dallo sviluppatore</label>
+          <textarea id="supportUnlockResponseCode" rows="4" placeholder="Incolla qui il codice completo ricevuto dallo sviluppatore" style="width:100%;font-size:.72rem;overflow-wrap:anywhere;"></textarea>
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-top:7px;justify-content:center;" onclick="applySupportUnlockResponse()">Verifica e sblocca dispositivo</button>
+        </div>
+      </div>
+      <div id="supportUnlockModal" role="dialog" aria-modal="true" aria-labelledby="supportUnlockModalTitle" style="display:none;position:fixed;inset:0;z-index:30000;background:rgba(15,23,42,.72);padding:16px;align-items:center;justify-content:center;">
+        <div style="width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--card,#fff);color:var(--text,#111827);border-radius:14px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.35);">
+          <div id="supportUnlockModalTitle" style="font-size:1.05rem;font-weight:900;margin-bottom:10px;">Richiesta di assistenza</div>
+          <p style="font-size:.84rem;margin:0 0 8px;">Copia il codice qui sotto e invialo allo sviluppatore. Il codice identifica questa richiesta e questo dispositivo.</p>
+          <textarea id="supportUnlockRequestCode" readonly rows="5" onclick="this.select()" style="width:100%;font-size:.78rem;line-height:1.35;overflow-wrap:anywhere;background:#fffbe6;color:#111827;border:2px solid #d99a00;border-radius:9px;padding:10px;"></textarea>
+          <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;justify-content:center;" onclick="copySupportUnlockRequest()">COPIA CODICE</button>
+          <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px;">
+            <div style="font-weight:800;margin-bottom:6px;">Cosa deve fare il cliente</div>
+            <ol style="font-size:.82rem;line-height:1.45;padding-left:21px;margin:0;">
+              <li>Inviare allo sviluppatore il codice copiato, tramite il canale di assistenza concordato.</li>
+              <li>Attendere di ricevere il codice di sblocco personalizzato.</li>
+              <li>Tornare in questa schermata di attivazione, incollare il codice ricevuto nel campo che comparirà chiudendo questa finestra e premere «Verifica e sblocca dispositivo».</li>
+            </ol>
+            <p style="font-size:.76rem;color:var(--muted);margin:9px 0 0;">Il codice di richiesta non sblocca il dispositivo e non consente l'accesso all'area tecnica.</p>
+          </div>
+          <button type="button" class="btn" style="width:100%;margin-top:14px;justify-content:center;" onclick="closeSupportUnlockModal()">CHIUDI</button>
+        </div>
+      </div>
+
       <div id="sysAccessBox" style="display:none;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:9px;padding:12px;">
         <div id="lblSysBoxTitle" style="font-size:0.82rem;font-weight:800;color:#1e1b4b;margin-bottom:8px;">Area riservata al proprietario</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
@@ -2370,6 +2506,11 @@
           </div>
           <div style="font-size:0.7rem;color:#64748b;line-height:1.35;">Accesso riservato al proprietario. Non condividere password o chiave di recupero.</div>
         </div>
+      </div>
+      <div id="preBindAccessTriggerWrap" style="display:flex;justify-content:center;align-items:center;width:100%;margin-top:12px;padding-top:8px;border-top:1px solid #e2e8f0;">
+        <button type="button" id="btnOpenSysGate" style="background:none;border:none;color:#64748b;font-size:0.75rem;cursor:pointer;text-decoration:underline;padding:6px 12px;" onclick="toggleSysAccessBox()">
+          Accesso tecnico
+        </button>
       </div>
     </div>
   </div>
@@ -2604,7 +2745,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Dissociazione e Riassociazione Dispositivo",
     "unbindCardDesc": "Se hai sostituito lo smartphone Android perché non più utilizzabile, puoi dissociare il dispositivo attuale o lo slot corrispondente per associare il nuovo smartphone al primo accesso.",
     "unbindCurrentBtn": "Dissocia Questo Dispositivo e Riassocia",
-    "unbindSlotBtn": "Dissocia Slot di Questa Categoria",
     "unbindExportBtn": "Esporta Stato Licenza (.lic)",
     "unbindCurDevLbl": "Dispositivo in uso:",
     "unbindCurSlotLbl": "Slot corrente:",
@@ -2981,7 +3121,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Device Unbinding & Re-binding",
     "unbindCardDesc": "If you replaced your Android smartphone because the previous one is no longer usable, you can unbind the current device or its slot so a new smartphone can be bound.",
     "unbindCurrentBtn": "Unbind This Device & Re-bind",
-    "unbindSlotBtn": "Unbind This Device Category Slot",
     "unbindExportBtn": "Export License State (.lic)",
     "unbindCurDevLbl": "Current device:",
     "unbindCurSlotLbl": "Current slot:",
@@ -3334,7 +3473,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Device Unbinding & Re-binding",
     "unbindCardDesc": "If you replaced your Android smartphone because the previous one is no longer usable, you can unbind the current device or its slot so a new smartphone can be bound.",
     "unbindCurrentBtn": "Unbind This Device & Re-bind",
-    "unbindSlotBtn": "Unbind This Device Category Slot",
     "unbindExportBtn": "Export License State (.lic)",
     "unbindCurDevLbl": "Current device:",
     "unbindCurSlotLbl": "Current slot:",
@@ -3699,7 +3837,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Desvinculación y Reasignación de Dispositivo",
     "unbindCardDesc": "Si cambiaste tu smartphone Android porque el anterior ya no funciona, puedes desvincular el dispositivo actual o su ranura para vincular un nuevo smartphone.",
     "unbindCurrentBtn": "Desvincular Este Dispositivo y Reasignar",
-    "unbindSlotBtn": "Desvincular Ranura de Esta Categoría",
     "unbindExportBtn": "Exportar Estado de Licencia (.lic)",
     "unbindCurDevLbl": "Dispositivo actual:",
     "unbindCurSlotLbl": "Ranura actual:",
@@ -4064,7 +4201,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Dissociation et Réassociation de l'Appareil",
     "unbindCardDesc": "Si vous avez remplacé votre smartphone Android car le précédent n'est plus utilisable, vous pouvez dissocier l'appareil actuel ou son emplacement pour associer un nouveau smartphone.",
     "unbindCurrentBtn": "Dissocier Cet Appareil et Réassocier",
-    "unbindSlotBtn": "Dissocier l'Emplacement de Cette Catégorie",
     "unbindExportBtn": "Exporter État Licence (.lic)",
     "unbindCurDevLbl": "Appareil actuel :",
     "unbindCurSlotLbl": "Emplacement actuel :",
@@ -4429,7 +4565,6 @@ const FULL_I18N = {
     "unbindCardTitle": "解除设备绑定与重新绑定",
     "unbindCardDesc": "如果您的 Android 手机因损坏无法使用而更换了新设备，可在此解除当前设备或对应插槽的绑定，以便绑定新手机。",
     "unbindCurrentBtn": "解除当前设备并重新绑定",
-    "unbindSlotBtn": "解除此类设备的插槽绑定",
     "unbindExportBtn": "导出授权状态 (.lic)",
     "unbindCurDevLbl": "当前设备：",
     "unbindCurSlotLbl": "当前插槽：",
@@ -4794,7 +4929,6 @@ const FULL_I18N = {
     "unbindCardTitle": "デバイスの解除と再登録",
     "unbindCardDesc": "故障や買い替えにより従来のAndroidスマートフォンが使用できなくなった場合、現在のデバイスまたは該当スロットを解除して新しいスマートフォンを登録できます。",
     "unbindCurrentBtn": "このデバイスを解除して再登録",
-    "unbindSlotBtn": "このカテゴリのスロットを解除",
     "unbindExportBtn": "ライセンス出力 (.lic)",
     "unbindCurDevLbl": "現在のデバイス：",
     "unbindCurSlotLbl": "現在のスロット：",
@@ -5159,7 +5293,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Odłączanie i Ponowne Przypisywanie Urządzenia",
     "unbindCardDesc": "Jeśli wymieniłeś smartfon Android, ponieważ poprzedni nie nadaje się już do użytku, możesz odłączyć bieżące urządzenie lub gniazdo, aby przypisać nowy smartfon.",
     "unbindCurrentBtn": "Odłącz To Urządzenie i Przypisz Ponownie",
-    "unbindSlotBtn": "Odłącz Gniazdo Tej Kategorii",
     "unbindExportBtn": "Eksportuj Stan Licencji (.lic)",
     "unbindCurDevLbl": "Bieżące urządzenie:",
     "unbindCurSlotLbl": "Bieżące gniazdo:",
@@ -5524,7 +5657,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Отвязка и повторная привязка устройства",
     "unbindCardDesc": "Если вы заменили смартфон Android из-за поломки или непригодности прежнего устройства, можно отвязать текущее устройство или слот для привязки нового смартфона.",
     "unbindCurrentBtn": "Отвязать это устройство и привязать заново",
-    "unbindSlotBtn": "Отвязать слот этой категории",
     "unbindExportBtn": "Экспорт статуса лицензии (.lic)",
     "unbindCurDevLbl": "Текущее устройство:",
     "unbindCurSlotLbl": "Текущий слот:",
@@ -5889,7 +6021,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Gerätetrennung & Neuzuweisung",
     "unbindCardDesc": "Wenn Sie Ihr Android-Smartphone ersetzt haben, weil das vorherige Gerät nicht mehr nutzbar ist, können Sie das aktuelle Gerät oder den entsprechenden Slot trennen, um ein neues Smartphone zu verknüpfen.",
     "unbindCurrentBtn": "Dieses Gerät trennen & neu verknüpfen",
-    "unbindSlotBtn": "Slot dieser Gerätekategorie trennen",
     "unbindExportBtn": "Lizenzstatus exportieren (.lic)",
     "unbindCurDevLbl": "Aktuelles Gerät:",
     "unbindCurSlotLbl": "Aktueller Slot:",
@@ -6254,7 +6385,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Desassociação e Reassociação de Dispositivo",
     "unbindCardDesc": "Se substituiu o smartphone Android por avaria ou indisponibilidade, pode desassociar o dispositivo atual ou o espaço correspondente para associar o novo smartphone no primeiro acesso.",
     "unbindCurrentBtn": "Desassociar Este Dispositivo e Reassociar",
-    "unbindSlotBtn": "Desassociar Espaço Desta Categoria",
     "unbindExportBtn": "Exportar Estado da Licença (.lic)",
     "unbindCurDevLbl": "Dispositivo em utilização:",
     "unbindCurSlotLbl": "Espaço atual:",
@@ -8823,7 +8953,7 @@ function renderEmployees() {
         <span style="font-size:0.74rem;color:${activeM.length > 0 ? '#059669' : '#dc2626'};font-weight:700;">${presenceLabel}</span>
       </td>
       <td>
-        <span class="employee-role-line">${escapeHTML(yearRole || "—")}</span>
+        <span class="employee-role-line">${escapeHTML(localizeCommonRole(yearRole, activeLangCode) || "—")}</span>
         <span class="employee-contract-line"><span class="badge">${escapeHTML(yearContract ? translatedContract : p.notDefined)}</span></span>
       </td>
       <td class="num">${fmtEuro(getEmpYearField(emp, "hourlyRate", state.year))}</td>
@@ -9126,7 +9256,8 @@ function renderEmployeeDetail() {
 
   const itContracts = FULL_I18N.it.contracts;
   formDiv.innerHTML = fields.map(([key, label, type]) => {
-    const val = yearScopedKeys.has(key) ? getEmpYearField(emp, key, yr) : (emp[key] ?? "");
+    const rawVal = yearScopedKeys.has(key) ? getEmpYearField(emp, key, yr) : (emp[key] ?? "");
+    const val = key === "role" ? localizeCommonRole(rawVal, activeLangCode) : rawVal;
     if (type === "select") {
       return `<div class="form-group"><label>${escapeHTML(label)}</label>
         <select onchange="updateEmpField(${idx}, '${key}', this.value, ${yr})">
@@ -9189,10 +9320,54 @@ function renderEmployeeDetail() {
   ecoBody.innerHTML = html;
 }
 
+
+// Qualifiche professionali comuni: il dato canonico resta in italiano
+// nell'archivio; viene tradotto solo nella visualizzazione e nell'input.
+const COMMON_ROLE_TRANSLATIONS = {
+  "cuoco": {en:"Cook", "en-us":"Cook", es:"Cocinero", fr:"Cuisinier", de:"Koch", ru:"Повар", pl:"Kucharz", zh:"厨师", ja:"料理人", pt:"Cozinheiro"},
+  "aiuto cuoco": {en:"Assistant Cook", "en-us":"Assistant Cook", es:"Ayudante de cocina", fr:"Aide-cuisinier", de:"Küchenhilfe", ru:"Помощник повара", pl:"Pomoc kuchenna", zh:"厨师助理", ja:"調理補助", pt:"Ajudante de cozinha"},
+  "pizzaiolo": {en:"Pizza Chef", "en-us":"Pizza Chef", es:"Pizzero", fr:"Pizzaiolo", de:"Pizzabäcker", ru:"Пиццайоло", pl:"Pizzaiolo", zh:"披萨师傅", ja:"ピザ職人", pt:"Pizzaiolo"},
+  "cameriere": {en:"Waiter", "en-us":"Waiter", es:"Camarero", fr:"Serveur", de:"Kellner", ru:"Официант", pl:"Kelner", zh:"服务员", ja:"ウェイター", pt:"Empregado de mesa"},
+  "cameriera": {en:"Waitress", "en-us":"Waitress", es:"Camarera", fr:"Serveuse", de:"Kellnerin", ru:"Официантка", pl:"Kelnerka", zh:"女服务员", ja:"ウェイトレス", pt:"Empregada de mesa"},
+  "barista": {en:"Bartender", "en-us":"Bartender", es:"Barman", fr:"Barman", de:"Barkeeper", ru:"Бармен", pl:"Barman", zh:"调酒师", ja:"バーテンダー", pt:"Barman"},
+  "lavapiatti": {en:"Dishwasher", "en-us":"Dishwasher", es:"Lavaplatos", fr:"Plongeur", de:"Spüler", ru:"Мойщик посуды", pl:"Zmywak", zh:"洗碗工", ja:"皿洗い", pt:"Lavador de louça"},
+  "receptionist": {en:"Receptionist", "en-us":"Receptionist", es:"Recepcionista", fr:"Réceptionniste", de:"Rezeptionist", ru:"Администратор", pl:"Recepcjonista", zh:"接待员", ja:"受付係", pt:"Rececionista"},
+  "addetto pulizie": {en:"Cleaner", "en-us":"Cleaner", es:"Personal de limpieza", fr:"Agent d'entretien", de:"Reinigungskraft", ru:"Уборщик", pl:"Pracownik sprzątający", zh:"清洁人员", ja:"清掃員", pt:"Empregado de limpeza"},
+  "manutentore": {en:"Maintenance Technician", "en-us":"Maintenance Technician", es:"Técnico de mantenimiento", fr:"Technicien de maintenance", de:"Haustechniker", ru:"Техник по обслуживанию", pl:"Konserwator", zh:"维修技工", ja:"設備管理員", pt:"Técnico de manutenção"},
+  "giardiniere": {en:"Gardener", "en-us":"Gardener", es:"Jardinero", fr:"Jardinier", de:"Gärtner", ru:"Садовник", pl:"Ogrodnik", zh:"园丁", ja:"庭師", pt:"Jardineiro"},
+  "bagnino": {en:"Lifeguard", "en-us":"Lifeguard", es:"Socorrista", fr:"Maître-nageur", de:"Bademeister", ru:"Спасатель", pl:"Ratownik", zh:"救生员", ja:"ライフガード", pt:"Nadador-salvador"},
+  "cassiere": {en:"Cashier", "en-us":"Cashier", es:"Cajero", fr:"Caissier", de:"Kassierer", ru:"Кассир", pl:"Kasjer", zh:"收银员", ja:"レジ係", pt:"Operador de caixa"},
+  "magazziniere": {en:"Warehouse Worker", "en-us":"Warehouse Worker", es:"Mozo de almacén", fr:"Magasinier", de:"Lagerist", ru:"Кладовщик", pl:"Magazynier", zh:"仓库管理员", ja:"倉庫作業員", pt:"Armazeneiro"},
+  "autista": {en:"Driver", "en-us":"Driver", es:"Conductor", fr:"Chauffeur", de:"Fahrer", ru:"Водитель", pl:"Kierowca", zh:"司机", ja:"運転手", pt:"Motorista"},
+  "operaio": {en:"Worker", "en-us":"Worker", es:"Obrero", fr:"Ouvrier", de:"Arbeiter", ru:"Рабочий", pl:"Pracownik fizyczny", zh:"工人", ja:"作業員", pt:"Operário"},
+  "impiegato": {en:"Office Clerk", "en-us":"Office Clerk", es:"Empleado administrativo", fr:"Employé administratif", de:"Angestellter", ru:"Служащий", pl:"Pracownik biurowy", zh:"职员", ja:"事務員", pt:"Assistente administrativo"},
+  "responsabile": {en:"Manager", "en-us":"Manager", es:"Responsable", fr:"Responsable", de:"Verantwortlicher", ru:"Руководитель", pl:"Kierownik", zh:"主管", ja:"責任者", pt:"Responsável"}
+};
+
+function localizeCommonRole(value, lang = activeLangCode) {
+  const raw = String(value ?? "").trim();
+  if (!raw || lang === "it") return raw;
+  const entry = COMMON_ROLE_TRANSLATIONS[raw.toLocaleLowerCase("it")];
+  return entry ? (entry[lang] || raw) : raw;
+}
+
+function canonicalizeCommonRole(value, lang = activeLangCode) {
+  const raw = String(value ?? "").trim();
+  if (!raw || lang === "it") return raw;
+  const needle = raw.toLocaleLowerCase();
+  for (const [canonical, translations] of Object.entries(COMMON_ROLE_TRANSLATIONS)) {
+    if (translations[lang] && translations[lang].toLocaleLowerCase() === needle) {
+      return canonical;
+    }
+  }
+  return raw;
+}
+
 function updateEmpField(idx, key, val, targetYear = getDetailYear()) {
   const emp = state.employees[idx];
   if (!emp) return;
   if (key === "name") val = val.toUpperCase();
+  if (key === "role") val = canonicalizeCommonRole(val, activeLangCode);
   if (["hourlyRate", "startDate", "endDate", "role", "contractType"].includes(key)) {
     setEmpYearField(emp, key, val, targetYear);
   } else {
@@ -11185,6 +11360,7 @@ function buildStandaloneA4Document(htmlContent) {
 <body>${htmlContent}
 
 
+
 </body>
 </html>`;
 }
@@ -11976,7 +12152,6 @@ function applyFullTranslations(code) {
   setText("unbindCardTitle", p.unbindCardTitle);
   setText("unbindCardDesc", p.unbindCardDesc);
   setText("btnUnbindCurrentDevice", p.unbindCurrentBtn);
-  setText("btnUnbindCategorySlot", p.unbindSlotBtn);
   setText("btnExportLicFromSettings", p.unbindExportBtn);
 
   setText("holidaysCardTitle", p.holidaysCardTitle);
@@ -12217,6 +12392,7 @@ function confirmFirstAccessLanguage() {
   updateHeaderLangButton();
   refreshAll();
 }
+
 
 function refreshAll() {
   const p = getLangPack(activeLangCode);
@@ -13107,12 +13283,10 @@ function loadLicenseRegistry() {
         pcDeviceId: parsed.pcDeviceId || "",
         pcBoundAt: parsed.pcBoundAt || "",
         sysHash: parsed.sysHash || DEFAULT_SYS_HASH,
-        activationKey: parsed.activationKey || "",
-        upgradedFromLegacy: Boolean(parsed.upgradedFromLegacy)
       };
     }
   } catch (e) {}
-  return {androidDeviceId:"",androidBoundAt:"",pcDeviceId:"",pcBoundAt:"",sysHash:DEFAULT_SYS_HASH,activationKey:"",upgradedFromLegacy:false};
+  return {androidDeviceId:"",androidBoundAt:"",pcDeviceId:"",pcBoundAt:"",sysHash:DEFAULT_SYS_HASH};
 }
 
 function saveLicenseRegistry(reg) {
@@ -13120,8 +13294,7 @@ function saveLicenseRegistry(reg) {
     localStorage.setItem(LIC_REGISTRY_KEY, JSON.stringify({
       androidDeviceId:reg.androidDeviceId||"", androidBoundAt:reg.androidBoundAt||"",
       pcDeviceId:reg.pcDeviceId||"", pcBoundAt:reg.pcBoundAt||"",
-      sysHash:reg.sysHash||DEFAULT_SYS_HASH, activationKey:reg.activationKey||"",
-      upgradedFromLegacy:Boolean(reg.upgradedFromLegacy)
+      sysHash:reg.sysHash||DEFAULT_SYS_HASH
     }));
   } catch(e) {}
 }
@@ -13129,14 +13302,17 @@ function saveLicenseRegistry(reg) {
 function isCurrentDeviceAuthorized(reg) {
   if (elevatedSessionActive) return true;
   const cat=detectDeviceCategory(), devId=getOrCreateDeviceId();
-  // La licenza consente un solo dispositivo complessivo: smartphone OPPURE PC.
-  if (cat==="android_smartphone") return Boolean(reg.androidDeviceId===devId && !reg.pcDeviceId);
-  if (cat==="pc_desktop_laptop") return Boolean(reg.pcDeviceId===devId && !reg.androidDeviceId);
+  // Gli slot Android e PC sono indipendenti: ciascuna piattaforma verifica solo il proprio slot.
+  if (cat==="android_smartphone") return Boolean(reg.androidDeviceId===devId);
+  if (cat==="pc_desktop_laptop") return Boolean(reg.pcDeviceId===devId);
   return false;
 }
 
 function purgeElevatedDomReferences() {
-  ["preBindAccessTriggerWrap", "sysAccessBox", "elevatedManagerPanel"].forEach(elId => {
+  // Il pulsante di accesso tecnico deve restare nel gate: dopo la dissociazione
+  // il dispositivo torna alla schermata di attivazione e il proprietario
+  // deve poter riaprire l'area tecnica. Si rimuovono solo i pannelli riservati.
+  ["elevatedManagerPanel"].forEach(elId => {
     const el = document.getElementById(elId);
     if (el && el.parentNode) {
       el.parentNode.removeChild(el);
@@ -13198,18 +13374,6 @@ function applyLicenseGateTranslations(code) {
   const sysPwd = document.getElementById("sysPwdInput");
   if (sysPwd) sysPwd.placeholder = lp.sysPwdPh || "";
   setTxt("btnSysVerify", lp.sysVerifyBtn || lp.techAccess);
-  const tr = getLicActivationUiPack(code);
-  const upgradeBox = document.getElementById("freeUpgradeBox");
-  if (upgradeBox) {
-    const label = upgradeBox.querySelector('label[for="existingActivationKeyInput"]');
-    const input = document.getElementById("existingActivationKeyInput");
-    const title = upgradeBox.querySelector(".upgrade-label-text");
-    const btn = document.getElementById("btnActivateUpgradeKey");
-    if (label) label.textContent = tr.upgradeLabel;
-    if (input) input.placeholder = tr.upgradePh;
-    if (title) title.textContent = tr.upgradeTitle;
-    if (btn) btn.textContent = tr.upgradeBtn;
-  }
   const tech = getLicTechUiPack(code);
   const sysPwdLabel = document.querySelector('label[for="sysPwdInput"]');
   const recoveryBox = document.getElementById("adminRecoveryBox");
@@ -13247,18 +13411,20 @@ function updateLicenseGateUI() {
   if(detected) detected.textContent=isAndroid?lp.typeAndroid:(isPc?(lp.typePc||"PC Fisso / Portatile"):lp.typeUnsupported);
   const currentId=document.getElementById("licCurrentId"); if(currentId)currentId.textContent=devId;
 
-  // Mostra una sola riga, con etichetta e stato coerenti con il dispositivo rilevato.
+  // Gli slot sono indipendenti: mostra solo quello della piattaforma corrente.
   const mobileLabel=document.getElementById("lblLicMobileSlot");
   const mobileStatus=document.getElementById("licMobileSlotStatus");
   const mobileRow=mobileLabel?mobileLabel.closest(".lic-info-row"):null;
   const pcStatus=document.getElementById("licPcSlotStatus");
+  const pcLabel=document.getElementById("lblLicPcSlot");
   const pcRow=pcStatus?pcStatus.closest(".lic-info-row"):null;
-  if(pcRow)pcRow.style.display="none";
-  if(mobileLabel)mobileLabel.textContent=isAndroid?(lp.mobileSlotLbl||"Slot unico — Smartphone Android:"):(isPc?(lp.pcSlotLbl||"Slot unico — PC Fisso / Portatile:"):"Slot unico — Dispositivo:");
-  const occupiedId=reg.androidDeviceId||reg.pcDeviceId||"";
-  if(mobileStatus){
-    mobileStatus.textContent=occupiedId?tFmt(lp.slotOccupied,{id:occupiedId}):(lp.slotFree||"Disponibile (0/1)");
-    mobileStatus.className="lic-slot-badge "+(occupiedId?"lic-slot-used":"lic-slot-free");
+  if(mobileRow)mobileRow.style.display=isAndroid?"flex":"none";
+  if(pcRow)pcRow.style.display=isPc?"flex":"none";
+  const currentSlotId=isAndroid?reg.androidDeviceId:(isPc?reg.pcDeviceId:"");
+  const currentStatus=isAndroid?mobileStatus:pcStatus;
+  if(currentStatus){
+    currentStatus.textContent=currentSlotId?tFmt(lp.slotOccupied,{id:currentSlotId}):(lp.slotFree||"Disponibile (0/1)");
+    currentStatus.className="lic-slot-badge "+(currentSlotId?"lic-slot-used":"lic-slot-free");
   }
   const btn=document.getElementById("btnBindDevice"), exp=document.getElementById("btnExportLicGate");
   if(anyBound&&exp)exp.style.display="inline-flex";
@@ -13266,13 +13432,6 @@ function updateLicenseGateUI() {
   btn.textContent=isAndroid?lp.bindBtnAndroid:(isPc?(lp.bindBtnPc||"Associa Questo PC Fisso / Portatile"):lp.bindBtnGeneric);
   btn.disabled=false;btn.style.opacity="1";
   if(!isAndroid&&!isPc){btn.disabled=true;btn.style.opacity="0.55";showLicMessage("err",lp.errUnsupported);return;}
-  const otherSlotOccupied=isAndroid?Boolean(reg.pcDeviceId):Boolean(reg.androidDeviceId);
-  const currentSlotId=isAndroid?reg.androidDeviceId:reg.pcDeviceId;
-  if(otherSlotOccupied){
-    btn.disabled=true;btn.style.opacity="0.55";
-    showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a un altro dispositivo. È consentito un solo dispositivo complessivo.");
-    return;
-  }
   if(currentSlotId&&currentSlotId!==devId){
     btn.disabled=true;btn.style.opacity="0.55";
     showLicMessage("err",isAndroid?tFmt(lp.errMobileOccupied,{id:currentSlotId}):tFmt(lp.errPcOccupied||"Slot PC già associato ({id}).",{id:currentSlotId}));
@@ -13281,26 +13440,6 @@ function updateLicenseGateUI() {
   showLicMessage("","");
 }
 
-function generateDeviceActivationKey(devId) {
-  const clean=String(devId||"").replace(/[^A-Z0-9]/gi,"").toUpperCase();
-  const platform=detectDeviceCategory()==="pc_desktop_laptop"?"PC":"AND";
-  const a=clean.slice(-6).padStart(6,"X"), b=Math.random().toString(36).substring(2,6).toUpperCase(), c=Math.random().toString(36).substring(2,6).toUpperCase();
-  return `GSD-${platform}-${a}-${b}-${c}`;
-}
-
-const LIC_ACTIVATION_UI_I18N = {
-  it: { title:"Chiave di Attivazione Dispositivo", linked:"Dispositivo associato correttamente", keyLabel:"Chiave di Attivazione", warning:"Salva questa chiave in un posto sicuro: ti servirà per riattivare la licenza dopo una reinstallazione o un aggiornamento.", copy:"Copia Chiave", copied:"Copiata ✓", saved:"Ho salvato la chiave", upgradeLabel:"Chiave di attivazione già in possesso", upgradePh:"Es. GSD-AND-XXXX-XXXX", upgradeTitle:"Aggiornamento gratuito licenza", upgradeBtn:"Attiva aggiornamento" },
-  en: { title:"Device Activation Key", linked:"Device successfully linked", keyLabel:"Activation Key", warning:"Save this key in a safe place. You will need it to reactivate the license after reinstalling or updating the app.", copy:"Copy Key", copied:"Copied ✓", saved:"I have saved the key", upgradeLabel:"Existing activation key", upgradePh:"e.g. GSD-AND-XXXX-XXXX", upgradeTitle:"Free license upgrade", upgradeBtn:"Activate upgrade" },
-  "en-us": { title:"Device Activation Key", linked:"Device successfully linked", keyLabel:"Activation Key", warning:"Save this key in a safe place. You will need it to reactivate the license after reinstalling or updating the app.", copy:"Copy Key", copied:"Copied ✓", saved:"I have saved the key", upgradeLabel:"Existing activation key", upgradePh:"e.g. GSD-AND-XXXX-XXXX", upgradeTitle:"Free license upgrade", upgradeBtn:"Activate upgrade" },
-  es: { title:"Clave de activación del dispositivo", linked:"Dispositivo vinculado correctamente", keyLabel:"Clave de activación", warning:"Guarda esta clave en un lugar seguro. La necesitarás para reactivar la licencia después de reinstalar o actualizar la aplicación.", copy:"Copiar clave", copied:"Copiada ✓", saved:"He guardado la clave", upgradeLabel:"Clave de activación existente", upgradePh:"Ej. GSD-AND-XXXX-XXXX", upgradeTitle:"Actualización gratuita de licencia", upgradeBtn:"Activar actualización" },
-  fr: { title:"Clé d’activation de l’appareil", linked:"Appareil associé avec succès", keyLabel:"Clé d’activation", warning:"Conservez cette clé en lieu sûr. Elle sera nécessaire pour réactiver la licence après une réinstallation ou une mise à jour.", copy:"Copier la clé", copied:"Copiée ✓", saved:"J’ai enregistré la clé", upgradeLabel:"Clé d’activation déjà détenue", upgradePh:"Ex. GSD-AND-XXXX-XXXX", upgradeTitle:"Mise à niveau gratuite de la licence", upgradeBtn:"Activer la mise à niveau" },
-  de: { title:"Geräteaktivierungsschlüssel", linked:"Gerät erfolgreich verknüpft", keyLabel:"Aktivierungsschlüssel", warning:"Bewahren Sie diesen Schlüssel sicher auf. Sie benötigen ihn zur Reaktivierung der Lizenz nach einer Neuinstallation oder Aktualisierung.", copy:"Schlüssel kopieren", copied:"Kopiert ✓", saved:"Ich habe den Schlüssel gespeichert", upgradeLabel:"Bereits vorhandener Aktivierungsschlüssel", upgradePh:"z. B. GSD-AND-XXXX-XXXX", upgradeTitle:"Kostenloses Lizenz-Upgrade", upgradeBtn:"Upgrade aktivieren" },
-  pt: { title:"Chave de ativação do dispositivo", linked:"Dispositivo associado com sucesso", keyLabel:"Chave de ativação", warning:"Guarde esta chave num local seguro. Será necessária para reativar a licença após reinstalar ou atualizar a aplicação.", copy:"Copiar chave", copied:"Copiada ✓", saved:"Guardei a chave", upgradeLabel:"Chave de ativação já existente", upgradePh:"Ex. GSD-AND-XXXX-XXXX", upgradeTitle:"Atualização gratuita da licença", upgradeBtn:"Ativar atualização" },
-  pl: { title:"Klucz aktywacyjny urządzenia", linked:"Urządzenie zostało pomyślnie przypisane", keyLabel:"Klucz aktywacyjny", warning:"Zapisz ten klucz w bezpiecznym miejscu. Będzie potrzebny do ponownej aktywacji licencji po reinstalacji lub aktualizacji aplikacji.", copy:"Kopiuj klucz", copied:"Skopiowano ✓", saved:"Klucz został zapisany", upgradeLabel:"Posiadany klucz aktywacyjny", upgradePh:"Np. GSD-AND-XXXX-XXXX", upgradeTitle:"Bezpłatna aktualizacja licencji", upgradeBtn:"Aktywuj aktualizację" },
-  ru: { title:"Ключ активации устройства", linked:"Устройство успешно привязано", keyLabel:"Ключ активации", warning:"Сохраните этот ключ в надежном месте. Он понадобится для повторной активации лицензии после переустановки или обновления приложения.", copy:"Копировать ключ", copied:"Скопировано ✓", saved:"Ключ сохранен", upgradeLabel:"Имеющийся ключ активации", upgradePh:"Напр. GSD-AND-XXXX-XXXX", upgradeTitle:"Бесплатное обновление лицензии", upgradeBtn:"Активировать обновление" },
-  zh: { title:"设备激活密钥", linked:"设备已成功绑定", keyLabel:"激活密钥", warning:"请将此密钥保存在安全的地方。重新安装或更新应用后，您需要使用它重新激活许可证。", copy:"复制密钥", copied:"已复制 ✓", saved:"我已保存密钥", upgradeLabel:"已有的激活密钥", upgradePh:"例如 GSD-AND-XXXX-XXXX", upgradeTitle:"免费许可证升级", upgradeBtn:"激活升级" },
-  ja: { title:"デバイスのアクティベーションキー", linked:"デバイスが正常に紐付けられました", keyLabel:"アクティベーションキー", warning:"このキーを安全な場所に保存してください。アプリの再インストールや更新後にライセンスを再有効化する際に必要です。", copy:"キーをコピー", copied:"コピーしました ✓", saved:"キーを保存しました", upgradeLabel:"お持ちのアクティベーションキー", upgradePh:"例: GSD-AND-XXXX-XXXX", upgradeTitle:"ライセンス無料アップグレード", upgradeBtn:"アップグレードを有効化" }
-};
 const LIC_TECH_UI_I18N = {
   it:{pwdLabel:"Password amministratore",forgot:"Password dimenticata?",recoveryDesc:"Inserisci la chiave di recupero riservata e scegli una nuova password. La chiave non viene modificata.",recoveryKey:"Chiave di recupero",newPwd:"Nuova password (almeno 14 caratteri)",confirmPwd:"Conferma nuova password",recoverBtn:"Verifica chiave e reimposta password",ownerNote:"Accesso riservato al proprietario. Non condividere password o chiave di recupero."},
   en:{pwdLabel:"Administrator password",forgot:"Forgot password?",recoveryDesc:"Enter the private recovery key and choose a new password. The recovery key will not change.",recoveryKey:"Recovery key",newPwd:"New password (at least 14 characters)",confirmPwd:"Confirm new password",recoverBtn:"Verify key and reset password",ownerNote:"Owner access only. Do not share your password or recovery key."},
@@ -13316,73 +13455,44 @@ const LIC_TECH_UI_I18N = {
 };
 function getLicTechUiPack(code){return LIC_TECH_UI_I18N[code] || LIC_TECH_UI_I18N.it;}
 
-function getLicActivationUiPack(code) {
-  return LIC_ACTIVATION_UI_I18N[code] || LIC_ACTIVATION_UI_I18N.it;
-}
-
-function showActivationKeyNoticeModal(activationKey, devId) {
-  const existing = document.getElementById("activationKeyNoticeModal");
-  if (existing) existing.remove();
-  const tr = getLicActivationUiPack(activeLangCode);
-  const modal = document.createElement("div");
-  modal.id = "activationKeyNoticeModal";
-  modal.className = "modal-backdrop open no-print";
-  modal.style.zIndex = "10050";
-  modal.innerHTML = `
-    <div class="modal-card" style="max-width:470px;">
-      <div class="modal-header">
-        <h3>🔑 ${tr.title}</h3>
-        <button type="button" class="btn btn-sm" id="btnCloseActKeyX" aria-label="Close">✕</button>
-      </div>
-      <div class="modal-scroll-body" style="padding:8px 2px;">
-        <p style="font-size:0.86rem;color:var(--text);margin-bottom:10px;">${tr.linked} (<strong>${devId}</strong>).</p>
-        <div style="background:#eef2ff;border:2px solid #4f46e5;border-radius:8px;padding:12px;text-align:center;margin-bottom:10px;">
-          <div style="font-size:0.74rem;font-weight:700;color:#4338ca;text-transform:uppercase;margin-bottom:4px;">${tr.keyLabel}</div>
-          <code id="generatedActKeyCode" style="font-size:1.05rem;font-weight:800;color:#1e1b4b;user-select:all;">${activationKey}</code>
-        </div>
-        <p style="font-size:0.83rem;font-weight:700;color:#991b1b;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:9px 10px;">⚠️ ${tr.warning}</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-sm" id="btnCopyActKey">${tr.copy}</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnConfirmActKeySaved">${tr.saved}</button>
-      </div>
-    </div>`;
-  document.body.appendChild(modal);
-  const closeAndRefresh = () => { modal.remove(); updateLicenseGateUI(); refreshAll(); };
-  modal.querySelector("#btnCloseActKeyX").addEventListener("click", closeAndRefresh);
-  modal.querySelector("#btnConfirmActKeySaved").addEventListener("click", closeAndRefresh);
-  modal.querySelector("#btnCopyActKey").addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(activationKey);
-        btn.textContent = tr.copied;
-        setTimeout(() => { if (btn.isConnected) btn.textContent = tr.copy; }, 1800);
-      } else {
-        const range = document.createRange(); range.selectNodeContents(modal.querySelector("#generatedActKeyCode"));
-        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-      }
-    } catch (err) { console.warn("Copia chiave non riuscita:", err); }
-  });
-}
 
 function bindCurrentDeviceSlot() {
   const reg=loadLicenseRegistry(),devId=getOrCreateDeviceId(),cat=detectDeviceCategory();
   const nowStr=new Date().toLocaleString(getActiveLocale()),lp=getLicGatePack(activeLangCode);
   if(cat==="unsupported_device"){showLicMessage("err",lp.errBindUnsupported);return;}
-  // Smartphone e PC sono alternative: non è possibile associare entrambi.
+  // Android e PC sono slot indipendenti: l'associazione su una piattaforma
+  // non impedisce l'associazione sull'altra.
   if(cat==="android_smartphone"){
-    if(reg.pcDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a un PC. Non è possibile associare anche lo smartphone.");return;}
     if(reg.androidDeviceId&&reg.androidDeviceId!==devId){showLicMessage("err",lp.errMobileOccupied);return;}
     reg.androidDeviceId=devId;reg.androidBoundAt=nowStr;
   } else {
-    if(reg.androidDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a uno smartphone. Non è possibile associare anche il PC.");return;}
     if(reg.pcDeviceId&&reg.pcDeviceId!==devId){showLicMessage("err",lp.errPcOccupied);return;}
     reg.pcDeviceId=devId;reg.pcBoundAt=nowStr;
   }
-  const key=reg.activationKey||generateDeviceActivationKey(devId);reg.activationKey=key;
-  try{localStorage.setItem(APP_LANG_KEY,activeLangCode);localStorage.setItem(ACTIVATION_KEY_STORAGE,key);}catch(e){}
-  saveLicenseRegistry(reg);purgeElevatedDomReferences();showActivationKeyNoticeModal(key,devId);
+  try{localStorage.setItem(APP_LANG_KEY,activeLangCode);}catch(e){}
+  saveLicenseRegistry(reg);
+  // Verifica immediata della persistenza: non mostrare l'associazione come
+  // riuscita se il registro non contiene davvero l'ID del dispositivo.
+  const savedReg = loadLicenseRegistry();
+  const savedId = cat === "android_smartphone" ? savedReg.androidDeviceId : savedReg.pcDeviceId;
+  if (savedId !== devId) {
+    const saveError = "Non è stato possibile salvare l'associazione su questo dispositivo. Riprova.";
+    showLicMessage("err", saveError);
+    window.alert(saveError);
+    return;
+  }
+  purgeElevatedDomReferences();
+  // L'ID è stato salvato e riletto correttamente: autorizza la sessione
+  // corrente e chiude subito il blocco, senza attendere altri aggiornamenti UI.
+  elevatedSessionActive = true;
+  const gate = document.getElementById("deviceLicenseGate");
+  if (gate) gate.classList.remove("open");
+  const linkedText = getLicActivationUiPack(activeLangCode).linked || "Dispositivo associato correttamente";
+  const confirmationText = `${linkedText} (${devId}).`;
+  showLicMessage("ok", confirmationText);
+  window.alert(confirmationText);
+  updateLicenseGateUI();
+  refreshAll();
 }
 
 async function exportLicenseStateFile() {
@@ -13396,7 +13506,6 @@ async function exportLicenseStateFile() {
     androidBoundAt: reg.androidBoundAt || "",
     pcDeviceId: reg.pcDeviceId || "",
     pcBoundAt: reg.pcBoundAt || "",
-    activationKey: reg.activationKey || "",
     sysHash: reg.sysHash || DEFAULT_SYS_HASH
   };
   const content = JSON.stringify(payload, null, 2);
@@ -13497,7 +13606,6 @@ function importLicenseStateFile(ev) {
         reg.androidBoundAt = parsed.androidBoundAt || parsed.mobileBoundAt || "";
         reg.pcDeviceId = importedPcId || "";
         reg.pcBoundAt = parsed.pcBoundAt || "";
-        if (parsed.activationKey) reg.activationKey = parsed.activationKey;
         if (parsed.sysHash) reg.sysHash = parsed.sysHash;
         saveLicenseRegistry(reg);
         showLicMessage("ok", lp.okLicImported);
@@ -13778,7 +13886,7 @@ function renderDeviceUnbindCard() {
   // i nomi delle categorie dispositivo appartengono al pacchetto LIC_GATE_I18N.
   const p=getLangPack(activeLangCode),lp=getLicGatePack(activeLangCode);
   const box=document.getElementById("settingsDeviceStatusBox"),badge=document.getElementById("unbindSlotBadge");
-  const btnCur=document.getElementById("btnUnbindCurrentDevice"),btnSlot=document.getElementById("btnUnbindCategorySlot");
+  const btnCur=document.getElementById("btnUnbindCurrentDevice");
   if(!box)return;
   const reg=loadLicenseRegistry(),devId=getOrCreateDeviceId();
   // Mostra esclusivamente lo slot effettivamente occupato, senza rilevare il tipo
@@ -13816,7 +13924,6 @@ function renderDeviceUnbindCard() {
     ${boundId?`<div class="lic-info-row" style="height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:normal!important;flex-wrap:wrap!important;padding:5px 0!important;"><span style="white-space:normal!important;overflow:visible!important;"><strong>${slotLabel}</strong></span><span class="lic-slot-badge lic-slot-used" style="white-space:normal!important;max-width:100%!important;overflow-wrap:anywhere!important;">${statusText}</span></div>`:""}`;
   if(badge){badge.textContent=boundId?`${deviceLabel} · ${boundId}`:p.unbindFreeText;badge.className=boundId?"lic-slot-badge lic-slot-used":"lic-slot-badge lic-slot-free";}
   if(btnCur){btnCur.disabled=!current;btnCur.style.opacity=current?"1":"0.55";}
-  if(btnSlot){btnSlot.disabled=!boundId;btnSlot.style.opacity=boundId?"1":"0.55";}
 }
 
 function unbindCurrentDeviceAndRebind() {
@@ -13830,186 +13937,10 @@ function unbindCurrentDeviceAndRebind() {
   saveLicenseRegistry(reg);elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);renderDeviceUnbindCard();
 }
 
-function unbindCategoryDeviceSlot() {
-  const p=getLangPack(activeLangCode),reg=loadLicenseRegistry(),devId=getOrCreateDeviceId();
-  const boundId=reg.androidDeviceId||reg.pcDeviceId||"";
-  if(!boundId){alert(p.unbindNoSlotForDev);return;}
-  if(!confirm(tFmt(p.unbindConfirmSlot,{slotName:p.unbindCurDevLbl,boundId})))return;
-  const wasCurrent=boundId===devId;
-  reg.androidDeviceId="";reg.androidBoundAt="";
-  reg.pcDeviceId="";reg.pcBoundAt="";
-  if(wasCurrent){try{localStorage.removeItem(DEV_FP_STORAGE_KEY);}catch(e){}}
-  saveLicenseRegistry(reg);
-  if(wasCurrent){elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);}
-  renderDeviceUnbindCard();
-}
 
-// AGGIORNAMENTO GRATUITO PER CHI POSSIEDE GIÀ UNA CHIAVE / ATTIVAZIONE PRECEDENTE
-// ============================================================================
-const LEGACY_LIC_KEYS = [
-  "gsd_dev_lic_registry_v5",
-  "gsd_dev_lic_registry_v4",
-  "gestione_dipendenti_lic_v1"
-];
-const LEGACY_DEV_ID_KEYS = [
-  "gsd_local_device_uid_v5",
-  "gsd_local_device_uid_v4",
-  "gestione_dipendenti_dev_id_v1"
-];
-const ACTIVATION_KEY_STORAGE = "gsd_activation_key_v1";
-
-function isValidActivationKey(rawKey) {
-  if (!rawKey || typeof rawKey !== "string") return false;
-  const clean = rawKey.trim().toUpperCase();
-  if (clean.length < 8) return false;
-  return /^(GSD|APP|PRO|LIC)-[A-Z0-9]{4,8}(-[A-Z0-9]{4,8}){1,3}$/.test(clean);
-}
-
-function hasSavedUpgradeEntitlement() {
-  try {
-    const savedKey = localStorage.getItem(ACTIVATION_KEY_STORAGE) || "";
-    if (isValidActivationKey(savedKey)) return true;
-  } catch (e) {}
-
-  for (const k of LEGACY_LIC_KEYS) {
-    try {
-      const raw = localStorage.getItem(k);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && (parsed.androidDeviceId || parsed.mobileDeviceId || parsed.pcDeviceId || parsed.activated === true)) {
-          return true;
-        }
-      }
-    } catch (e) {}
-  }
-  return false;
-}
-
-function migrateLegacyLicenseIfPresent() {
-  let current = null;
-  try {
-    const rawCur = localStorage.getItem(LIC_REGISTRY_KEY);
-    if (rawCur) current = JSON.parse(rawCur);
-  } catch (e) {}
-
-  let merged = {
-    androidDeviceId: (current && (current.androidDeviceId || current.mobileDeviceId)) || "",
-    androidBoundAt: (current && (current.androidBoundAt || current.mobileBoundAt)) || "",
-    pcDeviceId: (current && current.pcDeviceId) || "",
-    pcBoundAt: (current && current.pcBoundAt) || "",
-    sysHash: (current && current.sysHash) || DEFAULT_SYS_HASH,
-    upgradedFromLegacy: Boolean(current && current.upgradedFromLegacy),
-    activationKey: (current && current.activationKey) || ""
-  };
-
-  let migrated = false;
-  for (const legacyKey of LEGACY_LIC_KEYS) {
-    try {
-      const rawLeg = localStorage.getItem(legacyKey);
-      if (!rawLeg) continue;
-      const leg = JSON.parse(rawLeg);
-      if (!leg || typeof leg !== "object") continue;
-
-      const legAndroid = leg.androidDeviceId || leg.mobileDeviceId || "";
-      const legPc = leg.pcDeviceId || "";
-      if (!merged.pcDeviceId && legPc) {
-        merged.pcDeviceId = legPc;
-        merged.pcBoundAt = leg.pcBoundAt || new Date().toISOString();
-        migrated = true;
-      }
-      if (!merged.androidDeviceId && legAndroid) {
-        merged.androidDeviceId = legAndroid;
-        merged.androidBoundAt = leg.androidBoundAt || leg.mobileBoundAt || new Date().toISOString();
-        migrated = true;
-      }
-      if (leg.activationKey && !merged.activationKey) {
-        merged.activationKey = leg.activationKey;
-        migrated = true;
-      }
-    } catch (e) {}
-  }
-
-  try {
-    const curDevId = localStorage.getItem(DEV_FP_STORAGE_KEY) || "";
-    if (!curDevId) {
-      for (const dKey of LEGACY_DEV_ID_KEYS) {
-        const oldId = localStorage.getItem(dKey);
-        if (oldId && oldId.startsWith("AND-")) {
-          localStorage.setItem(DEV_FP_STORAGE_KEY, oldId);
-          migrated = true;
-          break;
-        }
-      }
-    }
-  } catch (e) {}
-
-  if (migrated || hasSavedUpgradeEntitlement()) {
-    merged.upgradedFromLegacy = true;
-    saveLicenseRegistry(merged);
-  }
-  return merged;
-}
-
-function activateFreeUpgradeWithKey(manualKey) {
-  const input=document.getElementById("existingActivationKeyInput");
-  const key=String(manualKey!==undefined?manualKey:(input?input.value:"")).trim().toUpperCase();
-  const reg=loadLicenseRegistry(),cat=detectDeviceCategory(),devId=getOrCreateDeviceId();
-  const now=new Date().toLocaleString(getActiveLocale()),lp=getLicGatePack(activeLangCode);
-  if(cat==="unsupported_device"){showLicMessage("err",lp.errBindUnsupported);return false;}
-  const entitled=hasSavedUpgradeEntitlement()||Boolean(reg.upgradedFromLegacy)||Boolean(reg.androidDeviceId||reg.pcDeviceId);
-  if(!entitled&&!isValidActivationKey(key)){showLicMessage("err","Inserisci una chiave di attivazione valida già in tuo possesso per effettuare l'aggiornamento gratuito.");return false;}
-  if(cat==="android_smartphone"){
-    if(reg.pcDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a un PC.");return false;}
-    if(reg.androidDeviceId&&reg.androidDeviceId!==devId){showLicMessage("err",lp.errMobileOccupied);return false;}
-    reg.androidDeviceId=devId;reg.androidBoundAt=reg.androidBoundAt||now;
-  }else{
-    if(reg.androidDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a uno smartphone.");return false;}
-    if(reg.pcDeviceId&&reg.pcDeviceId!==devId){showLicMessage("err",lp.errPcOccupied);return false;}
-    reg.pcDeviceId=devId;reg.pcBoundAt=reg.pcBoundAt||now;
-  }
-  if(key){reg.activationKey=key;try{localStorage.setItem(ACTIVATION_KEY_STORAGE,key);}catch(e){}}
-  reg.upgradedFromLegacy=true;saveLicenseRegistry(reg);
-  showLicMessage("ok","Aggiornamento gratuito attivato: la tua chiave/licenza precedente è stata riconosciuta.");
-  updateLicenseGateUI();refreshAll();return true;
-}
-
-
-function fitUpgradeButtonTextToWidth() {
-  const btn = document.getElementById("btnActivateUpgradeKey");
-  if (!btn) return;
-  btn.style.fontSize = "0.54rem";
-  const available = btn.clientWidth - 8;
-  if (available <= 0) return;
-  let currentPx = parseFloat(window.getComputedStyle(btn).fontSize) || 8.5;
-  while (btn.scrollWidth > btn.clientWidth && currentPx > 7) {
-    currentPx -= 0.5;
-    btn.style.fontSize = currentPx + "px";
-  }
-}
-window.addEventListener("resize", fitUpgradeButtonTextToWidth);
-
-function injectFreeUpgradeUi() {
-  const actions = document.getElementById("licClientActions");
-  if (!actions || document.getElementById("freeUpgradeBox")) return;
-  const box = document.createElement("div");
-  box.id = "freeUpgradeBox";
-  box.style.cssText = "border-top:1px dashed var(--border);padding-top:8px;width:100%;box-sizing:border-box;";
-  const tr = getLicActivationUiPack(activeLangCode);
-  box.innerHTML = `
-    <div class="activation-dual-panels">
-      <div class="activation-panel-box">
-        <label for="existingActivationKeyInput" style="display:block;font-size:0.72rem;font-weight:700;color:#312e81;line-height:1.25;">${tr.upgradeLabel}</label>
-        <input type="text" id="existingActivationKeyInput" placeholder="${tr.upgradePh}" style="width:100%;min-width:0;box-sizing:border-box;padding:6px 8px;font-size:0.76rem;text-transform:uppercase;">
-      </div>
-      <div class="activation-panel-box activation-panel-box--upgrade">
-        <span class="upgrade-label-text">${tr.upgradeTitle}</span>
-        <button type="button" id="btnActivateUpgradeKey" class="btn btn-sm btn-success" style="width:100%;min-width:0;max-width:100%;justify-content:center;padding:3px 4px;font-size:0.54rem;line-height:1.1;" onclick="activateFreeUpgradeWithKey()">${tr.upgradeBtn}</button>
-      </div>
-    </div>
-  `;
-  actions.appendChild(box);
-  requestAnimationFrame(fitUpgradeButtonTextToWidth);
-}
+// Le vecchie chiavi GSD e la procedura di aggiornamento manuale non sono più utilizzate.
+// Pulizia delle sole chiavi di attivazione obsolete; gli slot correnti Android/PC restano intatti.
+try { localStorage.removeItem("gsd_activation_key_v1"); } catch (e) {}
 
 (function initApp() {
   let hasSavedLang = false;
@@ -14029,21 +13960,7 @@ function injectFreeUpgradeUi() {
   if (!state.year || isNaN(parseInt(state.year, 10))) {
     state.year = "";
   }
-  injectFreeUpgradeUi();
-  const reg = migrateLegacyLicenseIfPresent();
-  if (hasSavedUpgradeEntitlement()) {
-    const cat = detectDeviceCategory();
-    const devId = getOrCreateDeviceId();
-    if (cat === "android_smartphone" && !reg.androidDeviceId) {
-      reg.androidDeviceId = devId;
-      reg.androidBoundAt = new Date().toLocaleString(getActiveLocale());
-      saveLicenseRegistry(reg);
-    } else if (cat === "pc_desktop_laptop" && !reg.pcDeviceId) {
-      reg.pcDeviceId = devId;
-      reg.pcBoundAt = new Date().toLocaleString(getActiveLocale());
-      saveLicenseRegistry(reg);
-    }
-  }
+  const reg = loadLicenseRegistry();
   refreshAll();
   updateLicenseGateUI();
   if (isCurrentDeviceAuthorized(reg) && !hasSavedLang) {
@@ -15179,5 +15096,84 @@ document.addEventListener("keydown", function(event) {
     <div id="companyChooserActions"><button type="button" class="btn btn-primary" id="companyChooserAdd">+ Nuova società</button><button type="button" class="btn" id="companyChooserPurge" style="display:none">Elimina società vuote duplicate</button></div>
   </div>
 </div>
+
+
+<script>
+
+// Assistenza sblocco: autorizzazione ECDSA P-256 firmata dallo sviluppatore.
+// La chiave privata NON è inclusa nell'app; qui è incorporata soltanto la chiave pubblica.
+const SUPPORT_UNLOCK_PUBLIC_KEY_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4ShazjIaIXbVUrLYWTHQjZP8naQZGrb/bwIkIrRQGDQx9e+Xl4roakZIIh3W0BoegLjKAj53aIfgpI88MAJztQ==";
+const SUPPORT_UNLOCK_REQUEST_KEY = "gsd_support_unlock_pending_v1";
+function supportB64u(bytes) { let bin=""; new Uint8Array(bytes).forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,""); }
+function supportUnb64u(str) { const b64=String(str).replace(/-/g,"+").replace(/_/g,"/"); const bin=atob(b64+"=".repeat((4-b64.length%4)%4)); return Uint8Array.from(bin,c=>c.charCodeAt(0)); }
+function supportCurrentCategory() { const c=detectDeviceCategory(); if(c==="android_smartphone") return "android"; if(c==="pc_desktop_laptop") return "pc"; throw new Error("Dispositivo non supportato per questa procedura."); }
+function supportUnlockFeedback(message, ok=false) {
+  const fb=document.getElementById("supportUnlockFeedback");
+  if(fb){fb.textContent=message;fb.style.color=ok?"#166534":"#b91c1c";}
+}
+function createSupportUnlockRequest() {
+  const modal=document.getElementById("supportUnlockModal"), out=document.getElementById("supportUnlockRequestCode");
+  try {
+    const category=supportCurrentCategory(), reg=loadLicenseRegistry(), deviceId=getOrCreateDeviceId();
+    const slotDeviceId=category==="android"?(reg.androidDeviceId||""):(reg.pcDeviceId||"");
+    const slotState=slotDeviceId?(slotDeviceId===deviceId?"same_device":"occupied_by_other_id"):"empty";
+    const request={v:2,app:"GESTIONE_DIPENDENTI",action:"support_assessment",category,deviceId,slotDeviceId,slotState,nonce:supportB64u(crypto.getRandomValues(new Uint8Array(24))),createdAt:Date.now()};
+    const code=supportB64u(new TextEncoder().encode(JSON.stringify(request)));
+    localStorage.setItem(SUPPORT_UNLOCK_REQUEST_KEY,JSON.stringify({code,request}));
+    out.value=code;
+    document.getElementById("supportUnlockResponsePanel").style.display="none";
+    supportUnlockFeedback("Richiesta generata. Copia il codice e invialo allo sviluppatore. Se lo slot è libero, il codice serve per diagnosticare un eventuale errore di associazione.",true);
+    modal.style.display="flex";
+  } catch(e) {
+    supportUnlockFeedback(e.message||"Impossibile generare la richiesta di assistenza.");
+  }
+}
+function closeSupportUnlockModal() {
+  const modal=document.getElementById("supportUnlockModal");
+  if(modal) modal.style.display="none";
+  const pending=JSON.parse(localStorage.getItem(SUPPORT_UNLOCK_REQUEST_KEY)||"null");
+  if(pending&&pending.request) {
+    document.getElementById("supportUnlockResponsePanel").style.display="block";
+    supportUnlockFeedback("Richiesta pronta. Quando ricevi il codice dallo sviluppatore, incollalo nel campo qui sotto.",true);
+    setTimeout(()=>document.getElementById("supportUnlockResponseCode")?.focus({preventScroll:true}),120);
+  }
+}
+async function copySupportUnlockRequest() {
+  const el=document.getElementById("supportUnlockRequestCode");
+  try {
+    if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(el.value);
+    else throw new Error("clipboard non disponibile");
+    supportUnlockFeedback("Codice copiato. Ora invialo allo sviluppatore.",true);
+  } catch(e) {
+    el.focus();el.select();el.setSelectionRange(0,el.value.length);
+    try { document.execCommand("copy"); } catch(_) {}
+    supportUnlockFeedback("Se il codice non risulta copiato, tieni premuto sul testo selezionato e scegli «Copia».",true);
+  }
+}
+async function applySupportUnlockResponse() {
+ const fb=document.getElementById("supportUnlockFeedback"), code=(document.getElementById("supportUnlockResponseCode")?.value||"").trim();
+ try {
+  if(!code) throw new Error("Incolla il codice di autorizzazione completo."); const codeParts=code.split("."); if(codeParts.length!==2 || !codeParts[0] || !codeParts[1]) throw new Error("Formato non valido: incolla il codice completo generato dallo strumento sviluppatore, compreso il punto centrale. Non incollare soltanto la richiesta o una singola parte.");
+  const pending=JSON.parse(localStorage.getItem(SUPPORT_UNLOCK_REQUEST_KEY)||"null"); if(!pending||!pending.request||!pending.code) throw new Error("Non risulta una richiesta di assistenza generata su questo dispositivo.");
+  const [payloadPart,sigPart]=code.split("."), payloadBytes=supportUnb64u(payloadPart), payload=JSON.parse(new TextDecoder().decode(payloadBytes)), req=pending.request;
+  const allowed=["reactivate_current_device","transfer_license_to_new_device","recover_lost_association"];
+  if(payload.v!==2||payload.app!=="GESTIONE_DIPENDENTI"||!allowed.includes(payload.action)) throw new Error("Autorizzazione non valida per questa operazione.");
+  const expectedAction=req.slotState==="occupied_by_other_id"?"transfer_license_to_new_device":(req.slotState==="same_device"?"reactivate_current_device":null);
+  if(!expectedAction) throw new Error("Lo slot risulta libero: non è necessario uno sblocco. Associa direttamente questo dispositivo.");
+  if(payload.action!==expectedAction) throw new Error("Operazione autorizzata non coerente con lo stato dello slot.");
+  if(payload.deviceId!==req.deviceId||payload.category!==req.category||payload.nonce!==req.nonce||payload.slotDeviceId!==(req.slotDeviceId||"")) throw new Error("Autorizzazione riferita a un altro dispositivo o a una richiesta diversa.");
+  const now=Date.now(); if(!Number.isFinite(payload.expiresAt)||payload.expiresAt<now||payload.expiresAt>now+8*24*60*60*1000) throw new Error("Autorizzazione scaduta o con durata non valida.");
+  const keyBytes=Uint8Array.from(atob(SUPPORT_UNLOCK_PUBLIC_KEY_B64),c=>c.charCodeAt(0)), pub=await crypto.subtle.importKey("spki",keyBytes,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},pub,supportUnb64u(sigPart),payloadBytes)) throw new Error("Firma non valida: autorizzazione non riconosciuta.");
+  const reg=loadLicenseRegistry(), currentSlot=req.category==="android"?(reg.androidDeviceId||""):(reg.pcDeviceId||"");
+  if(currentSlot!==(req.slotDeviceId||"")) throw new Error("Lo slot è cambiato dopo la richiesta. Genera una nuova richiesta di assistenza.");
+  if(req.category==="android"){reg.androidDeviceId=req.deviceId;reg.androidBoundAt=new Date().toISOString();} else if(req.category==="pc"){reg.pcDeviceId=req.deviceId;reg.pcBoundAt=new Date().toISOString();} else throw new Error("Categoria dispositivo non valida.");
+  saveLicenseRegistry(reg); const savedReg=loadLicenseRegistry(); if((req.category==="android"?savedReg.androidDeviceId:savedReg.pcDeviceId)!==req.deviceId) throw new Error("Non è stato possibile salvare la riattivazione.");
+  localStorage.removeItem(SUPPORT_UNLOCK_REQUEST_KEY); document.getElementById("supportUnlockResponsePanel").style.display="none"; document.getElementById("supportUnlockResponseCode").value=""; fb.style.color="#166534";fb.textContent="Autorizzazione verificata. Dispositivo riassociato. Aggiorno la schermata…";updateLicenseGateUI();
+ } catch(e) { fb.style.color="#b91c1c";fb.textContent=e.message||"Verifica dell'autorizzazione non riuscita."; }
+}
+
+</script>
+
 </body>
 </html>
