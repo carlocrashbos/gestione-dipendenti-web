@@ -1086,32 +1086,6 @@
     gap: 6px;
   }
 
-  .activation-panel-box--upgrade {
-    background: #ecfdf5;
-    border-color: #6ee7b7;
-  }
-
-  .activation-panel-box--upgrade .upgrade-label-text {
-    display: block;
-    font-size: 0.54rem !important;
-    font-weight: 700;
-    color: #065f46;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-  }
-
-  .activation-panel-box--upgrade .btn-success {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    text-align: center;
-    line-height: 1.1;
-    min-height: 30px;
-    padding: 3px 4px !important;
-    font-size: 0.54rem !important;
-    letter-spacing: -0.015em;
-    max-width: 100%;
-  }
 
   .lic-top-bar {
     display: flex;
@@ -1270,12 +1244,31 @@
     width: min(480px, calc(100vw - 24px));
     z-index: 10001;
     margin: 0;
-    padding: 8px 12px;
+    padding: 10px 38px 10px 12px;
     border-radius: 8px;
     font-size: 0.78rem;
     font-weight: 700;
+    line-height: 1.4;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     display: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #licErrBox::after, #licOkBox::after {
+    content: "×";
+    position: absolute;
+    top: 3px;
+    right: 10px;
+    font-size: 1.35rem;
+    line-height: 1;
+    font-weight: 800;
+    opacity: .8;
+  }
+  #licErrBox:focus-visible, #licOkBox:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
   }
   .lic-err {
     background: #fef2f2;
@@ -1849,6 +1842,44 @@
     transform: translateX(1px);
   }
 
+
+  /* Passaggio 16: i quattro pulsanti principali sono allargati di 1px
+     esclusivamente nell'APK con lingua italiana; il bordo sinistro resta fermo. */
+  html.apk-runtime[lang="it"] nav > button[data-tab],
+  html.apk-runtime[lang="it"] nav > .settings-cluster {
+    box-sizing: border-box;
+    width: calc(100% + 1px);
+  }
+
+  /* Passaggio 16: testo Esporta CSV ridotto di 1px solo in tedesco e polacco,
+     sia nel browser HTML sia nell'APK. */
+  html[lang="de"] #btnExportCsv,
+  html[lang="pl"] #btnExportCsv {
+    font-size: calc(0.85rem - 1px);
+  }
+
+  /* Passaggio 17: testo Esporta CSV centrato nelle sole lingue tedesca e polacca,
+     sia in HTML sia in APK. */
+  html[lang="de"] #btnExportCsv {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  html[lang="pl"] #btnExportCsv {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
 </style>
 <script>
 /* Rileva l'esecuzione dentro l'APK Android/WebView; non attiva la regola
@@ -2144,9 +2175,6 @@
           <button type="button" class="btn btn-warning" id="btnUnbindCurrentDevice" onclick="unbindCurrentDeviceAndRebind()">
             Dissocia Questo Dispositivo e Riassocia
           </button>
-          <button type="button" class="btn btn-danger" id="btnUnbindCategorySlot" onclick="unbindCategoryDeviceSlot()">
-            Dissocia Slot di Questa Categoria
-          </button>
           <button type="button" class="btn" id="btnExportLicFromSettings" onclick="exportLicenseStateFile()">
             Esporta Stato Licenza (.lic)
           </button>
@@ -2398,11 +2426,6 @@
 <div id="deviceLicenseGate" class="no-print">
   <div class="lic-card">
     <div class="lic-top-bar">
-      <div id="preBindAccessTriggerWrap">
-        <button type="button" id="btnOpenSysGate" style="background:none;border:none;color:#64748b;font-size:0.72rem;cursor:pointer;text-decoration:underline;" onclick="toggleSysAccessBox()">
-          Accesso tecnico
-        </button>
-      </div>
       <div style="display:inline-flex;align-items:center;gap:4px;background:#eef2ff;border:1.5px solid #c7d2fe;border-radius:7px;padding:2px 6px;max-width:100%;">
         <span style="font-size:0.8rem;">🌐</span>
         <label for="licGateLangSelect" id="lblLicGateLang" style="font-size:0.71rem;font-weight:800;color:#312e81;letter-spacing:-0.02em;white-space:nowrap;">Lingua:</label>
@@ -2458,6 +2481,34 @@
         </div>
       </div>
 
+      <div id="supportUnlockBox" style="border-top:1px dashed var(--border);padding-top:8px;margin-top:4px;">
+        <button type="button" class="btn btn-sm" style="width:100%;justify-content:center;" id="btnSupportUnlockRequest" onclick="createSupportUnlockRequest()">Richiedi assistenza per sbloccare questo dispositivo</button>
+        <div id="supportUnlockFeedback" style="font-size:.72rem;margin-top:6px;" aria-live="polite"></div>
+        <div id="supportUnlockResponsePanel" style="display:none;margin-top:9px;padding:9px;border:1px solid var(--border);border-radius:9px;background:var(--surface);">
+          <label id="lblSupportUnlockResponseCode" for="supportUnlockResponseCode" style="display:block;font-size:.78rem;font-weight:800;margin-bottom:5px;">Codice di sblocco ricevuto dallo sviluppatore</label>
+          <textarea id="supportUnlockResponseCode" rows="4" placeholder="Incolla qui il codice completo ricevuto dallo sviluppatore" style="width:100%;font-size:.72rem;overflow-wrap:anywhere;"></textarea>
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-top:7px;justify-content:center;" id="btnApplySupportUnlockResponse" onclick="applySupportUnlockResponse()">Verifica e sblocca dispositivo</button>
+        </div>
+      </div>
+      <div id="supportUnlockModal" role="dialog" aria-modal="true" aria-labelledby="supportUnlockModalTitle" style="display:none;position:fixed;inset:0;z-index:30000;background:rgba(15,23,42,.72);padding:16px;align-items:center;justify-content:center;">
+        <div style="width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--card,#fff);color:var(--text,#111827);border-radius:14px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.35);">
+          <div id="supportUnlockModalTitle" style="font-size:1.05rem;font-weight:900;margin-bottom:10px;">Richiesta di assistenza</div>
+          <p id="supportUnlockIntro" style="font-size:.84rem;margin:0 0 8px;">Copia il codice qui sotto e invialo allo sviluppatore. Il codice identifica questa richiesta e questo dispositivo.</p>
+          <textarea id="supportUnlockRequestCode" readonly rows="5" onclick="this.select()" style="width:100%;font-size:.78rem;line-height:1.35;overflow-wrap:anywhere;background:#fffbe6;color:#111827;border:2px solid #d99a00;border-radius:9px;padding:10px;"></textarea>
+          <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;justify-content:center;" id="btnCopySupportUnlockRequest" onclick="copySupportUnlockRequest()">COPIA CODICE</button>
+          <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px;">
+            <div id="supportUnlockStepsTitle" style="font-weight:800;margin-bottom:6px;">Cosa deve fare il cliente</div>
+            <ol style="font-size:.82rem;line-height:1.45;padding-left:21px;margin:0;">
+              <li id="supportUnlockStep1">Inviare allo sviluppatore il codice copiato, tramite il canale di assistenza concordato.</li>
+              <li id="supportUnlockStep2">Attendere di ricevere il codice di sblocco personalizzato.</li>
+              <li id="supportUnlockStep3">Tornare in questa schermata di attivazione, incollare il codice ricevuto nel campo che comparirà chiudendo questa finestra e premere «Verifica e sblocca dispositivo».</li>
+            </ol>
+            <p id="supportUnlockNotice" style="font-size:.76rem;color:var(--muted);margin:9px 0 0;">Il codice di richiesta non sblocca il dispositivo e non consente l'accesso all'area tecnica.</p>
+          </div>
+          <button type="button" class="btn" style="width:100%;margin-top:14px;justify-content:center;" id="btnCloseSupportUnlockModal" onclick="closeSupportUnlockModal()">CHIUDI</button>
+        </div>
+      </div>
+
       <div id="sysAccessBox" style="display:none;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:9px;padding:12px;">
         <div id="lblSysBoxTitle" style="font-size:0.82rem;font-weight:800;color:#1e1b4b;margin-bottom:8px;">Area riservata al proprietario</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
@@ -2474,6 +2525,11 @@
           </div>
           <div style="font-size:0.7rem;color:#64748b;line-height:1.35;">Accesso riservato al proprietario. Non condividere password o chiave di recupero.</div>
         </div>
+      </div>
+      <div id="preBindAccessTriggerWrap" style="display:flex;justify-content:center;align-items:center;width:100%;margin-top:12px;padding-top:8px;border-top:1px solid #e2e8f0;">
+        <button type="button" id="btnOpenSysGate" style="background:none;border:none;color:#64748b;font-size:0.75rem;cursor:pointer;text-decoration:underline;padding:6px 12px;" onclick="toggleSysAccessBox()">
+          Accesso tecnico
+        </button>
       </div>
     </div>
   </div>
@@ -2708,7 +2764,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Dissociazione e Riassociazione Dispositivo",
     "unbindCardDesc": "Se hai sostituito lo smartphone Android perché non più utilizzabile, puoi dissociare il dispositivo attuale o lo slot corrispondente per associare il nuovo smartphone al primo accesso.",
     "unbindCurrentBtn": "Dissocia Questo Dispositivo e Riassocia",
-    "unbindSlotBtn": "Dissocia Slot di Questa Categoria",
     "unbindExportBtn": "Esporta Stato Licenza (.lic)",
     "unbindCurDevLbl": "Dispositivo in uso:",
     "unbindCurSlotLbl": "Slot corrente:",
@@ -3085,7 +3140,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Device Unbinding & Re-binding",
     "unbindCardDesc": "If you replaced your Android smartphone because the previous one is no longer usable, you can unbind the current device or its slot so a new smartphone can be bound.",
     "unbindCurrentBtn": "Unbind This Device & Re-bind",
-    "unbindSlotBtn": "Unbind This Device Category Slot",
     "unbindExportBtn": "Export License State (.lic)",
     "unbindCurDevLbl": "Current device:",
     "unbindCurSlotLbl": "Current slot:",
@@ -3438,7 +3492,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Device Unbinding & Re-binding",
     "unbindCardDesc": "If you replaced your Android smartphone because the previous one is no longer usable, you can unbind the current device or its slot so a new smartphone can be bound.",
     "unbindCurrentBtn": "Unbind This Device & Re-bind",
-    "unbindSlotBtn": "Unbind This Device Category Slot",
     "unbindExportBtn": "Export License State (.lic)",
     "unbindCurDevLbl": "Current device:",
     "unbindCurSlotLbl": "Current slot:",
@@ -3803,7 +3856,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Desvinculación y Reasignación de Dispositivo",
     "unbindCardDesc": "Si cambiaste tu smartphone Android porque el anterior ya no funciona, puedes desvincular el dispositivo actual o su ranura para vincular un nuevo smartphone.",
     "unbindCurrentBtn": "Desvincular Este Dispositivo y Reasignar",
-    "unbindSlotBtn": "Desvincular Ranura de Esta Categoría",
     "unbindExportBtn": "Exportar Estado de Licencia (.lic)",
     "unbindCurDevLbl": "Dispositivo actual:",
     "unbindCurSlotLbl": "Ranura actual:",
@@ -4168,7 +4220,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Dissociation et Réassociation de l'Appareil",
     "unbindCardDesc": "Si vous avez remplacé votre smartphone Android car le précédent n'est plus utilisable, vous pouvez dissocier l'appareil actuel ou son emplacement pour associer un nouveau smartphone.",
     "unbindCurrentBtn": "Dissocier Cet Appareil et Réassocier",
-    "unbindSlotBtn": "Dissocier l'Emplacement de Cette Catégorie",
     "unbindExportBtn": "Exporter État Licence (.lic)",
     "unbindCurDevLbl": "Appareil actuel :",
     "unbindCurSlotLbl": "Emplacement actuel :",
@@ -4533,7 +4584,6 @@ const FULL_I18N = {
     "unbindCardTitle": "解除设备绑定与重新绑定",
     "unbindCardDesc": "如果您的 Android 手机因损坏无法使用而更换了新设备，可在此解除当前设备或对应插槽的绑定，以便绑定新手机。",
     "unbindCurrentBtn": "解除当前设备并重新绑定",
-    "unbindSlotBtn": "解除此类设备的插槽绑定",
     "unbindExportBtn": "导出授权状态 (.lic)",
     "unbindCurDevLbl": "当前设备：",
     "unbindCurSlotLbl": "当前插槽：",
@@ -4898,7 +4948,6 @@ const FULL_I18N = {
     "unbindCardTitle": "デバイスの解除と再登録",
     "unbindCardDesc": "故障や買い替えにより従来のAndroidスマートフォンが使用できなくなった場合、現在のデバイスまたは該当スロットを解除して新しいスマートフォンを登録できます。",
     "unbindCurrentBtn": "このデバイスを解除して再登録",
-    "unbindSlotBtn": "このカテゴリのスロットを解除",
     "unbindExportBtn": "ライセンス出力 (.lic)",
     "unbindCurDevLbl": "現在のデバイス：",
     "unbindCurSlotLbl": "現在のスロット：",
@@ -5263,7 +5312,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Odłączanie i Ponowne Przypisywanie Urządzenia",
     "unbindCardDesc": "Jeśli wymieniłeś smartfon Android, ponieważ poprzedni nie nadaje się już do użytku, możesz odłączyć bieżące urządzenie lub gniazdo, aby przypisać nowy smartfon.",
     "unbindCurrentBtn": "Odłącz To Urządzenie i Przypisz Ponownie",
-    "unbindSlotBtn": "Odłącz Gniazdo Tej Kategorii",
     "unbindExportBtn": "Eksportuj Stan Licencji (.lic)",
     "unbindCurDevLbl": "Bieżące urządzenie:",
     "unbindCurSlotLbl": "Bieżące gniazdo:",
@@ -5628,7 +5676,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Отвязка и повторная привязка устройства",
     "unbindCardDesc": "Если вы заменили смартфон Android из-за поломки или непригодности прежнего устройства, можно отвязать текущее устройство или слот для привязки нового смартфона.",
     "unbindCurrentBtn": "Отвязать это устройство и привязать заново",
-    "unbindSlotBtn": "Отвязать слот этой категории",
     "unbindExportBtn": "Экспорт статуса лицензии (.lic)",
     "unbindCurDevLbl": "Текущее устройство:",
     "unbindCurSlotLbl": "Текущий слот:",
@@ -5993,7 +6040,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Gerätetrennung & Neuzuweisung",
     "unbindCardDesc": "Wenn Sie Ihr Android-Smartphone ersetzt haben, weil das vorherige Gerät nicht mehr nutzbar ist, können Sie das aktuelle Gerät oder den entsprechenden Slot trennen, um ein neues Smartphone zu verknüpfen.",
     "unbindCurrentBtn": "Dieses Gerät trennen & neu verknüpfen",
-    "unbindSlotBtn": "Slot dieser Gerätekategorie trennen",
     "unbindExportBtn": "Lizenzstatus exportieren (.lic)",
     "unbindCurDevLbl": "Aktuelles Gerät:",
     "unbindCurSlotLbl": "Aktueller Slot:",
@@ -6358,7 +6404,6 @@ const FULL_I18N = {
     "unbindCardTitle": "Desassociação e Reassociação de Dispositivo",
     "unbindCardDesc": "Se substituiu o smartphone Android por avaria ou indisponibilidade, pode desassociar o dispositivo atual ou o espaço correspondente para associar o novo smartphone no primeiro acesso.",
     "unbindCurrentBtn": "Desassociar Este Dispositivo e Reassociar",
-    "unbindSlotBtn": "Desassociar Espaço Desta Categoria",
     "unbindExportBtn": "Exportar Estado da Licença (.lic)",
     "unbindCurDevLbl": "Dispositivo em utilização:",
     "unbindCurSlotLbl": "Espaço atual:",
@@ -11334,6 +11379,7 @@ function buildStandaloneA4Document(htmlContent) {
 <body>${htmlContent}
 
 
+
 </body>
 </html>`;
 }
@@ -12125,7 +12171,6 @@ function applyFullTranslations(code) {
   setText("unbindCardTitle", p.unbindCardTitle);
   setText("unbindCardDesc", p.unbindCardDesc);
   setText("btnUnbindCurrentDevice", p.unbindCurrentBtn);
-  setText("btnUnbindCategorySlot", p.unbindSlotBtn);
   setText("btnExportLicFromSettings", p.unbindExportBtn);
 
   setText("holidaysCardTitle", p.holidaysCardTitle);
@@ -13257,12 +13302,10 @@ function loadLicenseRegistry() {
         pcDeviceId: parsed.pcDeviceId || "",
         pcBoundAt: parsed.pcBoundAt || "",
         sysHash: parsed.sysHash || DEFAULT_SYS_HASH,
-        activationKey: parsed.activationKey || "",
-        upgradedFromLegacy: Boolean(parsed.upgradedFromLegacy)
       };
     }
   } catch (e) {}
-  return {androidDeviceId:"",androidBoundAt:"",pcDeviceId:"",pcBoundAt:"",sysHash:DEFAULT_SYS_HASH,activationKey:"",upgradedFromLegacy:false};
+  return {androidDeviceId:"",androidBoundAt:"",pcDeviceId:"",pcBoundAt:"",sysHash:DEFAULT_SYS_HASH};
 }
 
 function saveLicenseRegistry(reg) {
@@ -13270,8 +13313,7 @@ function saveLicenseRegistry(reg) {
     localStorage.setItem(LIC_REGISTRY_KEY, JSON.stringify({
       androidDeviceId:reg.androidDeviceId||"", androidBoundAt:reg.androidBoundAt||"",
       pcDeviceId:reg.pcDeviceId||"", pcBoundAt:reg.pcBoundAt||"",
-      sysHash:reg.sysHash||DEFAULT_SYS_HASH, activationKey:reg.activationKey||"",
-      upgradedFromLegacy:Boolean(reg.upgradedFromLegacy)
+      sysHash:reg.sysHash||DEFAULT_SYS_HASH
     }));
   } catch(e) {}
 }
@@ -13279,19 +13321,220 @@ function saveLicenseRegistry(reg) {
 function isCurrentDeviceAuthorized(reg) {
   if (elevatedSessionActive) return true;
   const cat=detectDeviceCategory(), devId=getOrCreateDeviceId();
-  // La licenza consente un solo dispositivo complessivo: smartphone OPPURE PC.
-  if (cat==="android_smartphone") return Boolean(reg.androidDeviceId===devId && !reg.pcDeviceId);
-  if (cat==="pc_desktop_laptop") return Boolean(reg.pcDeviceId===devId && !reg.androidDeviceId);
+  // Gli slot Android e PC sono indipendenti: ciascuna piattaforma verifica solo il proprio slot.
+  if (cat==="android_smartphone") return Boolean(reg.androidDeviceId===devId);
+  if (cat==="pc_desktop_laptop") return Boolean(reg.pcDeviceId===devId);
   return false;
 }
 
 function purgeElevatedDomReferences() {
-  ["preBindAccessTriggerWrap", "sysAccessBox", "elevatedManagerPanel"].forEach(elId => {
+  // Il pulsante di accesso tecnico deve restare nel gate: dopo la dissociazione
+  // il dispositivo torna alla schermata di attivazione e il proprietario
+  // deve poter riaprire l'area tecnica. Si rimuovono solo i pannelli riservati.
+  ["elevatedManagerPanel"].forEach(elId => {
     const el = document.getElementById(elId);
     if (el && el.parentNode) {
       el.parentNode.removeChild(el);
     }
   });
+}
+
+// Testi degli avvisi dell'area licenza: localizzati nelle 11 lingue disponibili.
+const LIC_NOTICE_I18N = {
+  it: {
+    close: "Tocca per chiudere",
+    adminRequired: "Inserisci la password amministratore.",
+    tooMany: "Troppi tentativi. Riprova tra {seconds} secondi.",
+    wrongPassword: "Password non corretta.",
+    credentialError: "Errore durante la verifica delle credenziali.",
+    recoveryRequired: "Compila chiave di recupero e i due campi password.",
+    passwordLength: "La nuova password deve contenere almeno 14 caratteri.",
+    passwordMismatch: "Le due password non coincidono.",
+    recoveryInvalid: "Chiave di recupero non valida.",
+    passwordReset: "Password amministratore reimpostata. Conserva la nuova password: la chiave di recupero resta invariata.",
+    recoveryError: "Errore durante il recupero della password.",
+    linked: "Dispositivo associato correttamente",
+    genericError: "Si è verificato un errore. Riprova."
+  },
+  en: {
+    close: "Tap to close",
+    adminRequired: "Enter the administrator password.",
+    tooMany: "Too many attempts. Try again in {seconds} seconds.",
+    wrongPassword: "Incorrect password.",
+    credentialError: "Error while verifying credentials.",
+    recoveryRequired: "Complete the recovery key and both password fields.",
+    passwordLength: "The new password must contain at least 14 characters.",
+    passwordMismatch: "The two passwords do not match.",
+    recoveryInvalid: "Invalid recovery key.",
+    passwordReset: "Administrator password reset. Keep the new password safe; the recovery key remains unchanged.",
+    recoveryError: "Error while recovering the password.",
+    linked: "Device successfully associated",
+    genericError: "An error occurred. Please try again."
+  },
+  "en-us": {
+    close: "Click or tap to dismiss",
+    adminRequired: "Enter the administrator password.",
+    tooMany: "Too many attempts. Try again in {seconds} seconds.",
+    wrongPassword: "Incorrect password.",
+    credentialError: "Error while verifying credentials.",
+    recoveryRequired: "Complete the recovery key and both password fields.",
+    passwordLength: "The new password must contain at least 14 characters.",
+    passwordMismatch: "The two passwords do not match.",
+    recoveryInvalid: "Invalid recovery key.",
+    passwordReset: "Administrator password reset. Keep the new password safe; the recovery key remains unchanged.",
+    recoveryError: "Error while recovering the password.",
+    linked: "Device successfully associated",
+    genericError: "An error occurred. Please try again."
+  },
+  es: {
+    close: "Toca para cerrar",
+    adminRequired: "Introduce la contraseña de administrador.",
+    tooMany: "Demasiados intentos. Vuelve a intentarlo en {seconds} segundos.",
+    wrongPassword: "La contraseña no es correcta.",
+    credentialError: "Error al verificar las credenciales.",
+    recoveryRequired: "Completa la clave de recuperación y los dos campos de contraseña.",
+    passwordLength: "La nueva contraseña debe tener al menos 14 caracteres.",
+    passwordMismatch: "Las dos contraseñas no coinciden.",
+    recoveryInvalid: "La clave de recuperación no es válida.",
+    passwordReset: "Contraseña de administrador restablecida. Guarda la nueva contraseña; la clave de recuperación no cambia.",
+    recoveryError: "Error al recuperar la contraseña.",
+    linked: "Dispositivo asociado correctamente",
+    genericError: "Se ha producido un error. Inténtalo de nuevo."
+  },
+  fr: {
+    close: "Touchez pour fermer",
+    adminRequired: "Saisissez le mot de passe administrateur.",
+    tooMany: "Trop de tentatives. Réessayez dans {seconds} secondes.",
+    wrongPassword: "Mot de passe incorrect.",
+    credentialError: "Erreur lors de la vérification des identifiants.",
+    recoveryRequired: "Renseignez la clé de récupération et les deux champs de mot de passe.",
+    passwordLength: "Le nouveau mot de passe doit comporter au moins 14 caractères.",
+    passwordMismatch: "Les deux mots de passe ne correspondent pas.",
+    recoveryInvalid: "Clé de récupération invalide.",
+    passwordReset: "Mot de passe administrateur réinitialisé. Conservez le nouveau mot de passe ; la clé de récupération reste inchangée.",
+    recoveryError: "Erreur lors de la récupération du mot de passe.",
+    linked: "Appareil associé avec succès",
+    genericError: "Une erreur s'est produite. Veuillez réessayer."
+  },
+  de: {
+    close: "Zum Schließen tippen",
+    adminRequired: "Geben Sie das Administratorpasswort ein.",
+    tooMany: "Zu viele Versuche. Versuchen Sie es in {seconds} Sekunden erneut.",
+    wrongPassword: "Falsches Passwort.",
+    credentialError: "Fehler bei der Überprüfung der Anmeldedaten.",
+    recoveryRequired: "Geben Sie den Wiederherstellungsschlüssel und beide Passwortfelder ein.",
+    passwordLength: "Das neue Passwort muss mindestens 14 Zeichen enthalten.",
+    passwordMismatch: "Die beiden Passwörter stimmen nicht überein.",
+    recoveryInvalid: "Ungültiger Wiederherstellungsschlüssel.",
+    passwordReset: "Administratorpasswort zurückgesetzt. Bewahren Sie das neue Passwort sicher auf; der Wiederherstellungsschlüssel bleibt unverändert.",
+    recoveryError: "Fehler bei der Passwortwiederherstellung.",
+    linked: "Gerät erfolgreich verknüpft",
+    genericError: "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+  },
+  pt: {
+    close: "Toque para fechar",
+    adminRequired: "Introduza a palavra-passe de administrador.",
+    tooMany: "Demasiadas tentativas. Tente novamente dentro de {seconds} segundos.",
+    wrongPassword: "Palavra-passe incorreta.",
+    credentialError: "Erro ao verificar as credenciais.",
+    recoveryRequired: "Preencha a chave de recuperação e os dois campos da palavra-passe.",
+    passwordLength: "A nova palavra-passe deve ter pelo menos 14 caracteres.",
+    passwordMismatch: "As duas palavras-passe não coincidem.",
+    recoveryInvalid: "Chave de recuperação inválida.",
+    passwordReset: "Palavra-passe de administrador redefinida. Guarde a nova palavra-passe; a chave de recuperação permanece inalterada.",
+    recoveryError: "Erro ao recuperar a palavra-passe.",
+    linked: "Dispositivo associado com sucesso",
+    genericError: "Ocorreu um erro. Tente novamente."
+  },
+  pl: {
+    close: "Dotknij, aby zamknąć",
+    adminRequired: "Wprowadź hasło administratora.",
+    tooMany: "Zbyt wiele prób. Spróbuj ponownie za {seconds} s.",
+    wrongPassword: "Nieprawidłowe hasło.",
+    credentialError: "Błąd podczas weryfikacji danych logowania.",
+    recoveryRequired: "Wypełnij klucz odzyskiwania i oba pola hasła.",
+    passwordLength: "Nowe hasło musi zawierać co najmniej 14 znaków.",
+    passwordMismatch: "Hasła nie są identyczne.",
+    recoveryInvalid: "Nieprawidłowy klucz odzyskiwania.",
+    passwordReset: "Hasło administratora zostało zresetowane. Zachowaj nowe hasło; klucz odzyskiwania pozostaje bez zmian.",
+    recoveryError: "Błąd podczas odzyskiwania hasła.",
+    linked: "Urządzenie zostało pomyślnie przypisane",
+    genericError: "Wystąpił błąd. Spróbuj ponownie."
+  },
+  ru: {
+    close: "Нажмите, чтобы закрыть",
+    adminRequired: "Введите пароль администратора.",
+    tooMany: "Слишком много попыток. Повторите через {seconds} сек.",
+    wrongPassword: "Неверный пароль.",
+    credentialError: "Ошибка проверки учетных данных.",
+    recoveryRequired: "Заполните ключ восстановления и оба поля пароля.",
+    passwordLength: "Новый пароль должен содержать не менее 14 символов.",
+    passwordMismatch: "Пароли не совпадают.",
+    recoveryInvalid: "Недействительный ключ восстановления.",
+    passwordReset: "Пароль администратора сброшен. Сохраните новый пароль; ключ восстановления не изменился.",
+    recoveryError: "Ошибка восстановления пароля.",
+    linked: "Устройство успешно привязано",
+    genericError: "Произошла ошибка. Повторите попытку."
+  },
+  zh: {
+    close: "点击关闭",
+    adminRequired: "请输入管理员密码。",
+    tooMany: "尝试次数过多。请在 {seconds} 秒后重试。",
+    wrongPassword: "密码不正确。",
+    credentialError: "验证凭据时出错。",
+    recoveryRequired: "请填写恢复密钥和两个密码字段。",
+    passwordLength: "新密码必须至少包含 14 个字符。",
+    passwordMismatch: "两次输入的密码不一致。",
+    recoveryInvalid: "恢复密钥无效。",
+    passwordReset: "管理员密码已重置。请妥善保存新密码；恢复密钥保持不变。",
+    recoveryError: "恢复密码时出错。",
+    linked: "设备已成功关联",
+    genericError: "发生错误，请重试。"
+  },
+  ja: {
+    close: "タップして閉じる",
+    adminRequired: "管理者パスワードを入力してください。",
+    tooMany: "試行回数が多すぎます。{seconds} 秒後にもう一度お試しください。",
+    wrongPassword: "パスワードが正しくありません。",
+    credentialError: "認証情報の確認中にエラーが発生しました。",
+    recoveryRequired: "復旧キーと2つのパスワード欄を入力してください。",
+    passwordLength: "新しいパスワードは14文字以上にしてください。",
+    passwordMismatch: "2つのパスワードが一致しません。",
+    recoveryInvalid: "復旧キーが無効です。",
+    passwordReset: "管理者パスワードを再設定しました。新しいパスワードを保管してください。復旧キーは変更されません。",
+    recoveryError: "パスワードの復旧中にエラーが発生しました。",
+    linked: "デバイスが正常に関連付けられました",
+    genericError: "エラーが発生しました。もう一度お試しください。"
+  }
+};
+
+function localizeLicNotice(message) {
+  const code = (typeof activeLangCode !== "undefined" && activeLangCode) ? activeLangCode : "it";
+  const pack = LIC_NOTICE_I18N[code] || LIC_NOTICE_I18N[String(code).split("-")[0]] || LIC_NOTICE_I18N.it;
+  const raw = String(message == null ? "" : message);
+  const exact = {
+    "Inserisci la password amministratore.": "adminRequired",
+    "Password non corretta.": "wrongPassword",
+    "Errore durante la verifica delle credenziali.": "credentialError",
+    "Compila chiave di recupero e i due campi password.": "recoveryRequired",
+    "La nuova password deve contenere almeno 14 caratteri.": "passwordLength",
+    "Le due password non coincidono.": "passwordMismatch",
+    "Chiave di recupero non valida.": "recoveryInvalid",
+    "Password amministratore reimpostata. Conserva la nuova password: la chiave di recupero resta invariata.": "passwordReset",
+    "Errore durante il recupero della password.": "recoveryError"
+  };
+  if (exact[raw]) return pack[exact[raw]];
+  const attempts = raw.match(/^Troppi tentativi\. Riprova tra (\d+) secondi?\.$/);
+  if (attempts) return pack.tooMany.replace("{seconds}", attempts[1]);
+  if (raw.startsWith("Dispositivo associato correttamente")) return raw.replace("Dispositivo associato correttamente", pack.linked);
+  return raw;
+}
+
+function dismissLicMessage(el) {
+  if (el) {
+    el.style.display = "none";
+    el.textContent = "";
+  }
 }
 
 function showLicMessage(type, text) {
@@ -13301,19 +13544,70 @@ function showLicMessage(type, text) {
   errEl.style.display = "none";
   okEl.style.display = "none";
   if (!text) return;
-  if (type === "err") {
-    errEl.textContent = text;
-    errEl.style.display = "block";
-  } else {
-    okEl.textContent = text;
-    okEl.style.display = "block";
-  }
+  const target = type === "err" ? errEl : okEl;
+  target.textContent = localizeLicNotice(text);
+  target.setAttribute("role", type === "err" ? "alert" : "status");
+  target.setAttribute("tabindex", "0");
+  const packCode = (typeof activeLangCode !== "undefined" && activeLangCode) ? activeLangCode : "it";
+  const pack = LIC_NOTICE_I18N[packCode] || LIC_NOTICE_I18N[String(packCode).split("-")[0]] || LIC_NOTICE_I18N.it;
+  target.setAttribute("aria-label", pack.close);
+  target.style.display = "block";
+}
+
+// Ogni avviso in alto, verde o rosso, resta visibile finché l'utente non lo chiude.
+document.addEventListener("DOMContentLoaded", function () {
+  ["licErrBox", "licOkBox"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", function () { dismissLicMessage(el); });
+    el.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        dismissLicMessage(el);
+      }
+    });
+  });
+});
+
+
+// Traduzioni complete dell'area "Richiesta di assistenza".
+const SUPPORT_UNLOCK_I18N = {"it":{"button":"Richiedi assistenza per sbloccare questo dispositivo","responseLabel":"Codice di sblocco ricevuto dallo sviluppatore","responsePlaceholder":"Incolla qui il codice completo ricevuto dallo sviluppatore","verifyButton":"Verifica e sblocca dispositivo","modalTitle":"Richiesta di assistenza","intro":"Copia il codice qui sotto e invialo allo sviluppatore. Il codice identifica questa richiesta e questo dispositivo.","copyButton":"COPIA CODICE","stepsTitle":"Cosa deve fare il cliente","step1":"Inviare allo sviluppatore il codice copiato, tramite il canale di assistenza concordato.","step2":"Attendere di ricevere il codice di sblocco personalizzato.","step3":"Tornare in questa schermata di attivazione, incollare il codice ricevuto nel campo che comparirà chiudendo questa finestra e premere «Verifica e sblocca dispositivo».","notice":"Il codice di richiesta non sblocca il dispositivo e non consente l'accesso all'area tecnica.","closeButton":"CHIUDI","generated":"Richiesta generata. Copia il codice e invialo allo sviluppatore. Se lo slot è libero, il codice serve per diagnosticare un eventuale errore di associazione.","generateError":"Impossibile generare la richiesta di assistenza.","ready":"Richiesta pronta. Quando ricevi il codice dallo sviluppatore, incollalo nel campo qui sotto.","copied":"Codice copiato. Ora invialo allo sviluppatore.","copyFallback":"Se il codice non risulta copiato, tieni premuto sul testo selezionato e scegli «Copia».","pasteCode":"Incolla il codice di autorizzazione completo."},"en":{"button":"Request help to unlock this device","responseLabel":"Unlock code received from the developer","responsePlaceholder":"Paste the complete code received from the developer here","verifyButton":"Verify and unlock device","modalTitle":"Support request","intro":"Copy the code below and send it to the developer. The code identifies this request and this device.","copyButton":"COPY CODE","stepsTitle":"What the customer needs to do","step1":"Send the copied code to the developer through the agreed support channel.","step2":"Wait to receive the personalized unlock code.","step3":"Return to this activation screen, paste the received code into the field that appears after closing this window, and press “Verify and unlock device”.","notice":"The request code does not unlock the device and does not grant access to the technical area.","closeButton":"CLOSE","generated":"Request generated. Copy the code and send it to the developer. If the slot is available, the code helps diagnose a possible device-association error.","generateError":"Unable to generate the support request.","ready":"Request ready. When you receive the code from the developer, paste it into the field below.","copied":"Code copied. Now send it to the developer.","copyFallback":"If the code was not copied, press and hold the selected text and choose “Copy”.","pasteCode":"Paste the complete authorization code."},"en-us":{"button":"Request help to unlock this device","responseLabel":"Unlock code received from the developer","responsePlaceholder":"Paste the complete code received from the developer here","verifyButton":"Verify and unlock device","modalTitle":"Support request","intro":"Copy the code below and send it to the developer. The code identifies this request and this device.","copyButton":"COPY CODE","stepsTitle":"What you need to do","step1":"Send the copied code to the developer through the agreed support channel.","step2":"Wait to receive your personalized unlock code.","step3":"Return to this activation screen, paste the code you received into the field that appears after closing this window, and select “Verify and unlock device”.","notice":"The request code does not unlock the device or grant access to the technical area.","closeButton":"CLOSE","generated":"Request created. Copy the code and send it to the developer. If the slot is available, the code can help diagnose a device-association issue.","generateError":"Unable to create the support request.","ready":"Request ready. When you receive the code from the developer, paste it into the field below.","copied":"Code copied. Send it to the developer now.","copyFallback":"If the code was not copied, press and hold the selected text and choose “Copy”.","pasteCode":"Paste the complete authorization code."},"es":{"button":"Solicitar ayuda para desbloquear este dispositivo","responseLabel":"Código de desbloqueo recibido del desarrollador","responsePlaceholder":"Pega aquí el código completo recibido del desarrollador","verifyButton":"Verificar y desbloquear dispositivo","modalTitle":"Solicitud de asistencia","intro":"Copia el código siguiente y envíaselo al desarrollador. El código identifica esta solicitud y este dispositivo.","copyButton":"COPIAR CÓDIGO","stepsTitle":"Qué debe hacer el cliente","step1":"Enviar al desarrollador el código copiado mediante el canal de asistencia acordado.","step2":"Esperar a recibir el código de desbloqueo personalizado.","step3":"Volver a esta pantalla de activación, pegar el código recibido en el campo que aparecerá al cerrar esta ventana y pulsar «Verificar y desbloquear dispositivo».","notice":"El código de solicitud no desbloquea el dispositivo ni permite acceder al área técnica.","closeButton":"CERRAR","generated":"Solicitud generada. Copia el código y envíaselo al desarrollador. Si la ranura está libre, el código sirve para diagnosticar un posible error de asociación.","generateError":"No se pudo generar la solicitud de asistencia.","ready":"Solicitud preparada. Cuando recibas el código del desarrollador, pégalo en el campo siguiente.","copied":"Código copiado. Envíalo ahora al desarrollador.","copyFallback":"Si el código no se ha copiado, mantén pulsado el texto seleccionado y elige «Copiar».","pasteCode":"Pega el código de autorización completo."},"fr":{"button":"Demander de l’aide pour débloquer cet appareil","responseLabel":"Code de déverrouillage reçu du développeur","responsePlaceholder":"Collez ici le code complet reçu du développeur","verifyButton":"Vérifier et déverrouiller l’appareil","modalTitle":"Demande d’assistance","intro":"Copiez le code ci-dessous et envoyez-le au développeur. Ce code identifie cette demande et cet appareil.","copyButton":"COPIER LE CODE","stepsTitle":"Que doit faire le client ?","step1":"Envoyer le code copié au développeur via le canal d’assistance convenu.","step2":"Attendre de recevoir le code de déverrouillage personnalisé.","step3":"Revenir à cet écran d’activation, coller le code reçu dans le champ qui apparaîtra après la fermeture de cette fenêtre, puis appuyer sur « Vérifier et déverrouiller l’appareil ».","notice":"Le code de demande ne déverrouille pas l’appareil et ne donne pas accès à la zone technique.","closeButton":"FERMER","generated":"Demande générée. Copiez le code et envoyez-le au développeur. Si le slot est libre, le code permet de diagnostiquer une éventuelle erreur d’association.","generateError":"Impossible de générer la demande d’assistance.","ready":"Demande prête. Lorsque vous recevez le code du développeur, collez-le dans le champ ci-dessous.","copied":"Code copié. Envoyez-le maintenant au développeur.","copyFallback":"Si le code n’a pas été copié, maintenez le doigt sur le texte sélectionné et choisissez « Copier ».","pasteCode":"Collez le code d’autorisation complet."},"de":{"button":"Hilfe zum Entsperren dieses Geräts anfordern","responseLabel":"Vom Entwickler erhaltener Entsperrcode","responsePlaceholder":"Fügen Sie hier den vollständigen Entsperrcode des Entwicklers ein","verifyButton":"Gerät überprüfen und entsperren","modalTitle":"Supportanfrage","intro":"Kopieren Sie den folgenden Code und senden Sie ihn an den Entwickler. Der Code identifiziert diese Anfrage und dieses Gerät.","copyButton":"CODE KOPIEREN","stepsTitle":"Was der Kunde tun muss","step1":"Senden Sie den kopierten Code über den vereinbarten Supportkanal an den Entwickler.","step2":"Warten Sie, bis Sie den persönlichen Entsperrcode erhalten.","step3":"Kehren Sie zu diesem Aktivierungsbildschirm zurück, fügen Sie den erhaltenen Code in das Feld ein, das nach dem Schließen dieses Fensters erscheint, und drücken Sie auf „Gerät überprüfen und entsperren“.","notice":"Der Anfragecode entsperrt das Gerät nicht und gewährt keinen Zugang zum technischen Bereich.","closeButton":"SCHLIESSEN","generated":"Anfrage erstellt. Kopieren Sie den Code und senden Sie ihn an den Entwickler. Ist der Slot frei, hilft der Code bei der Diagnose eines möglichen Zuordnungsfehlers.","generateError":"Supportanfrage konnte nicht erstellt werden.","ready":"Anfrage bereit. Fügen Sie den Code des Entwicklers nach Erhalt in das Feld unten ein.","copied":"Code kopiert. Senden Sie ihn jetzt an den Entwickler.","copyFallback":"Falls der Code nicht kopiert wurde, halten Sie den markierten Text gedrückt und wählen Sie „Kopieren“.","pasteCode":"Fügen Sie den vollständigen Autorisierungscode ein."},"pt":{"button":"Solicitar assistência para desbloquear este dispositivo","responseLabel":"Código de desbloqueio recebido do programador","responsePlaceholder":"Cole aqui o código completo recebido do programador","verifyButton":"Verificar e desbloquear dispositivo","modalTitle":"Pedido de assistência","intro":"Copie o código abaixo e envie-o ao programador. O código identifica este pedido e este dispositivo.","copyButton":"COPIAR CÓDIGO","stepsTitle":"O que o cliente deve fazer","step1":"Enviar o código copiado ao programador através do canal de assistência acordado.","step2":"Aguardar até receber o código de desbloqueio personalizado.","step3":"Voltar a este ecrã de ativação, colar o código recebido no campo que aparecerá ao fechar esta janela e premir «Verificar e desbloquear dispositivo».","notice":"O código do pedido não desbloqueia o dispositivo nem permite aceder à área técnica.","closeButton":"FECHAR","generated":"Pedido gerado. Copie o código e envie-o ao programador. Se o slot estiver livre, o código ajuda a diagnosticar um possível erro de associação.","generateError":"Não foi possível gerar o pedido de assistência.","ready":"Pedido pronto. Quando receber o código do programador, cole-o no campo abaixo.","copied":"Código copiado. Envie-o agora ao programador.","copyFallback":"Se o código não tiver sido copiado, mantenha o texto selecionado premido e escolha «Copiar».","pasteCode":"Cole o código de autorização completo."},"pl":{"button":"Poproś o pomoc w odblokowaniu tego urządzenia","responseLabel":"Kod odblokowujący otrzymany od programisty","responsePlaceholder":"Wklej tutaj pełny kod otrzymany od programisty","verifyButton":"Zweryfikuj i odblokuj urządzenie","modalTitle":"Prośba o pomoc","intro":"Skopiuj poniższy kod i wyślij go programiście. Kod identyfikuje to zgłoszenie i to urządzenie.","copyButton":"KOPIUJ KOD","stepsTitle":"Co powinien zrobić użytkownik","step1":"Wyślij skopiowany kod programiście uzgodnionym kanałem pomocy.","step2":"Poczekaj na otrzymanie indywidualnego kodu odblokowującego.","step3":"Wróć do tego ekranu aktywacji, wklej otrzymany kod w polu, które pojawi się po zamknięciu tego okna, i naciśnij „Zweryfikuj i odblokuj urządzenie”.","notice":"Kod zgłoszenia nie odblokowuje urządzenia ani nie zapewnia dostępu do obszaru technicznego.","closeButton":"ZAMKNIJ","generated":"Zgłoszenie utworzone. Skopiuj kod i wyślij go programiście. Jeśli miejsce jest wolne, kod pomoże zdiagnozować ewentualny błąd przypisania urządzenia.","generateError":"Nie udało się utworzyć zgłoszenia pomocy.","ready":"Zgłoszenie gotowe. Po otrzymaniu kodu od programisty wklej go w polu poniżej.","copied":"Kod skopiowany. Wyślij go teraz programiście.","copyFallback":"Jeśli kod nie został skopiowany, przytrzymaj zaznaczony tekst i wybierz „Kopiuj”.","pasteCode":"Wklej pełny kod autoryzacyjny."},"ru":{"button":"Запросить помощь для разблокировки устройства","responseLabel":"Код разблокировки, полученный от разработчика","responsePlaceholder":"Вставьте сюда полный код, полученный от разработчика","verifyButton":"Проверить и разблокировать устройство","modalTitle":"Запрос в службу поддержки","intro":"Скопируйте код ниже и отправьте его разработчику. Код идентифицирует запрос и это устройство.","copyButton":"КОПИРОВАТЬ КОД","stepsTitle":"Что нужно сделать пользователю","step1":"Отправить скопированный код разработчику через согласованный канал поддержки.","step2":"Дождаться получения персонального кода разблокировки.","step3":"Вернуться на этот экран активации, вставить полученный код в поле, которое появится после закрытия окна, и нажать «Проверить и разблокировать устройство».","notice":"Код запроса не разблокирует устройство и не предоставляет доступ к техническому разделу.","closeButton":"ЗАКРЫТЬ","generated":"Запрос создан. Скопируйте код и отправьте его разработчику. Если слот свободен, код поможет диагностировать возможную ошибку привязки.","generateError":"Не удалось создать запрос в службу поддержки.","ready":"Запрос готов. Получив код от разработчика, вставьте его в поле ниже.","copied":"Код скопирован. Теперь отправьте его разработчику.","copyFallback":"Если код не скопировался, нажмите и удерживайте выделенный текст и выберите «Копировать».","pasteCode":"Вставьте полный код авторизации."},"zh":{"button":"请求协助解锁此设备","responseLabel":"从开发者处收到的解锁码","responsePlaceholder":"请在此处粘贴从开发者处收到的完整代码","verifyButton":"验证并解锁设备","modalTitle":"协助请求","intro":"请复制下面的代码并发送给开发者。此代码用于识别本次请求和此设备。","copyButton":"复制代码","stepsTitle":"用户需要执行的操作","step1":"通过约定的支持渠道将复制的代码发送给开发者。","step2":"等待开发者发送专属解锁码。","step3":"返回此激活界面，关闭此窗口后，将收到的代码粘贴到出现的输入框中，然后点击“验证并解锁设备”。","notice":"请求代码不会解锁设备，也不会授予技术区域的访问权限。","closeButton":"关闭","generated":"请求已生成。请复制代码并发送给开发者。如果设备槽位空闲，该代码可用于诊断设备关联错误。","generateError":"无法生成协助请求。","ready":"请求已准备就绪。收到开发者发送的代码后，请粘贴到下方输入框。","copied":"代码已复制。现在请发送给开发者。","copyFallback":"如果代码未能复制，请长按选中的文本并选择“复制”。","pasteCode":"请粘贴完整的授权代码。"},"ja":{"button":"このデバイスのロック解除についてサポートを依頼","responseLabel":"開発者から受け取った解除コード","responsePlaceholder":"開発者から受け取った完全なコードをここに貼り付けてください","verifyButton":"確認してデバイスのロックを解除","modalTitle":"サポート依頼","intro":"以下のコードをコピーして開発者に送信してください。このコードは依頼とデバイスを識別します。","copyButton":"コードをコピー","stepsTitle":"お客様に行っていただくこと","step1":"コピーしたコードを、指定されたサポート窓口から開発者に送信します。","step2":"個別の解除コードが届くまでお待ちください。","step3":"このアクティベーション画面に戻り、ウィンドウを閉じた後に表示される欄へ受け取ったコードを貼り付け、「確認してデバイスのロックを解除」を押してください。","notice":"依頼コードではデバイスのロックは解除されず、技術者用エリアにもアクセスできません。","closeButton":"閉じる","generated":"依頼を作成しました。コードをコピーして開発者に送信してください。スロットが空いている場合、このコードはデバイス紐付けエラーの診断に使用されます。","generateError":"サポート依頼を作成できませんでした。","ready":"依頼の準備ができました。開発者からコードを受け取ったら、下の欄に貼り付けてください。","copied":"コードをコピーしました。開発者に送信してください。","copyFallback":"コピーできていない場合は、選択したテキストを長押しして「コピー」を選択してください。","pasteCode":"完全な認証コードを貼り付けてください。"}};
+function getSupportUnlockPack(code) {
+  const lang = String(code || activeLangCode || "it").toLowerCase();
+  return SUPPORT_UNLOCK_I18N[lang] || SUPPORT_UNLOCK_I18N[lang.split("-")[0]] || SUPPORT_UNLOCK_I18N.it;
+}
+function supportUnlockText(key) {
+  // Durante il cambio lingua della schermata licenza, il selettore visibile
+  // è la fonte più affidabile della lingua effettivamente scelta.
+  const selector = document.getElementById("licGateLangSelect");
+  const selectedCode = (selector && selector.value) ? selector.value : activeLangCode;
+  const pack = getSupportUnlockPack(selectedCode);
+  return pack[key] || SUPPORT_UNLOCK_I18N.it[key] || key;
+}
+function applySupportUnlockTranslations(code) {
+  const p = getSupportUnlockPack(code);
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  set("btnSupportUnlockRequest", p.button);
+  set("lblSupportUnlockResponseCode", p.responseLabel);
+  set("btnApplySupportUnlockResponse", p.verifyButton);
+  set("supportUnlockModalTitle", p.modalTitle);
+  set("supportUnlockIntro", p.intro);
+  set("btnCopySupportUnlockRequest", p.copyButton);
+  set("supportUnlockStepsTitle", p.stepsTitle);
+  set("supportUnlockStep1", p.step1);
+  set("supportUnlockStep2", p.step2);
+  set("supportUnlockStep3", p.step3);
+  set("supportUnlockNotice", p.notice);
+  set("btnCloseSupportUnlockModal", p.closeButton);
+  const ph = document.getElementById("supportUnlockResponseCode");
+  if (ph) ph.placeholder = p.responsePlaceholder;
 }
 
 function applyLicenseGateTranslations(code) {
   const lp = getLicGatePack(code);
   const fp = getLangPack(code);
   populateLicGateLanguageSelector();
+  applySupportUnlockTranslations(code);
 
   const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   setTxt("licGateAppTitle", fp.defaultAppTitle || "GESTIONE DIPENDENTI");
@@ -13348,18 +13642,6 @@ function applyLicenseGateTranslations(code) {
   const sysPwd = document.getElementById("sysPwdInput");
   if (sysPwd) sysPwd.placeholder = lp.sysPwdPh || "";
   setTxt("btnSysVerify", lp.sysVerifyBtn || lp.techAccess);
-  const tr = getLicActivationUiPack(code);
-  const upgradeBox = document.getElementById("freeUpgradeBox");
-  if (upgradeBox) {
-    const label = upgradeBox.querySelector('label[for="existingActivationKeyInput"]');
-    const input = document.getElementById("existingActivationKeyInput");
-    const title = upgradeBox.querySelector(".upgrade-label-text");
-    const btn = document.getElementById("btnActivateUpgradeKey");
-    if (label) label.textContent = tr.upgradeLabel;
-    if (input) input.placeholder = tr.upgradePh;
-    if (title) title.textContent = tr.upgradeTitle;
-    if (btn) btn.textContent = tr.upgradeBtn;
-  }
   const tech = getLicTechUiPack(code);
   const sysPwdLabel = document.querySelector('label[for="sysPwdInput"]');
   const recoveryBox = document.getElementById("adminRecoveryBox");
@@ -13397,18 +13679,20 @@ function updateLicenseGateUI() {
   if(detected) detected.textContent=isAndroid?lp.typeAndroid:(isPc?(lp.typePc||"PC Fisso / Portatile"):lp.typeUnsupported);
   const currentId=document.getElementById("licCurrentId"); if(currentId)currentId.textContent=devId;
 
-  // Mostra una sola riga, con etichetta e stato coerenti con il dispositivo rilevato.
+  // Gli slot sono indipendenti: mostra solo quello della piattaforma corrente.
   const mobileLabel=document.getElementById("lblLicMobileSlot");
   const mobileStatus=document.getElementById("licMobileSlotStatus");
   const mobileRow=mobileLabel?mobileLabel.closest(".lic-info-row"):null;
   const pcStatus=document.getElementById("licPcSlotStatus");
+  const pcLabel=document.getElementById("lblLicPcSlot");
   const pcRow=pcStatus?pcStatus.closest(".lic-info-row"):null;
-  if(pcRow)pcRow.style.display="none";
-  if(mobileLabel)mobileLabel.textContent=isAndroid?(lp.mobileSlotLbl||"Slot unico — Smartphone Android:"):(isPc?(lp.pcSlotLbl||"Slot unico — PC Fisso / Portatile:"):"Slot unico — Dispositivo:");
-  const occupiedId=reg.androidDeviceId||reg.pcDeviceId||"";
-  if(mobileStatus){
-    mobileStatus.textContent=occupiedId?tFmt(lp.slotOccupied,{id:occupiedId}):(lp.slotFree||"Disponibile (0/1)");
-    mobileStatus.className="lic-slot-badge "+(occupiedId?"lic-slot-used":"lic-slot-free");
+  if(mobileRow)mobileRow.style.display=isAndroid?"flex":"none";
+  if(pcRow)pcRow.style.display=isPc?"flex":"none";
+  const currentSlotId=isAndroid?reg.androidDeviceId:(isPc?reg.pcDeviceId:"");
+  const currentStatus=isAndroid?mobileStatus:pcStatus;
+  if(currentStatus){
+    currentStatus.textContent=currentSlotId?tFmt(lp.slotOccupied,{id:currentSlotId}):(lp.slotFree||"Disponibile (0/1)");
+    currentStatus.className="lic-slot-badge "+(currentSlotId?"lic-slot-used":"lic-slot-free");
   }
   const btn=document.getElementById("btnBindDevice"), exp=document.getElementById("btnExportLicGate");
   if(anyBound&&exp)exp.style.display="inline-flex";
@@ -13416,13 +13700,6 @@ function updateLicenseGateUI() {
   btn.textContent=isAndroid?lp.bindBtnAndroid:(isPc?(lp.bindBtnPc||"Associa Questo PC Fisso / Portatile"):lp.bindBtnGeneric);
   btn.disabled=false;btn.style.opacity="1";
   if(!isAndroid&&!isPc){btn.disabled=true;btn.style.opacity="0.55";showLicMessage("err",lp.errUnsupported);return;}
-  const otherSlotOccupied=isAndroid?Boolean(reg.pcDeviceId):Boolean(reg.androidDeviceId);
-  const currentSlotId=isAndroid?reg.androidDeviceId:reg.pcDeviceId;
-  if(otherSlotOccupied){
-    btn.disabled=true;btn.style.opacity="0.55";
-    showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a un altro dispositivo. È consentito un solo dispositivo complessivo.");
-    return;
-  }
   if(currentSlotId&&currentSlotId!==devId){
     btn.disabled=true;btn.style.opacity="0.55";
     showLicMessage("err",isAndroid?tFmt(lp.errMobileOccupied,{id:currentSlotId}):tFmt(lp.errPcOccupied||"Slot PC già associato ({id}).",{id:currentSlotId}));
@@ -13431,26 +13708,6 @@ function updateLicenseGateUI() {
   showLicMessage("","");
 }
 
-function generateDeviceActivationKey(devId) {
-  const clean=String(devId||"").replace(/[^A-Z0-9]/gi,"").toUpperCase();
-  const platform=detectDeviceCategory()==="pc_desktop_laptop"?"PC":"AND";
-  const a=clean.slice(-6).padStart(6,"X"), b=Math.random().toString(36).substring(2,6).toUpperCase(), c=Math.random().toString(36).substring(2,6).toUpperCase();
-  return `GSD-${platform}-${a}-${b}-${c}`;
-}
-
-const LIC_ACTIVATION_UI_I18N = {
-  it: { title:"Chiave di Attivazione Dispositivo", linked:"Dispositivo associato correttamente", keyLabel:"Chiave di Attivazione", warning:"Salva questa chiave in un posto sicuro: ti servirà per riattivare la licenza dopo una reinstallazione o un aggiornamento.", copy:"Copia Chiave", copied:"Copiata ✓", saved:"Ho salvato la chiave", upgradeLabel:"Chiave di attivazione già in possesso", upgradePh:"Es. GSD-AND-XXXX-XXXX", upgradeTitle:"Aggiornamento gratuito licenza", upgradeBtn:"Attiva aggiornamento" },
-  en: { title:"Device Activation Key", linked:"Device successfully linked", keyLabel:"Activation Key", warning:"Save this key in a safe place. You will need it to reactivate the license after reinstalling or updating the app.", copy:"Copy Key", copied:"Copied ✓", saved:"I have saved the key", upgradeLabel:"Existing activation key", upgradePh:"e.g. GSD-AND-XXXX-XXXX", upgradeTitle:"Free license upgrade", upgradeBtn:"Activate upgrade" },
-  "en-us": { title:"Device Activation Key", linked:"Device successfully linked", keyLabel:"Activation Key", warning:"Save this key in a safe place. You will need it to reactivate the license after reinstalling or updating the app.", copy:"Copy Key", copied:"Copied ✓", saved:"I have saved the key", upgradeLabel:"Existing activation key", upgradePh:"e.g. GSD-AND-XXXX-XXXX", upgradeTitle:"Free license upgrade", upgradeBtn:"Activate upgrade" },
-  es: { title:"Clave de activación del dispositivo", linked:"Dispositivo vinculado correctamente", keyLabel:"Clave de activación", warning:"Guarda esta clave en un lugar seguro. La necesitarás para reactivar la licencia después de reinstalar o actualizar la aplicación.", copy:"Copiar clave", copied:"Copiada ✓", saved:"He guardado la clave", upgradeLabel:"Clave de activación existente", upgradePh:"Ej. GSD-AND-XXXX-XXXX", upgradeTitle:"Actualización gratuita de licencia", upgradeBtn:"Activar actualización" },
-  fr: { title:"Clé d’activation de l’appareil", linked:"Appareil associé avec succès", keyLabel:"Clé d’activation", warning:"Conservez cette clé en lieu sûr. Elle sera nécessaire pour réactiver la licence après une réinstallation ou une mise à jour.", copy:"Copier la clé", copied:"Copiée ✓", saved:"J’ai enregistré la clé", upgradeLabel:"Clé d’activation déjà détenue", upgradePh:"Ex. GSD-AND-XXXX-XXXX", upgradeTitle:"Mise à niveau gratuite de la licence", upgradeBtn:"Activer la mise à niveau" },
-  de: { title:"Geräteaktivierungsschlüssel", linked:"Gerät erfolgreich verknüpft", keyLabel:"Aktivierungsschlüssel", warning:"Bewahren Sie diesen Schlüssel sicher auf. Sie benötigen ihn zur Reaktivierung der Lizenz nach einer Neuinstallation oder Aktualisierung.", copy:"Schlüssel kopieren", copied:"Kopiert ✓", saved:"Ich habe den Schlüssel gespeichert", upgradeLabel:"Bereits vorhandener Aktivierungsschlüssel", upgradePh:"z. B. GSD-AND-XXXX-XXXX", upgradeTitle:"Kostenloses Lizenz-Upgrade", upgradeBtn:"Upgrade aktivieren" },
-  pt: { title:"Chave de ativação do dispositivo", linked:"Dispositivo associado com sucesso", keyLabel:"Chave de ativação", warning:"Guarde esta chave num local seguro. Será necessária para reativar a licença após reinstalar ou atualizar a aplicação.", copy:"Copiar chave", copied:"Copiada ✓", saved:"Guardei a chave", upgradeLabel:"Chave de ativação já existente", upgradePh:"Ex. GSD-AND-XXXX-XXXX", upgradeTitle:"Atualização gratuita da licença", upgradeBtn:"Ativar atualização" },
-  pl: { title:"Klucz aktywacyjny urządzenia", linked:"Urządzenie zostało pomyślnie przypisane", keyLabel:"Klucz aktywacyjny", warning:"Zapisz ten klucz w bezpiecznym miejscu. Będzie potrzebny do ponownej aktywacji licencji po reinstalacji lub aktualizacji aplikacji.", copy:"Kopiuj klucz", copied:"Skopiowano ✓", saved:"Klucz został zapisany", upgradeLabel:"Posiadany klucz aktywacyjny", upgradePh:"Np. GSD-AND-XXXX-XXXX", upgradeTitle:"Bezpłatna aktualizacja licencji", upgradeBtn:"Aktywuj aktualizację" },
-  ru: { title:"Ключ активации устройства", linked:"Устройство успешно привязано", keyLabel:"Ключ активации", warning:"Сохраните этот ключ в надежном месте. Он понадобится для повторной активации лицензии после переустановки или обновления приложения.", copy:"Копировать ключ", copied:"Скопировано ✓", saved:"Ключ сохранен", upgradeLabel:"Имеющийся ключ активации", upgradePh:"Напр. GSD-AND-XXXX-XXXX", upgradeTitle:"Бесплатное обновление лицензии", upgradeBtn:"Активировать обновление" },
-  zh: { title:"设备激活密钥", linked:"设备已成功绑定", keyLabel:"激活密钥", warning:"请将此密钥保存在安全的地方。重新安装或更新应用后，您需要使用它重新激活许可证。", copy:"复制密钥", copied:"已复制 ✓", saved:"我已保存密钥", upgradeLabel:"已有的激活密钥", upgradePh:"例如 GSD-AND-XXXX-XXXX", upgradeTitle:"免费许可证升级", upgradeBtn:"激活升级" },
-  ja: { title:"デバイスのアクティベーションキー", linked:"デバイスが正常に紐付けられました", keyLabel:"アクティベーションキー", warning:"このキーを安全な場所に保存してください。アプリの再インストールや更新後にライセンスを再有効化する際に必要です。", copy:"キーをコピー", copied:"コピーしました ✓", saved:"キーを保存しました", upgradeLabel:"お持ちのアクティベーションキー", upgradePh:"例: GSD-AND-XXXX-XXXX", upgradeTitle:"ライセンス無料アップグレード", upgradeBtn:"アップグレードを有効化" }
-};
 const LIC_TECH_UI_I18N = {
   it:{pwdLabel:"Password amministratore",forgot:"Password dimenticata?",recoveryDesc:"Inserisci la chiave di recupero riservata e scegli una nuova password. La chiave non viene modificata.",recoveryKey:"Chiave di recupero",newPwd:"Nuova password (almeno 14 caratteri)",confirmPwd:"Conferma nuova password",recoverBtn:"Verifica chiave e reimposta password",ownerNote:"Accesso riservato al proprietario. Non condividere password o chiave di recupero."},
   en:{pwdLabel:"Administrator password",forgot:"Forgot password?",recoveryDesc:"Enter the private recovery key and choose a new password. The recovery key will not change.",recoveryKey:"Recovery key",newPwd:"New password (at least 14 characters)",confirmPwd:"Confirm new password",recoverBtn:"Verify key and reset password",ownerNote:"Owner access only. Do not share your password or recovery key."},
@@ -13466,73 +13723,44 @@ const LIC_TECH_UI_I18N = {
 };
 function getLicTechUiPack(code){return LIC_TECH_UI_I18N[code] || LIC_TECH_UI_I18N.it;}
 
-function getLicActivationUiPack(code) {
-  return LIC_ACTIVATION_UI_I18N[code] || LIC_ACTIVATION_UI_I18N.it;
-}
-
-function showActivationKeyNoticeModal(activationKey, devId) {
-  const existing = document.getElementById("activationKeyNoticeModal");
-  if (existing) existing.remove();
-  const tr = getLicActivationUiPack(activeLangCode);
-  const modal = document.createElement("div");
-  modal.id = "activationKeyNoticeModal";
-  modal.className = "modal-backdrop open no-print";
-  modal.style.zIndex = "10050";
-  modal.innerHTML = `
-    <div class="modal-card" style="max-width:470px;">
-      <div class="modal-header">
-        <h3>🔑 ${tr.title}</h3>
-        <button type="button" class="btn btn-sm" id="btnCloseActKeyX" aria-label="Close">✕</button>
-      </div>
-      <div class="modal-scroll-body" style="padding:8px 2px;">
-        <p style="font-size:0.86rem;color:var(--text);margin-bottom:10px;">${tr.linked} (<strong>${devId}</strong>).</p>
-        <div style="background:#eef2ff;border:2px solid #4f46e5;border-radius:8px;padding:12px;text-align:center;margin-bottom:10px;">
-          <div style="font-size:0.74rem;font-weight:700;color:#4338ca;text-transform:uppercase;margin-bottom:4px;">${tr.keyLabel}</div>
-          <code id="generatedActKeyCode" style="font-size:1.05rem;font-weight:800;color:#1e1b4b;user-select:all;">${activationKey}</code>
-        </div>
-        <p style="font-size:0.83rem;font-weight:700;color:#991b1b;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:9px 10px;">⚠️ ${tr.warning}</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-sm" id="btnCopyActKey">${tr.copy}</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnConfirmActKeySaved">${tr.saved}</button>
-      </div>
-    </div>`;
-  document.body.appendChild(modal);
-  const closeAndRefresh = () => { modal.remove(); updateLicenseGateUI(); refreshAll(); };
-  modal.querySelector("#btnCloseActKeyX").addEventListener("click", closeAndRefresh);
-  modal.querySelector("#btnConfirmActKeySaved").addEventListener("click", closeAndRefresh);
-  modal.querySelector("#btnCopyActKey").addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(activationKey);
-        btn.textContent = tr.copied;
-        setTimeout(() => { if (btn.isConnected) btn.textContent = tr.copy; }, 1800);
-      } else {
-        const range = document.createRange(); range.selectNodeContents(modal.querySelector("#generatedActKeyCode"));
-        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-      }
-    } catch (err) { console.warn("Copia chiave non riuscita:", err); }
-  });
-}
 
 function bindCurrentDeviceSlot() {
   const reg=loadLicenseRegistry(),devId=getOrCreateDeviceId(),cat=detectDeviceCategory();
   const nowStr=new Date().toLocaleString(getActiveLocale()),lp=getLicGatePack(activeLangCode);
   if(cat==="unsupported_device"){showLicMessage("err",lp.errBindUnsupported);return;}
-  // Smartphone e PC sono alternative: non è possibile associare entrambi.
+  // Android e PC sono slot indipendenti: l'associazione su una piattaforma
+  // non impedisce l'associazione sull'altra.
   if(cat==="android_smartphone"){
-    if(reg.pcDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a un PC. Non è possibile associare anche lo smartphone.");return;}
     if(reg.androidDeviceId&&reg.androidDeviceId!==devId){showLicMessage("err",lp.errMobileOccupied);return;}
     reg.androidDeviceId=devId;reg.androidBoundAt=nowStr;
   } else {
-    if(reg.androidDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a uno smartphone. Non è possibile associare anche il PC.");return;}
     if(reg.pcDeviceId&&reg.pcDeviceId!==devId){showLicMessage("err",lp.errPcOccupied);return;}
     reg.pcDeviceId=devId;reg.pcBoundAt=nowStr;
   }
-  const key=reg.activationKey||generateDeviceActivationKey(devId);reg.activationKey=key;
-  try{localStorage.setItem(APP_LANG_KEY,activeLangCode);localStorage.setItem(ACTIVATION_KEY_STORAGE,key);}catch(e){}
-  saveLicenseRegistry(reg);purgeElevatedDomReferences();showActivationKeyNoticeModal(key,devId);
+  try{localStorage.setItem(APP_LANG_KEY,activeLangCode);}catch(e){}
+  saveLicenseRegistry(reg);
+  // Verifica immediata della persistenza: non mostrare l'associazione come
+  // riuscita se il registro non contiene davvero l'ID del dispositivo.
+  const savedReg = loadLicenseRegistry();
+  const savedId = cat === "android_smartphone" ? savedReg.androidDeviceId : savedReg.pcDeviceId;
+  if (savedId !== devId) {
+    const saveError = "Non è stato possibile salvare l'associazione su questo dispositivo. Riprova.";
+    showLicMessage("err", saveError);
+    window.alert(saveError);
+    return;
+  }
+  purgeElevatedDomReferences();
+  // L'ID è stato salvato e riletto correttamente: autorizza la sessione
+  // corrente e chiude subito il blocco, senza attendere altri aggiornamenti UI.
+  elevatedSessionActive = true;
+  const gate = document.getElementById("deviceLicenseGate");
+  if (gate) gate.classList.remove("open");
+  const linkedText = getLicActivationUiPack(activeLangCode).linked || "Dispositivo associato correttamente";
+  const confirmationText = `${linkedText} (${devId}).`;
+  showLicMessage("ok", confirmationText);
+  window.alert(confirmationText);
+  updateLicenseGateUI();
+  refreshAll();
 }
 
 async function exportLicenseStateFile() {
@@ -13546,7 +13774,6 @@ async function exportLicenseStateFile() {
     androidBoundAt: reg.androidBoundAt || "",
     pcDeviceId: reg.pcDeviceId || "",
     pcBoundAt: reg.pcBoundAt || "",
-    activationKey: reg.activationKey || "",
     sysHash: reg.sysHash || DEFAULT_SYS_HASH
   };
   const content = JSON.stringify(payload, null, 2);
@@ -13647,7 +13874,6 @@ function importLicenseStateFile(ev) {
         reg.androidBoundAt = parsed.androidBoundAt || parsed.mobileBoundAt || "";
         reg.pcDeviceId = importedPcId || "";
         reg.pcBoundAt = parsed.pcBoundAt || "";
-        if (parsed.activationKey) reg.activationKey = parsed.activationKey;
         if (parsed.sysHash) reg.sysHash = parsed.sysHash;
         saveLicenseRegistry(reg);
         showLicMessage("ok", lp.okLicImported);
@@ -13928,7 +14154,7 @@ function renderDeviceUnbindCard() {
   // i nomi delle categorie dispositivo appartengono al pacchetto LIC_GATE_I18N.
   const p=getLangPack(activeLangCode),lp=getLicGatePack(activeLangCode);
   const box=document.getElementById("settingsDeviceStatusBox"),badge=document.getElementById("unbindSlotBadge");
-  const btnCur=document.getElementById("btnUnbindCurrentDevice"),btnSlot=document.getElementById("btnUnbindCategorySlot");
+  const btnCur=document.getElementById("btnUnbindCurrentDevice");
   if(!box)return;
   const reg=loadLicenseRegistry(),devId=getOrCreateDeviceId();
   // Mostra esclusivamente lo slot effettivamente occupato, senza rilevare il tipo
@@ -13966,7 +14192,6 @@ function renderDeviceUnbindCard() {
     ${boundId?`<div class="lic-info-row" style="height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:normal!important;flex-wrap:wrap!important;padding:5px 0!important;"><span style="white-space:normal!important;overflow:visible!important;"><strong>${slotLabel}</strong></span><span class="lic-slot-badge lic-slot-used" style="white-space:normal!important;max-width:100%!important;overflow-wrap:anywhere!important;">${statusText}</span></div>`:""}`;
   if(badge){badge.textContent=boundId?`${deviceLabel} · ${boundId}`:p.unbindFreeText;badge.className=boundId?"lic-slot-badge lic-slot-used":"lic-slot-badge lic-slot-free";}
   if(btnCur){btnCur.disabled=!current;btnCur.style.opacity=current?"1":"0.55";}
-  if(btnSlot){btnSlot.disabled=!boundId;btnSlot.style.opacity=boundId?"1":"0.55";}
 }
 
 function unbindCurrentDeviceAndRebind() {
@@ -13980,186 +14205,10 @@ function unbindCurrentDeviceAndRebind() {
   saveLicenseRegistry(reg);elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);renderDeviceUnbindCard();
 }
 
-function unbindCategoryDeviceSlot() {
-  const p=getLangPack(activeLangCode),reg=loadLicenseRegistry(),devId=getOrCreateDeviceId();
-  const boundId=reg.androidDeviceId||reg.pcDeviceId||"";
-  if(!boundId){alert(p.unbindNoSlotForDev);return;}
-  if(!confirm(tFmt(p.unbindConfirmSlot,{slotName:p.unbindCurDevLbl,boundId})))return;
-  const wasCurrent=boundId===devId;
-  reg.androidDeviceId="";reg.androidBoundAt="";
-  reg.pcDeviceId="";reg.pcBoundAt="";
-  if(wasCurrent){try{localStorage.removeItem(DEV_FP_STORAGE_KEY);}catch(e){}}
-  saveLicenseRegistry(reg);
-  if(wasCurrent){elevatedSessionActive=false;updateLicenseGateUI();showLicMessage("ok",p.unbindDoneNotice);}
-  renderDeviceUnbindCard();
-}
 
-// AGGIORNAMENTO GRATUITO PER CHI POSSIEDE GIÀ UNA CHIAVE / ATTIVAZIONE PRECEDENTE
-// ============================================================================
-const LEGACY_LIC_KEYS = [
-  "gsd_dev_lic_registry_v5",
-  "gsd_dev_lic_registry_v4",
-  "gestione_dipendenti_lic_v1"
-];
-const LEGACY_DEV_ID_KEYS = [
-  "gsd_local_device_uid_v5",
-  "gsd_local_device_uid_v4",
-  "gestione_dipendenti_dev_id_v1"
-];
-const ACTIVATION_KEY_STORAGE = "gsd_activation_key_v1";
-
-function isValidActivationKey(rawKey) {
-  if (!rawKey || typeof rawKey !== "string") return false;
-  const clean = rawKey.trim().toUpperCase();
-  if (clean.length < 8) return false;
-  return /^(GSD|APP|PRO|LIC)-[A-Z0-9]{4,8}(-[A-Z0-9]{4,8}){1,3}$/.test(clean);
-}
-
-function hasSavedUpgradeEntitlement() {
-  try {
-    const savedKey = localStorage.getItem(ACTIVATION_KEY_STORAGE) || "";
-    if (isValidActivationKey(savedKey)) return true;
-  } catch (e) {}
-
-  for (const k of LEGACY_LIC_KEYS) {
-    try {
-      const raw = localStorage.getItem(k);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && (parsed.androidDeviceId || parsed.mobileDeviceId || parsed.pcDeviceId || parsed.activated === true)) {
-          return true;
-        }
-      }
-    } catch (e) {}
-  }
-  return false;
-}
-
-function migrateLegacyLicenseIfPresent() {
-  let current = null;
-  try {
-    const rawCur = localStorage.getItem(LIC_REGISTRY_KEY);
-    if (rawCur) current = JSON.parse(rawCur);
-  } catch (e) {}
-
-  let merged = {
-    androidDeviceId: (current && (current.androidDeviceId || current.mobileDeviceId)) || "",
-    androidBoundAt: (current && (current.androidBoundAt || current.mobileBoundAt)) || "",
-    pcDeviceId: (current && current.pcDeviceId) || "",
-    pcBoundAt: (current && current.pcBoundAt) || "",
-    sysHash: (current && current.sysHash) || DEFAULT_SYS_HASH,
-    upgradedFromLegacy: Boolean(current && current.upgradedFromLegacy),
-    activationKey: (current && current.activationKey) || ""
-  };
-
-  let migrated = false;
-  for (const legacyKey of LEGACY_LIC_KEYS) {
-    try {
-      const rawLeg = localStorage.getItem(legacyKey);
-      if (!rawLeg) continue;
-      const leg = JSON.parse(rawLeg);
-      if (!leg || typeof leg !== "object") continue;
-
-      const legAndroid = leg.androidDeviceId || leg.mobileDeviceId || "";
-      const legPc = leg.pcDeviceId || "";
-      if (!merged.pcDeviceId && legPc) {
-        merged.pcDeviceId = legPc;
-        merged.pcBoundAt = leg.pcBoundAt || new Date().toISOString();
-        migrated = true;
-      }
-      if (!merged.androidDeviceId && legAndroid) {
-        merged.androidDeviceId = legAndroid;
-        merged.androidBoundAt = leg.androidBoundAt || leg.mobileBoundAt || new Date().toISOString();
-        migrated = true;
-      }
-      if (leg.activationKey && !merged.activationKey) {
-        merged.activationKey = leg.activationKey;
-        migrated = true;
-      }
-    } catch (e) {}
-  }
-
-  try {
-    const curDevId = localStorage.getItem(DEV_FP_STORAGE_KEY) || "";
-    if (!curDevId) {
-      for (const dKey of LEGACY_DEV_ID_KEYS) {
-        const oldId = localStorage.getItem(dKey);
-        if (oldId && oldId.startsWith("AND-")) {
-          localStorage.setItem(DEV_FP_STORAGE_KEY, oldId);
-          migrated = true;
-          break;
-        }
-      }
-    }
-  } catch (e) {}
-
-  if (migrated || hasSavedUpgradeEntitlement()) {
-    merged.upgradedFromLegacy = true;
-    saveLicenseRegistry(merged);
-  }
-  return merged;
-}
-
-function activateFreeUpgradeWithKey(manualKey) {
-  const input=document.getElementById("existingActivationKeyInput");
-  const key=String(manualKey!==undefined?manualKey:(input?input.value:"")).trim().toUpperCase();
-  const reg=loadLicenseRegistry(),cat=detectDeviceCategory(),devId=getOrCreateDeviceId();
-  const now=new Date().toLocaleString(getActiveLocale()),lp=getLicGatePack(activeLangCode);
-  if(cat==="unsupported_device"){showLicMessage("err",lp.errBindUnsupported);return false;}
-  const entitled=hasSavedUpgradeEntitlement()||Boolean(reg.upgradedFromLegacy)||Boolean(reg.androidDeviceId||reg.pcDeviceId);
-  if(!entitled&&!isValidActivationKey(key)){showLicMessage("err","Inserisci una chiave di attivazione valida già in tuo possesso per effettuare l'aggiornamento gratuito.");return false;}
-  if(cat==="android_smartphone"){
-    if(reg.pcDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a un PC.");return false;}
-    if(reg.androidDeviceId&&reg.androidDeviceId!==devId){showLicMessage("err",lp.errMobileOccupied);return false;}
-    reg.androidDeviceId=devId;reg.androidBoundAt=reg.androidBoundAt||now;
-  }else{
-    if(reg.androidDeviceId){showLicMessage("err",lp.errSingleDeviceOccupied||"La licenza è già associata a uno smartphone.");return false;}
-    if(reg.pcDeviceId&&reg.pcDeviceId!==devId){showLicMessage("err",lp.errPcOccupied);return false;}
-    reg.pcDeviceId=devId;reg.pcBoundAt=reg.pcBoundAt||now;
-  }
-  if(key){reg.activationKey=key;try{localStorage.setItem(ACTIVATION_KEY_STORAGE,key);}catch(e){}}
-  reg.upgradedFromLegacy=true;saveLicenseRegistry(reg);
-  showLicMessage("ok","Aggiornamento gratuito attivato: la tua chiave/licenza precedente è stata riconosciuta.");
-  updateLicenseGateUI();refreshAll();return true;
-}
-
-
-function fitUpgradeButtonTextToWidth() {
-  const btn = document.getElementById("btnActivateUpgradeKey");
-  if (!btn) return;
-  btn.style.fontSize = "0.54rem";
-  const available = btn.clientWidth - 8;
-  if (available <= 0) return;
-  let currentPx = parseFloat(window.getComputedStyle(btn).fontSize) || 8.5;
-  while (btn.scrollWidth > btn.clientWidth && currentPx > 7) {
-    currentPx -= 0.5;
-    btn.style.fontSize = currentPx + "px";
-  }
-}
-window.addEventListener("resize", fitUpgradeButtonTextToWidth);
-
-function injectFreeUpgradeUi() {
-  const actions = document.getElementById("licClientActions");
-  if (!actions || document.getElementById("freeUpgradeBox")) return;
-  const box = document.createElement("div");
-  box.id = "freeUpgradeBox";
-  box.style.cssText = "border-top:1px dashed var(--border);padding-top:8px;width:100%;box-sizing:border-box;";
-  const tr = getLicActivationUiPack(activeLangCode);
-  box.innerHTML = `
-    <div class="activation-dual-panels">
-      <div class="activation-panel-box">
-        <label for="existingActivationKeyInput" style="display:block;font-size:0.72rem;font-weight:700;color:#312e81;line-height:1.25;">${tr.upgradeLabel}</label>
-        <input type="text" id="existingActivationKeyInput" placeholder="${tr.upgradePh}" style="width:100%;min-width:0;box-sizing:border-box;padding:6px 8px;font-size:0.76rem;text-transform:uppercase;">
-      </div>
-      <div class="activation-panel-box activation-panel-box--upgrade">
-        <span class="upgrade-label-text">${tr.upgradeTitle}</span>
-        <button type="button" id="btnActivateUpgradeKey" class="btn btn-sm btn-success" style="width:100%;min-width:0;max-width:100%;justify-content:center;padding:3px 4px;font-size:0.54rem;line-height:1.1;" onclick="activateFreeUpgradeWithKey()">${tr.upgradeBtn}</button>
-      </div>
-    </div>
-  `;
-  actions.appendChild(box);
-  requestAnimationFrame(fitUpgradeButtonTextToWidth);
-}
+// Le vecchie chiavi GSD e la procedura di aggiornamento manuale non sono più utilizzate.
+// Pulizia delle sole chiavi di attivazione obsolete; gli slot correnti Android/PC restano intatti.
+try { localStorage.removeItem("gsd_activation_key_v1"); } catch (e) {}
 
 (function initApp() {
   let hasSavedLang = false;
@@ -14179,21 +14228,7 @@ function injectFreeUpgradeUi() {
   if (!state.year || isNaN(parseInt(state.year, 10))) {
     state.year = "";
   }
-  injectFreeUpgradeUi();
-  const reg = migrateLegacyLicenseIfPresent();
-  if (hasSavedUpgradeEntitlement()) {
-    const cat = detectDeviceCategory();
-    const devId = getOrCreateDeviceId();
-    if (cat === "android_smartphone" && !reg.androidDeviceId) {
-      reg.androidDeviceId = devId;
-      reg.androidBoundAt = new Date().toLocaleString(getActiveLocale());
-      saveLicenseRegistry(reg);
-    } else if (cat === "pc_desktop_laptop" && !reg.pcDeviceId) {
-      reg.pcDeviceId = devId;
-      reg.pcBoundAt = new Date().toLocaleString(getActiveLocale());
-      saveLicenseRegistry(reg);
-    }
-  }
+  const reg = loadLicenseRegistry();
   refreshAll();
   updateLicenseGateUI();
   if (isCurrentDeviceAuthorized(reg) && !hasSavedLang) {
@@ -15329,6 +15364,306 @@ document.addEventListener("keydown", function(event) {
     <div id="companyChooserActions"><button type="button" class="btn btn-primary" id="companyChooserAdd">+ Nuova società</button><button type="button" class="btn" id="companyChooserPurge" style="display:none">Elimina società vuote duplicate</button></div>
   </div>
 </div>
+
+
+<script>
+
+// Assistenza sblocco: autorizzazione ECDSA P-256 firmata dallo sviluppatore.
+// La chiave privata NON è inclusa nell'app; qui è incorporata soltanto la chiave pubblica.
+const SUPPORT_UNLOCK_PUBLIC_KEY_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4ShazjIaIXbVUrLYWTHQjZP8naQZGrb/bwIkIrRQGDQx9e+Xl4roakZIIh3W0BoegLjKAj53aIfgpI88MAJztQ==";
+const SUPPORT_UNLOCK_REQUEST_KEY = "gsd_support_unlock_pending_v1";
+function supportB64u(bytes) { let bin=""; new Uint8Array(bytes).forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,""); }
+function supportUnb64u(str) { const b64=String(str).replace(/-/g,"+").replace(/_/g,"/"); const bin=atob(b64+"=".repeat((4-b64.length%4)%4)); return Uint8Array.from(bin,c=>c.charCodeAt(0)); }
+function supportCurrentCategory() { const c=detectDeviceCategory(); if(c==="android_smartphone") return "android"; if(c==="pc_desktop_laptop") return "pc"; throw new Error("Dispositivo non supportato per questa procedura."); }
+// Traduzioni di TUTTI gli avvisi dinamici della procedura di assistenza.
+// I messaggi tecnici/eccezioni non riconosciuti vengono sostituiti da un errore
+// generico nella lingua selezionata, per evitare che compaiano in italiano.
+const SUPPORT_UNLOCK_ERRORS = {
+  it: {
+    invalidFormat:"Formato non valido: incolla il codice completo generato dallo strumento sviluppatore, compreso il punto centrale. Non incollare soltanto la richiesta o una singola parte.",
+    noRequest:"Non risulta una richiesta di assistenza generata su questo dispositivo.",
+    invalidAuthorization:"Autorizzazione non valida per questa operazione.",
+    freeSlot:"Lo slot risulta libero: non è necessario uno sblocco. Associa direttamente questo dispositivo.",
+    wrongOperation:"Operazione autorizzata non coerente con lo stato dello slot.",
+    wrongDevice:"Autorizzazione riferita a un altro dispositivo o a una richiesta diversa.",
+    expired:"Autorizzazione scaduta o con durata non valida.",
+    invalidSignature:"Firma non valida: autorizzazione non riconosciuta.",
+    slotChanged:"Lo slot è cambiato dopo la richiesta. Genera una nuova richiesta di assistenza.",
+    invalidCategory:"Categoria dispositivo non valida.",
+    saveFailed:"Non è stato possibile salvare la riattivazione.",
+    verifyFailed:"Verifica dell'autorizzazione non riuscita.",
+    success:"Autorizzazione verificata. Dispositivo riassociato. Aggiorno la schermata…",
+    generic:"Si è verificato un errore durante la procedura. Controlla il codice e riprova."
+  },
+  en: {
+    invalidFormat:"Invalid format: paste the complete code generated by the developer tool, including the central dot. Do not paste only the request or a single part.",
+    noRequest:"No support request generated on this device was found.",
+    invalidAuthorization:"Authorization is not valid for this operation.",
+    freeSlot:"The slot is available: unlocking is not necessary. Bind this device directly.",
+    wrongOperation:"The authorized operation does not match the slot status.",
+    wrongDevice:"This authorization belongs to a different device or request.",
+    expired:"The authorization has expired or has an invalid validity period.",
+    invalidSignature:"Invalid signature: authorization not recognized.",
+    slotChanged:"The slot changed after the request. Generate a new support request.",
+    invalidCategory:"Invalid device category.",
+    saveFailed:"The reactivation could not be saved.",
+    verifyFailed:"Authorization verification failed.",
+    success:"Authorization verified. Device rebound. Updating the screen…",
+    generic:"An error occurred during the process. Check the code and try again."
+  },
+  "en-us": {
+    invalidFormat:"Invalid format: paste the full code generated by the developer tool, including the middle dot. Do not paste only the request or just one part.",
+    noRequest:"No support request was generated on this device.",
+    invalidAuthorization:"This authorization is not valid for this operation.",
+    freeSlot:"The slot is available. No unlock is needed. Bind this device directly.",
+    wrongOperation:"The authorized operation does not match the slot status.",
+    wrongDevice:"This authorization is for a different device or request.",
+    expired:"The authorization has expired or has an invalid validity period.",
+    invalidSignature:"Invalid signature. The authorization was not recognized.",
+    slotChanged:"The slot changed after the request. Generate a new support request.",
+    invalidCategory:"Invalid device category.",
+    saveFailed:"The reactivation could not be saved.",
+    verifyFailed:"Authorization verification failed.",
+    success:"Authorization verified. Device rebound. Updating the screen…",
+    generic:"An error occurred. Check the code and try again."
+  },
+  es: {
+    invalidFormat:"Formato no válido: pega el código completo generado por la herramienta del desarrollador, incluido el punto central. No pegues solo la solicitud ni una parte.",
+    noRequest:"No se ha encontrado ninguna solicitud de asistencia generada en este dispositivo.",
+    invalidAuthorization:"La autorización no es válida para esta operación.",
+    freeSlot:"El espacio está libre: no es necesario desbloquearlo. Asocia directamente este dispositivo.",
+    wrongOperation:"La operación autorizada no coincide con el estado del espacio.",
+    wrongDevice:"Esta autorización corresponde a otro dispositivo o a otra solicitud.",
+    expired:"La autorización ha caducado o tiene una duración no válida.",
+    invalidSignature:"Firma no válida: autorización no reconocida.",
+    slotChanged:"El espacio ha cambiado después de la solicitud. Genera una nueva solicitud de asistencia.",
+    invalidCategory:"Categoría de dispositivo no válida.",
+    saveFailed:"No se ha podido guardar la reactivación.",
+    verifyFailed:"No se ha podido verificar la autorización.",
+    success:"Autorización verificada. Dispositivo asociado de nuevo. Actualizando la pantalla…",
+    generic:"Se ha producido un error durante el proceso. Comprueba el código e inténtalo de nuevo."
+  },
+  fr: {
+    invalidFormat:"Format invalide : collez le code complet généré par l’outil du développeur, y compris le point central. Ne collez pas uniquement la demande ou une seule partie.",
+    noRequest:"Aucune demande d’assistance générée sur cet appareil n’a été trouvée.",
+    invalidAuthorization:"L’autorisation n’est pas valide pour cette opération.",
+    freeSlot:"L’emplacement est libre : aucun déverrouillage n’est nécessaire. Associez directement cet appareil.",
+    wrongOperation:"L’opération autorisée ne correspond pas à l’état de l’emplacement.",
+    wrongDevice:"Cette autorisation concerne un autre appareil ou une autre demande.",
+    expired:"L’autorisation a expiré ou sa durée de validité est incorrecte.",
+    invalidSignature:"Signature invalide : autorisation non reconnue.",
+    slotChanged:"L’emplacement a changé depuis la demande. Générez une nouvelle demande d’assistance.",
+    invalidCategory:"Catégorie d’appareil invalide.",
+    saveFailed:"Impossible d’enregistrer la réactivation.",
+    verifyFailed:"Échec de la vérification de l’autorisation.",
+    success:"Autorisation vérifiée. Appareil associé à nouveau. Mise à jour de l’écran…",
+    generic:"Une erreur s’est produite. Vérifiez le code et réessayez."
+  },
+  de: {
+    invalidFormat:"Ungültiges Format: Fügen Sie den vollständigen, vom Entwicklertool erzeugten Code einschließlich des mittleren Punkts ein. Fügen Sie nicht nur die Anfrage oder einen einzelnen Teil ein.",
+    noRequest:"Auf diesem Gerät wurde keine Supportanfrage gefunden.",
+    invalidAuthorization:"Die Autorisierung ist für diesen Vorgang nicht gültig.",
+    freeSlot:"Der Slot ist frei: Eine Entsperrung ist nicht erforderlich. Verknüpfen Sie dieses Gerät direkt.",
+    wrongOperation:"Der autorisierte Vorgang stimmt nicht mit dem Slot-Status überein.",
+    wrongDevice:"Diese Autorisierung gehört zu einem anderen Gerät oder einer anderen Anfrage.",
+    expired:"Die Autorisierung ist abgelaufen oder hat eine ungültige Gültigkeitsdauer.",
+    invalidSignature:"Ungültige Signatur: Autorisierung nicht erkannt.",
+    slotChanged:"Der Slot wurde nach der Anfrage geändert. Erstellen Sie eine neue Supportanfrage.",
+    invalidCategory:"Ungültige Gerätekategorie.",
+    saveFailed:"Die Reaktivierung konnte nicht gespeichert werden.",
+    verifyFailed:"Die Autorisierung konnte nicht überprüft werden.",
+    success:"Autorisierung bestätigt. Gerät erneut verknüpft. Bildschirm wird aktualisiert…",
+    generic:"Während des Vorgangs ist ein Fehler aufgetreten. Prüfen Sie den Code und versuchen Sie es erneut."
+  },
+  pt: {
+    invalidFormat:"Formato inválido: cole o código completo gerado pela ferramenta do programador, incluindo o ponto central. Não cole apenas o pedido ou uma única parte.",
+    noRequest:"Não foi encontrado nenhum pedido de assistência gerado neste dispositivo.",
+    invalidAuthorization:"A autorização não é válida para esta operação.",
+    freeSlot:"O espaço está livre: não é necessário desbloquear. Associe diretamente este dispositivo.",
+    wrongOperation:"A operação autorizada não corresponde ao estado do espaço.",
+    wrongDevice:"Esta autorização refere-se a outro dispositivo ou pedido.",
+    expired:"A autorização expirou ou tem um período de validade inválido.",
+    invalidSignature:"Assinatura inválida: autorização não reconhecida.",
+    slotChanged:"O espaço foi alterado após o pedido. Gere um novo pedido de assistência.",
+    invalidCategory:"Categoria de dispositivo inválida.",
+    saveFailed:"Não foi possível guardar a reativação.",
+    verifyFailed:"Não foi possível verificar a autorização.",
+    success:"Autorização verificada. Dispositivo associado novamente. A atualizar o ecrã…",
+    generic:"Ocorreu um erro durante o processo. Verifique o código e tente novamente."
+  },
+  pl: {
+    invalidFormat:"Nieprawidłowy format: wklej pełny kod wygenerowany przez narzędzie programisty, łącznie ze środkową kropką. Nie wklejaj samego żądania ani tylko jednej części.",
+    noRequest:"Nie znaleziono żądania pomocy wygenerowanego na tym urządzeniu.",
+    invalidAuthorization:"Autoryzacja nie jest prawidłowa dla tej operacji.",
+    freeSlot:"Miejsce jest wolne: odblokowanie nie jest potrzebne. Przypisz bezpośrednio to urządzenie.",
+    wrongOperation:"Autoryzowana operacja nie odpowiada stanowi miejsca.",
+    wrongDevice:"Ta autoryzacja dotyczy innego urządzenia lub żądania.",
+    expired:"Autoryzacja wygasła lub ma nieprawidłowy okres ważności.",
+    invalidSignature:"Nieprawidłowy podpis: autoryzacja nierozpoznana.",
+    slotChanged:"Stan miejsca zmienił się po wysłaniu żądania. Wygeneruj nowe żądanie pomocy.",
+    invalidCategory:"Nieprawidłowa kategoria urządzenia.",
+    saveFailed:"Nie udało się zapisać ponownej aktywacji.",
+    verifyFailed:"Nie udało się zweryfikować autoryzacji.",
+    success:"Autoryzacja zweryfikowana. Urządzenie przypisano ponownie. Aktualizowanie ekranu…",
+    generic:"Wystąpił błąd podczas wykonywania operacji. Sprawdź kod i spróbuj ponownie."
+  },
+  ru: {
+    invalidFormat:"Неверный формат: вставьте полный код, созданный инструментом разработчика, включая точку посередине. Не вставляйте только запрос или одну его часть.",
+    noRequest:"На этом устройстве не найден созданный запрос в службу поддержки.",
+    invalidAuthorization:"Это разрешение недействительно для данной операции.",
+    freeSlot:"Слот свободен: разблокировка не требуется. Просто привяжите это устройство.",
+    wrongOperation:"Разрешённая операция не соответствует состоянию слота.",
+    wrongDevice:"Это разрешение относится к другому устройству или запросу.",
+    expired:"Срок действия разрешения истёк или указан неверный срок.",
+    invalidSignature:"Неверная подпись: разрешение не распознано.",
+    slotChanged:"После запроса состояние слота изменилось. Создайте новый запрос в службу поддержки.",
+    invalidCategory:"Неверная категория устройства.",
+    saveFailed:"Не удалось сохранить повторную активацию.",
+    verifyFailed:"Не удалось проверить разрешение.",
+    success:"Разрешение подтверждено. Устройство привязано повторно. Обновление экрана…",
+    generic:"Во время выполнения операции произошла ошибка. Проверьте код и повторите попытку."
+  },
+  zh: {
+    invalidFormat:"格式无效：请粘贴开发者工具生成的完整代码，包括中间的句点。不要只粘贴请求内容或其中一部分。",
+    noRequest:"未找到在此设备上生成的支持请求。",
+    invalidAuthorization:"此授权不适用于当前操作。",
+    freeSlot:"设备槽位空闲：无需解锁。请直接绑定此设备。",
+    wrongOperation:"授权操作与设备槽位状态不一致。",
+    wrongDevice:"此授权对应其他设备或其他请求。",
+    expired:"授权已过期或有效期无效。",
+    invalidSignature:"签名无效：无法识别此授权。",
+    slotChanged:"请求后设备槽位状态已更改。请重新生成支持请求。",
+    invalidCategory:"设备类型无效。",
+    saveFailed:"无法保存重新激活状态。",
+    verifyFailed:"授权验证失败。",
+    success:"授权验证成功。设备已重新绑定。正在更新页面…",
+    generic:"操作过程中发生错误。请检查代码后重试。"
+  },
+  ja: {
+    invalidFormat:"形式が正しくありません。開発者ツールで生成された中央のドットを含む完全なコードを貼り付けてください。リクエストのみ、または一部分だけを貼り付けないでください。",
+    noRequest:"この端末で生成されたサポートリクエストが見つかりません。",
+    invalidAuthorization:"この操作に対する認証ではありません。",
+    freeSlot:"スロットは空いています。ロック解除は不要です。この端末を直接登録してください。",
+    wrongOperation:"許可された操作がスロットの状態と一致しません。",
+    wrongDevice:"この認証は別の端末または別のリクエストに対するものです。",
+    expired:"認証の有効期限が切れているか、有効期間が正しくありません。",
+    invalidSignature:"署名が無効です。認証を確認できません。",
+    slotChanged:"リクエスト後にスロットの状態が変わりました。サポートリクエストを再作成してください。",
+    invalidCategory:"端末の種類が正しくありません。",
+    saveFailed:"再有効化を保存できませんでした。",
+    verifyFailed:"認証を確認できませんでした。",
+    success:"認証されました。端末を再登録しました。画面を更新しています…",
+    generic:"処理中にエラーが発生しました。コードを確認してもう一度お試しください。"
+  }
+};
+
+const SUPPORT_UNLOCK_ERROR_MAP = {
+  "Formato non valido: incolla il codice completo generato dallo strumento sviluppatore, compreso il punto centrale. Non incollare soltanto la richiesta o una singola parte.":"invalidFormat",
+  "Non risulta una richiesta di assistenza generata su questo dispositivo.":"noRequest",
+  "Autorizzazione non valida per questa operazione.":"invalidAuthorization",
+  "Lo slot risulta libero: non è necessario uno sblocco. Associa direttamente questo dispositivo.":"freeSlot",
+  "Operazione autorizzata non coerente con lo stato dello slot.":"wrongOperation",
+  "Autorizzazione riferita a un altro dispositivo o a una richiesta diversa.":"wrongDevice",
+  "Autorizzazione scaduta o con durata non valida.":"expired",
+  "Firma non valida: autorizzazione non riconosciuta.":"invalidSignature",
+  "Lo slot è cambiato dopo la richiesta. Genera una nuova richiesta di assistenza.":"slotChanged",
+  "Categoria dispositivo non valida.":"invalidCategory",
+  "Non è stato possibile salvare la riattivazione.":"saveFailed",
+  "Verifica dell'autorizzazione non riuscita.":"verifyFailed"
+};
+
+function localizeSupportUnlockFeedback(message) {
+  const raw = String(message == null ? "" : message);
+  const lang = String((document.getElementById("licGateLangSelect") || {}).value || activeLangCode || "it").toLowerCase();
+  const pack = SUPPORT_UNLOCK_ERRORS[lang] || SUPPORT_UNLOCK_ERRORS[lang.split("-")[0]] || SUPPORT_UNLOCK_ERRORS.it;
+  const key = SUPPORT_UNLOCK_ERROR_MAP[raw];
+  if (key) return pack[key];
+  // I messaggi di esito già tradotti nel dizionario principale vanno mantenuti.
+  const isExistingTranslation = Object.values(SUPPORT_UNLOCK_I18N).some(languagePack =>
+    Object.values(languagePack).includes(raw)
+  );
+  if (isExistingTranslation) return raw;
+  // Le eccezioni native o nuove non devono mostrare testo tecnico/italiano.
+  return raw ? pack.generic : "";
+}
+
+function supportUnlockFeedback(message, ok=false) {
+  const fb=document.getElementById("supportUnlockFeedback");
+  if(fb){
+    fb.textContent=localizeSupportUnlockFeedback(message);
+    fb.style.color=ok?"#166534":"#b91c1c";
+    fb.setAttribute("role", ok ? "status" : "alert");
+  }
+}
+function createSupportUnlockRequest() {
+  const modal=document.getElementById("supportUnlockModal"), out=document.getElementById("supportUnlockRequestCode");
+  try {
+    const category=supportCurrentCategory(), reg=loadLicenseRegistry(), deviceId=getOrCreateDeviceId();
+    const slotDeviceId=category==="android"?(reg.androidDeviceId||""):(reg.pcDeviceId||"");
+    const slotState=slotDeviceId?(slotDeviceId===deviceId?"same_device":"occupied_by_other_id"):"empty";
+    const request={v:2,app:"GESTIONE_DIPENDENTI",action:"support_assessment",category,deviceId,slotDeviceId,slotState,nonce:supportB64u(crypto.getRandomValues(new Uint8Array(24))),createdAt:Date.now()};
+    const code=supportB64u(new TextEncoder().encode(JSON.stringify(request)));
+    localStorage.setItem(SUPPORT_UNLOCK_REQUEST_KEY,JSON.stringify({code,request}));
+    out.value=code;
+    document.getElementById("supportUnlockResponsePanel").style.display="none";
+    supportUnlockFeedback(supportUnlockText("generated"),true);
+    modal.style.display="flex";
+  } catch(e) {
+    supportUnlockFeedback(e.message||supportUnlockText("generateError"));
+  }
+}
+function closeSupportUnlockModal() {
+  const modal=document.getElementById("supportUnlockModal");
+  if(modal) modal.style.display="none";
+
+  // Chiudendo la finestra non portare il cursore nel campo del codice:
+  // su Android questo focus automatico faceva comparire la tastiera.
+  const active = document.activeElement;
+  if (active && typeof active.blur === "function") active.blur();
+
+  const pending=JSON.parse(localStorage.getItem(SUPPORT_UNLOCK_REQUEST_KEY)||"null");
+  if(pending&&pending.request) {
+    document.getElementById("supportUnlockResponsePanel").style.display="block";
+    supportUnlockFeedback(supportUnlockText("ready"),true);
+    // Il campo resta pronto per l'inserimento manuale, senza apertura automatica della tastiera.
+  }
+}
+async function copySupportUnlockRequest() {
+  const el=document.getElementById("supportUnlockRequestCode");
+  try {
+    if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(el.value);
+    else throw new Error("clipboard non disponibile");
+    supportUnlockFeedback(supportUnlockText("copied"),true);
+  } catch(e) {
+    el.focus();el.select();el.setSelectionRange(0,el.value.length);
+    try { document.execCommand("copy"); } catch(_) {}
+    supportUnlockFeedback(supportUnlockText("copyFallback"),true);
+  }
+}
+async function applySupportUnlockResponse() {
+ const fb=document.getElementById("supportUnlockFeedback"), code=(document.getElementById("supportUnlockResponseCode")?.value||"").trim();
+ try {
+  if(!code) throw new Error(supportUnlockText("pasteCode")); const codeParts=code.split("."); if(codeParts.length!==2 || !codeParts[0] || !codeParts[1]) throw new Error("Formato non valido: incolla il codice completo generato dallo strumento sviluppatore, compreso il punto centrale. Non incollare soltanto la richiesta o una singola parte.");
+  const pending=JSON.parse(localStorage.getItem(SUPPORT_UNLOCK_REQUEST_KEY)||"null"); if(!pending||!pending.request||!pending.code) throw new Error("Non risulta una richiesta di assistenza generata su questo dispositivo.");
+  const [payloadPart,sigPart]=code.split("."), payloadBytes=supportUnb64u(payloadPart), payload=JSON.parse(new TextDecoder().decode(payloadBytes)), req=pending.request;
+  const allowed=["reactivate_current_device","transfer_license_to_new_device","recover_lost_association"];
+  if(payload.v!==2||payload.app!=="GESTIONE_DIPENDENTI"||!allowed.includes(payload.action)) throw new Error("Autorizzazione non valida per questa operazione.");
+  const expectedAction=req.slotState==="occupied_by_other_id"?"transfer_license_to_new_device":(req.slotState==="same_device"?"reactivate_current_device":null);
+  if(!expectedAction) throw new Error("Lo slot risulta libero: non è necessario uno sblocco. Associa direttamente questo dispositivo.");
+  if(payload.action!==expectedAction) throw new Error("Operazione autorizzata non coerente con lo stato dello slot.");
+  if(payload.deviceId!==req.deviceId||payload.category!==req.category||payload.nonce!==req.nonce||payload.slotDeviceId!==(req.slotDeviceId||"")) throw new Error("Autorizzazione riferita a un altro dispositivo o a una richiesta diversa.");
+  const now=Date.now(); if(!Number.isFinite(payload.expiresAt)||payload.expiresAt<now||payload.expiresAt>now+8*24*60*60*1000) throw new Error("Autorizzazione scaduta o con durata non valida.");
+  const keyBytes=Uint8Array.from(atob(SUPPORT_UNLOCK_PUBLIC_KEY_B64),c=>c.charCodeAt(0)), pub=await crypto.subtle.importKey("spki",keyBytes,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},pub,supportUnb64u(sigPart),payloadBytes)) throw new Error("Firma non valida: autorizzazione non riconosciuta.");
+  const reg=loadLicenseRegistry(), currentSlot=req.category==="android"?(reg.androidDeviceId||""):(reg.pcDeviceId||"");
+  if(currentSlot!==(req.slotDeviceId||"")) throw new Error("Lo slot è cambiato dopo la richiesta. Genera una nuova richiesta di assistenza.");
+  if(req.category==="android"){reg.androidDeviceId=req.deviceId;reg.androidBoundAt=new Date().toISOString();} else if(req.category==="pc"){reg.pcDeviceId=req.deviceId;reg.pcBoundAt=new Date().toISOString();} else throw new Error("Categoria dispositivo non valida.");
+  saveLicenseRegistry(reg); const savedReg=loadLicenseRegistry(); if((req.category==="android"?savedReg.androidDeviceId:savedReg.pcDeviceId)!==req.deviceId) throw new Error("Non è stato possibile salvare la riattivazione.");
+  localStorage.removeItem(SUPPORT_UNLOCK_REQUEST_KEY); document.getElementById("supportUnlockResponsePanel").style.display="none"; document.getElementById("supportUnlockResponseCode").value=""; supportUnlockFeedback(SUPPORT_UNLOCK_ERRORS.it.success,true);updateLicenseGateUI();
+ } catch(e) { supportUnlockFeedback(e.message || "Verifica dell'autorizzazione non riuscita.",false); }
+}
+
+</script>
 
 </body>
 </html>
