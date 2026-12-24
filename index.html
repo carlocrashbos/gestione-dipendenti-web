@@ -15341,7 +15341,22 @@ function closeManualLanguageChooser() {
 function openUserManual(language) {
   const allowed = ["it", "en", "en-us", "es", "fr", "zh", "ja", "pl", "ru", "de", "pt"];
   if (!allowed.includes(language)) return;
-  const url = "https://carlocrashbos.github.io/gestione-dipendenti-web/manuali/manuale-" + language + ".pdf";
+  const manualFiles = {
+    it: "Manuale_Gestione_Dipendenti_it.pdf",
+    en: "Manuale_Gestione_Dipendenti_en.pdf",
+    "en-us": "Manuale_Gestione_Dipendenti_en-US.pdf",
+    es: "Manuale_Gestione_Dipendenti_es.pdf",
+    fr: "Manuale_Gestione_Dipendenti_fr.pdf",
+    de: "Manuale_Gestione_Dipendenti_de.pdf",
+    pt: "Manuale_Gestione_Dipendenti_pt.pdf",
+    pl: "Manuale_Gestione_Dipendenti_pl.pdf",
+    ru: "Manuale_Gestione_Dipendenti_ru.pdf",
+    zh: "Manuale_Gestione_Dipendenti_zh.pdf",
+    ja: "Manuale_Gestione_Dipendenti_ja.pdf"
+  };
+  const manualFile = manualFiles[language];
+  if (!manualFile) return;
+  const url = "https://carlocrashbos.github.io/gestione-dipendenti-web/manuali/" + encodeURIComponent(manualFile);
   closeManualLanguageChooser();
   window.open(url, "_blank", "noopener");
 }
