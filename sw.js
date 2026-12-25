@@ -215,6 +215,46 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // Apertura esplicita di un PDF versionato: scarica la revisione esatta indicata dal manifest,
+  // poi aggiorna la copia offline prima di consegnarla al visualizzatore Chrome.
+  if (url.pathname.endsWith(".pdf") && url.searchParams.has("v") &&
+      DOCUMENT_PREFIXES.some(prefix => url.href.startsWith(prefix))) {
+    event.respondWith((async () => {
+      try {
+        const manifestUrl = new URL("./documenti-manifest.json", self.location.href).href;
+        const mr = await fetch(new Request(manifestUrl, { cache: "no-store" }));
+        if (!mr.ok) throw new Error("Manifest non disponibile");
+        const manifest = await mr.json();
+        const entry = (manifest.documents || []).find(x => new URL(x.path, self.location.href).pathname === url.pathname);
+        const expected = url.searchParams.get("v");
+        if (!entry || !entry.gitBlobSha || entry.gitBlobSha !== expected || !manifest.sourceCommit) {
+          throw new Error("Versione PDF non corrispondente al manifest");
+        }
+        const rawUrl = "https://raw.githubusercontent.com/carlocrashbos/gestione-dipendenti-web/" +
+          manifest.sourceCommit + "/" + entry.path;
+        const response = await fetch(new Request(rawUrl, { cache: "no-store", mode: "cors", credentials: "omit" }));
+        if (!response.ok) throw new Error("Download PDF HTTP " + response.status);
+        const bytes = await response.arrayBuffer();
+        const prefix = new TextEncoder().encode("blob " + bytes.byteLength + "\\0");
+        const payload = new Uint8Array(prefix.length + bytes.byteLength);
+        payload.set(prefix, 0); payload.set(new Uint8Array(bytes), prefix.length);
+        const digest = await crypto.subtle.digest("SHA-1", payload);
+        const actual = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+        if (actual !== expected) throw new Error("Firma PDF non valida");
+        const cache = await caches.open(CACHE_NAME);
+        const cleanUrl = new URL(url.href); cleanUrl.search = "";
+        const pdf = new Response(bytes, { status: 200, headers: { "Content-Type": "application/pdf", "Cache-Control": "no-store" } });
+        await cache.put(cleanUrl.href, pdf.clone());
+        return pdf;
+      } catch (error) {
+        return new Response("Impossibile recuperare la versione aggiornata del documento. " + String(error && error.message || ""), {
+          status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      }
+    })());
+    return;
+  }
+
   // Manuali e documenti legali: rete prima; se offline, usa la copia salvata.
   if (DOCUMENT_PREFIXES.some(prefix => url.href.startsWith(prefix)) &&
       /\.pdf$/i.test(url.pathname)) {
