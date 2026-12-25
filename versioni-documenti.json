@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "app": "Gestione Dipendenti — Presenze Mensili & Saldi Economici",
+  "updated_at": "2026-12-25",
+  "note": "Manifest preparatorio: l'app non lo legge finché non viene implementata la funzione di aggiornamento documenti.",
+  "documents": {
+    "manuals": {
+      "version": null,
+      "files": {
+        "de": "documenti/manuali/manuale-de.pdf",
+        "en": "documenti/manuali/manuale-en.pdf",
+        "en-US": "documenti/manuali/manuale-en-us.pdf",
+        "es": "documenti/manuali/manuale-es.pdf",
+        "fr": "documenti/manuali/manuale-fr.pdf",
+        "it": "documenti/manuali/manuale-it.pdf",
+        "ja": "documenti/manuali/manuale-ja.pdf",
+        "pl": "documenti/manuali/manuale-pl.pdf",
+        "pt": "documenti/manuali/manuale-pt.pdf",
+        "ru": "documenti/manuali/manuale-ru.pdf",
+        "zh": "documenti/manuali/manuale-zh.pdf"
+      }
+    },
+    "legal": {
+      "privacy_policy": {
+        "version": "1.2",
+        "updated_at": "2026-12-23",
+        "file": "documenti/legali/privacy-policy.pdf",
+        "public_url": "https://sites.google.com/view/carlocrashbos/home-page/privacy-policy",
+        "sha256": null
+      },
+      "terms_and_conditions": {
+        "version": "1.2",
+        "updated_at": "2026-12-23",
+        "file": "documenti/legali/termini-e-condizioni.pdf",
+        "public_url": "https://sites.google.com/view/carlocrashbos/home-page/termini-e-condizioni",
+        "sha256": null
+      }
+    }
+  }
+}
