@@ -61,6 +61,27 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Manuali e documenti legali: rete prima; se offline, usa la copia salvata.
+  if (DOCUMENT_PREFIXES.some(prefix => url.href.startsWith(prefix)) &&
+      /\.pdf$/i.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const fresh = await fetch(request);
+        if (fresh && fresh.ok) await cache.put(request, fresh.clone());
+        return fresh;
+      } catch (_) {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        return new Response("Documento non ancora disponibile offline. Aprilo almeno una volta con Internet.", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      }
+    })());
+    return;
+  }
+
   // Pagina principale: rete prima, copia cache se offline.
   if (request.mode === "navigate") {
     event.respondWith((async () => {
@@ -79,27 +100,6 @@ self.addEventListener("fetch", event => {
             "Apri Gestione Dipendenti una prima volta con Internet per attivare l'uso offline.",
             { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
           );
-      }
-    })());
-    return;
-  }
-
-  // Manuali e documenti legali: rete prima; se offline, usa la copia salvata.
-  if (DOCUMENT_PREFIXES.some(prefix => url.href.startsWith(prefix)) &&
-      /\.pdf$/i.test(url.pathname)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      try {
-        const fresh = await fetch(request);
-        if (fresh && fresh.ok) await cache.put(request, fresh.clone());
-        return fresh;
-      } catch (_) {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        return new Response("Documento non ancora disponibile offline. Aprilo almeno una volta con Internet.", {
-          status: 503,
-          headers: { "Content-Type": "text/plain; charset=utf-8" }
-        });
       }
     })());
     return;
