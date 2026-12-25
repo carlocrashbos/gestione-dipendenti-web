@@ -143,60 +143,50 @@ async function notifyDocumentUpdate(status) {
   for (const client of clientsList) client.postMessage({ type: "DOCUMENT_UPDATE_STATUS", status });
 }
 
-async function checkAndUpdateAllDocuments() {
+async function checkAndUpdateAllDocuments(resetPdfCache) {
   const cache = await caches.open(CACHE_NAME);
-  const failed = [];
-  const updatedFiles = [];
-  const unchangedFiles = [];
-  let checked = 0, updated = 0;
-  await notifyDocumentUpdate({ phase: "checking", total: DOCUMENT_URLS.length, checked, updated });
-  for (const url of DOCUMENT_URLS) {
-    try {
-      const cached = await cache.match(url);
-      // Scarica una copia completa e confronta il contenuto, non il solo codice HTTP.
-      const response = await fetch(new Request(url, {
-        method: "GET", credentials: "same-origin", cache: "no-store"
-      }));
-      if (!response.ok || response.status !== 200) throw new Error("Risposta HTTP " + response.status);
-      const freshBytes = await response.clone().arrayBuffer();
-      if (cached) {
-        const oldBytes = await cached.clone().arrayBuffer();
-        const [oldHash, newHash] = await Promise.all([
-          crypto.subtle.digest("SHA-256", oldBytes),
-          crypto.subtle.digest("SHA-256", freshBytes)
-        ]);
-        const same = oldHash.byteLength === newHash.byteLength &&
-          oldHash.every((value, index) => value === newHash[index]);
-        if (!same) {
-          await cache.put(url, new Response(freshBytes, { status: 200, headers: response.headers }));
-          updated++;
-          updatedFiles.push(url);
-        } else {
-          unchangedFiles.push(url);
-        }
-      } else {
-        await cache.put(url, new Response(freshBytes, { status: 200, headers: response.headers }));
-        updated++;
-        updatedFiles.push(url);
-      }
-    } catch (error) {
-      // Un errore di rete non cancella mai la copia già disponibile.
-      if (!(await cache.match(url))) failed.push(url);
-      else failed.push(url);
+  const manifestUrl = new URL("./documenti-manifest.json", self.location.href).href;
+  const updatedFiles = [], unchangedFiles = [], failed = [];
+  let checked = 0;
+  await notifyDocumentUpdate({ phase: "checking", total: DOCUMENT_URLS.length, checked });
+  try {
+    const mr = await fetch(new Request(manifestUrl, { cache: "no-store" }));
+    if (!mr.ok) throw new Error("Indice non raggiungibile");
+    const manifest = await mr.json();
+    if (!Array.isArray(manifest.documents) || manifest.documents.length !== DOCUMENT_URLS.length) throw new Error("Indice incompleto");
+    const resetKey = new URL("./.pdf-cache-reset-v1", self.location.href).href;
+    if (resetPdfCache && !(await cache.match(resetKey))) {
+      for (const url of DOCUMENT_URLS) await cache.delete(url);
+      await cache.put(resetKey, new Response("done"));
     }
-    checked++;
-    await notifyDocumentUpdate({ phase: "progress", total: DOCUMENT_URLS.length, checked, failed: failed.slice() });
+    for (const url of DOCUMENT_URLS) {
+      const entry = manifest.documents.find(x => new URL(x.path, self.location.href).href === url);
+      if (!entry || !entry.gitBlobSha) { failed.push(url); checked++; continue; }
+      const metaKey = new URL("./.pdf-meta/" + encodeURIComponent(entry.path), self.location.href).href;
+      const metaResp = await cache.match(metaKey);
+      const meta = metaResp ? await metaResp.json() : null;
+      const cached = await cache.match(url);
+      if (cached && meta && meta.gitBlobSha === entry.gitBlobSha) {
+        unchangedFiles.push(url);
+      } else {
+        try {
+          const response = await fetch(new Request(url, { cache: "no-store", credentials: "same-origin" }));
+          if (!response.ok || response.status !== 200) throw new Error("HTTP " + response.status);
+          await cache.put(url, response.clone());
+          await cache.put(metaKey, new Response(JSON.stringify({gitBlobSha:entry.gitBlobSha,size:entry.size,savedAt:new Date().toISOString()}), {headers:{"Content-Type":"application/json"}}));
+          updatedFiles.push(url);
+        } catch (_) { failed.push(url); }
+      }
+      checked++;
+      await notifyDocumentUpdate({phase:"progress",total:DOCUMENT_URLS.length,checked});
+    }
+  } catch (_) {
+    const status={total:DOCUMENT_URLS.length,loaded:0,failed:DOCUMENT_URLS,completed:false,networkError:true,updated:0,unchanged:0};
+    await notifyDocumentUpdate({phase:"done",...status}); return status;
   }
-  const status = {
-    total: DOCUMENT_URLS.length, loaded: DOCUMENT_URLS.length - failed.length,
-    failed, completed: failed.length === 0, updated, unchanged: unchangedFiles.length,
-    updatedFiles, unchangedFiles,
-    checkedAt: new Date().toISOString(), updateCheck: true
-  };
-  await cache.put(new URL("./offline-documents-status.json", self.location.href).href,
-    new Response(JSON.stringify(status), { headers: { "Content-Type": "application/json" } }));
-  await notifyDocumentUpdate({ phase: "done", ...status });
-  return status;
+  const status={total:DOCUMENT_URLS.length,loaded:DOCUMENT_URLS.length-failed.length,failed,completed:failed.length===0,updated:updatedFiles.length,unchanged:unchangedFiles.length,updatedFiles,unchangedFiles,checkedAt:new Date().toISOString(),updateCheck:true};
+  await cache.put(new URL("./offline-documents-status.json",self.location.href).href,new Response(JSON.stringify(status),{headers:{"Content-Type":"application/json"}}));
+  await notifyDocumentUpdate({phase:"done",...status}); return status;
 }
 
 self.addEventListener("message", event => {
@@ -209,15 +199,8 @@ self.addEventListener("message", event => {
       if (event.source && event.source.postMessage) event.source.postMessage({ type: "DOCUMENT_CACHE_STATUS", status });
     })());
   }
-  if (event.data.type === "CHECK_DOCUMENT_UPDATES") {
-    event.waitUntil(checkAndUpdateAllDocuments().catch(async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const existing = await cache.match(new URL("./offline-documents-status.json", self.location.href).href);
-      const prior = existing ? await existing.json() : { total: DOCUMENT_URLS.length, loaded: 0, failed: DOCUMENT_URLS };
-      const status = { ...prior, updateCheck: true, networkError: true, checkedAt: new Date().toISOString() };
-      await notifyDocumentUpdate({ phase: "done", ...status });
-    }));
-  }
+  if (event.data.type === "CHECK_DOCUMENT_UPDATES") event.waitUntil(checkAndUpdateAllDocuments(false));
+  if (event.data.type === "RESET_PDF_CACHE_AND_CHECK") event.waitUntil(checkAndUpdateAllDocuments(true));
 });
 
 self.addEventListener("fetch", event => {
