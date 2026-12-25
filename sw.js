@@ -96,6 +96,25 @@ self.addEventListener("activate", event => {
   })());
 });
 
+const pdfRefreshInProgress = new Map();
+
+function refreshPdfInBackground(cache, url) {
+  if (pdfRefreshInProgress.has(url)) return;
+  const task = (async () => {
+    try {
+      const response = await fetch(new Request(url, {
+        method: "GET", credentials: "same-origin", cache: "no-store"
+      }));
+      if (response && response.ok && response.status === 200) {
+        await cache.put(url, response.clone());
+      }
+    } catch (_) {
+      // La copia già in cache resta disponibile anche se la rete non risponde.
+    }
+  })().finally(() => pdfRefreshInProgress.delete(url));
+  pdfRefreshInProgress.set(url, task);
+}
+
 async function makeRangeResponse(response, rangeHeader) {
   const match = /^bytes=(\\d*)-(\\d*)$/i.exec(rangeHeader || "");
   if (!match) return new Response(null, { status: 416 });
@@ -143,26 +162,30 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(CACHE_NAME);
       const cacheKey = new URL(url.href);
       cacheKey.search = "";
+      const cached = await cache.match(cacheKey.href);
+      const rangeHeader = request.headers.get("Range");
+
+      // Se il PDF è già in cache, consegnalo subito: l'aggiornamento avviene in sottofondo.
+      if (cached) {
+        refreshPdfInBackground(cache, cacheKey.href);
+        if (rangeHeader) return makeRangeResponse(cached, rangeHeader);
+        return cached;
+      }
+
+      // Prima acquisizione: senza una copia locale è necessario attendere la rete.
       try {
-        // Per i PDF scarica la risorsa completa: il visualizzatore può chiedere intervalli (Range).
-        const fullResponse = await fetch(new Request(cacheKey.href, { method: "GET", credentials: "same-origin", cache: "no-store" }));
+        const fullResponse = await fetch(new Request(cacheKey.href, {
+          method: "GET", credentials: "same-origin", cache: "no-store"
+        }));
         if (fullResponse && fullResponse.ok && fullResponse.status === 200) {
           await cache.put(cacheKey.href, fullResponse.clone());
-          const rangeHeader = request.headers.get("Range");
           if (rangeHeader) return makeRangeResponse(fullResponse, rangeHeader);
           return fullResponse;
         }
         throw new Error("PDF non disponibile dalla rete");
       } catch (_) {
-        const cached = await cache.match(cacheKey.href);
-        if (cached) {
-          const rangeHeader = request.headers.get("Range");
-          if (rangeHeader) return makeRangeResponse(cached, rangeHeader);
-          return cached;
-        }
         return new Response("Documento non presente nella cache offline. Ricollegati a Internet per scaricarlo.", {
-          status: 503,
-          headers: { "Content-Type": "text/plain; charset=utf-8" }
+          status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
         });
       }
     })());
