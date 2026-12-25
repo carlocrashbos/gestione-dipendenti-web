@@ -15754,7 +15754,7 @@ async function applySupportUnlockResponse() {
     if (checking) {
       message = status.phase === "checking"
         ? "Controllo aggiornamenti dei documenti..."
-        : "Controllo documenti: " + status.checked + "/" + status.total;
+        : "Controllo aggiornamenti dei documenti...\\n" + status.checked + "/" + status.total;
     } else if (status.networkError) {
       message = "Impossibile completare il controllo online. Le copie già salvate restano disponibili.";
     } else if (failed.length) {
@@ -15762,9 +15762,9 @@ async function applySupportUnlockResponse() {
     } else {
       message = "Aggiornati " + (status.updated || 0) + "/" + status.total +
         (status.updated ? " [" + names(status.updatedFiles) + "]" : "") +
-        ". Invariati " + (status.unchanged || 0) + "/" + status.total +
-        (status.unchanged ? " [" + names(status.unchangedFiles) + "]" : "") + ".";
+        ". Invariati " + (status.unchanged || 0) + "/" + status.total + ".";
     }
+    box.style.whiteSpace = "pre-line";
     box.appendChild(document.createTextNode(message));
     var close = document.createElement("button");
     close.type = "button"; close.textContent = "×"; close.setAttribute("aria-label", "Chiudi avviso");
