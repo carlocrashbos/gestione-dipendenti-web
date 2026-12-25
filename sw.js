@@ -215,8 +215,8 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Apertura esplicita di un PDF versionato: scarica la revisione esatta indicata dal manifest,
-  // poi aggiorna la copia offline prima di consegnarla al visualizzatore Chrome.
+  // Apertura esplicita di un PDF versionato. Gestisce anche le richieste Range
+  // inviate dal visualizzatore PDF di Chrome, servendo sempre la copia della firma richiesta.
   if (url.pathname.endsWith(".pdf") && url.searchParams.has("v") &&
       DOCUMENT_PREFIXES.some(prefix => url.href.startsWith(prefix))) {
     event.respondWith((async () => {
@@ -230,22 +230,39 @@ self.addEventListener("fetch", event => {
         if (!entry || !entry.gitBlobSha || entry.gitBlobSha !== expected || !manifest.sourceCommit) {
           throw new Error("Versione PDF non corrispondente al manifest");
         }
-        const rawUrl = "https://raw.githubusercontent.com/carlocrashbos/gestione-dipendenti-web/" +
-          manifest.sourceCommit + "/" + entry.path;
-        const response = await fetch(new Request(rawUrl, { cache: "no-store", mode: "cors", credentials: "omit" }));
-        if (!response.ok) throw new Error("Download PDF HTTP " + response.status);
-        const bytes = await response.arrayBuffer();
-        const prefix = new TextEncoder().encode("blob " + bytes.byteLength + "\0");
-        const payload = new Uint8Array(prefix.length + bytes.byteLength);
-        payload.set(prefix, 0); payload.set(new Uint8Array(bytes), prefix.length);
-        const digest = await crypto.subtle.digest("SHA-1", payload);
-        const actual = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
-        if (actual !== expected) throw new Error("Firma PDF non valida");
+
         const cache = await caches.open(CACHE_NAME);
         const cleanUrl = new URL(url.href); cleanUrl.search = "";
-        const pdf = new Response(bytes, { status: 200, headers: { "Content-Type": "application/pdf", "Cache-Control": "no-store" } });
-        await cache.put(cleanUrl.href, pdf.clone());
-        return pdf;
+        const metaUrl = new URL("./.pdf-meta-v2/" + encodeURIComponent(entry.path), self.location.href).href;
+        const metaResponse = await cache.match(metaUrl);
+        const meta = metaResponse ? await metaResponse.json() : null;
+        let cached = await cache.match(cleanUrl.href);
+
+        if (!cached || !meta || meta.gitBlobSha !== expected) {
+          const rawUrl = "https://raw.githubusercontent.com/carlocrashbos/gestione-dipendenti-web/" +
+            manifest.sourceCommit + "/" + entry.path;
+          const response = await fetch(new Request(rawUrl, { cache: "no-store", mode: "cors", credentials: "omit" }));
+          if (!response.ok) throw new Error("Download PDF HTTP " + response.status);
+          const bytes = await response.arrayBuffer();
+          if (bytes.byteLength !== Number(entry.size)) throw new Error("Dimensione PDF non corrispondente al manifest");
+          const prefix = new TextEncoder().encode("blob " + bytes.byteLength + "\0");
+          const payload = new Uint8Array(prefix.length + bytes.byteLength);
+          payload.set(prefix, 0); payload.set(new Uint8Array(bytes), prefix.length);
+          const digest = await crypto.subtle.digest("SHA-1", payload);
+          const actual = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+          if (actual !== expected) throw new Error("Firma PDF non valida");
+          cached = new Response(bytes, { status: 200, headers: {
+            "Content-Type": "application/pdf", "Content-Length": String(bytes.byteLength), "Accept-Ranges": "bytes"
+          }});
+          await cache.put(cleanUrl.href, cached.clone());
+          await cache.put(metaUrl, new Response(JSON.stringify({gitBlobSha:expected,size:entry.size,savedAt:new Date().toISOString()}), {
+            headers: {"Content-Type":"application/json"}
+          }));
+        }
+
+        const rangeHeader = request.headers.get("Range");
+        if (rangeHeader) return makeRangeResponse(cached, rangeHeader);
+        return cached;
       } catch (error) {
         return new Response("Impossibile recuperare la versione aggiornata del documento. " + String(error && error.message || ""), {
           status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
