@@ -1,0 +1,45 @@
+PACCHETTO WEB GITHUB - ISTRUZIONI
+
+Questo ZIP contiene i file da aggiungere o sostituire nella ROOT del repository:
+carlocrashbos/gestione-dipendenti-web
+
+SOSTITUIRE:
+- index.html
+  È basato sull'HTML allegato del 25/12 e aggiornato per la nuova struttura documenti.
+- sw.js
+  Nuova versione v4, compatibile con documenti/manuali e documenti/legali.
+
+AGGIUNGERE SE NON PRESENTI:
+- manifest.webmanifest
+- icons/icon-192.png
+- icons/icon-512.png
+
+LIBRERIA XLSX:
+- vendor/xlsx.bundle.js è incluso soltanto come copia di confronto.
+- Il repository GitHub contiene già la stessa libreria (SHA Git blob:
+  efb7704fc14375cf5d4157f99f33638bacebe368).
+- NON è necessario ricaricarla né sovrascriverla.
+
+NON TOCCARE / MANTENERE:
+- manuali/ (ROOT): deve restare intatta per compatibilità con l'APK/test attuali.
+- documenti/manuali/: già presente, contiene i manuali nella nuova struttura.
+- documenti/legali/: già presente, contiene privacy-policy.pdf e termini-e-condizioni.pdf.
+- versioni-documenti.json: già presente, mantenerlo.
+- supabase/: mantenere intatta.
+- README.md e .github/: mantenere.
+
+NON CARICARE:
+- Non creare una seconda cartella manuali/ dentro documenti.
+- Non cancellare la cartella manuali/ della root.
+- Non caricare i PDF già presenti in documenti/manuali e documenti/legali.
+- Non caricare questo README nella root del repository: è solo una guida.
+
+NOTA SUI PERCORSI:
+- Versione Web: manuali da ./documenti/manuali/ e documenti legali da ./documenti/legali/.
+- APK/file locale: i manuali continuano a essere aperti da ./manuali/.
+- La vecchia cartella root manuali/ resta quindi necessaria per l'APK attuale.
+- Il Service Worker registra cache offline per browser HTTPS desktop e mobili;
+  non interviene nell'APK nativo/WebView.
+
+Prima di pubblicare, verificare GitHub Pages e provare manuali, PDF legali,
+esportazione XLSX e apertura offline dopo almeno un primo accesso online.

@@ -1894,6 +1894,7 @@
   }
 })();
 </script>
+  <link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
 
@@ -2257,8 +2258,8 @@
       </div>
 
       <div class="card" style="margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;box-sizing:border-box;align-items:stretch;">
-        <a id="btnPrivacyPolicy" href="https://sites.google.com/view/carlocrashbos/home-page/privacy-policy" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">PRIVACY POLICY</a>
-        <a id="btnTerminiCondizioni" href="https://sites.google.com/view/carlocrashbos/home-page/termini-e-condizioni" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">TERMINI E CONDIZIONI</a>
+        <a id="btnPrivacyPolicy" href="./documenti/legali/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">PRIVACY POLICY</a>
+        <a id="btnTerminiCondizioni" href="./documenti/legali/termini-e-condizioni.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">TERMINI E CONDIZIONI</a>
       </div>
 
       <button type="button" id="btnManualeUso" class="btn"
@@ -11380,6 +11381,25 @@ function buildStandaloneA4Document(htmlContent) {
 
 
 
+
+<script>
+/* Service Worker attivo nella Web App HTTPS; escluso l'APK con bridge nativo. */
+(function () {
+  try {
+    var nativeApp = !!(window.AndroidAPI || window.Android || window.AndroidFileBridge ||
+      window.AndroidPrintBridge || window.NativeBridge || window.AppInterface ||
+      window.JSBridge || window.Capacitor || window.cordova);
+    if (!nativeApp && location.protocol === "https:" && "serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function (err) {
+          console.warn("Cache offline non attivata:", err);
+        });
+      }, { once: true });
+    }
+  } catch (e) { console.warn("Registrazione offline non disponibile:", e); }
+})();
+</script>
+
 </body>
 </html>`;
 }
@@ -11609,12 +11629,34 @@ function loadXlsxLibrary() {
   if (window.XLSX && window.XLSX.utils && window.XLSX.writeFile) return Promise.resolve(window.XLSX);
   if (xlsxLibraryPromise) return xlsxLibraryPromise;
   xlsxLibraryPromise = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";
-    script.async = true;
-    script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error("Libreria Excel non disponibile."));
-    script.onerror = () => reject(new Error("Per la prima esportazione XLSX serve una connessione Internet per caricare la libreria Excel."));
-    document.head.appendChild(script);
+    const sources = [
+      "./vendor/xlsx.bundle.js",
+      "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"
+    ];
+    const loadNext = (index) => {
+      if (index >= sources.length) {
+        xlsxLibraryPromise = null;
+        reject(new Error("Libreria Excel non disponibile. Verifica vendor/xlsx.bundle.js oppure la connessione Internet."));
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = sources[index];
+      script.async = true;
+      script.onload = () => {
+        if (window.XLSX && window.XLSX.utils && window.XLSX.writeFile) {
+          resolve(window.XLSX);
+        } else {
+          script.remove();
+          loadNext(index + 1);
+        }
+      };
+      script.onerror = () => {
+        script.remove();
+        loadNext(index + 1);
+      };
+      document.head.appendChild(script);
+    };
+    loadNext(0);
   });
   return xlsxLibraryPromise;
 }
@@ -15341,24 +15383,30 @@ function closeManualLanguageChooser() {
 function openUserManual(language) {
   const allowed = ["it", "en", "en-us", "es", "fr", "zh", "ja", "pl", "ru", "de", "pt"];
   if (!allowed.includes(language)) return;
-  const manualFiles = {
-    it: "Manuale_Gestione_Dipendenti_it.pdf",
-    en: "Manuale_Gestione_Dipendenti_en.pdf",
-    "en-us": "Manuale_Gestione_Dipendenti_en-US.pdf",
-    es: "Manuale_Gestione_Dipendenti_es.pdf",
-    fr: "Manuale_Gestione_Dipendenti_fr.pdf",
-    de: "Manuale_Gestione_Dipendenti_de.pdf",
-    pt: "Manuale_Gestione_Dipendenti_pt.pdf",
-    pl: "Manuale_Gestione_Dipendenti_pl.pdf",
-    ru: "Manuale_Gestione_Dipendenti_ru.pdf",
-    zh: "Manuale_Gestione_Dipendenti_zh.pdf",
-    ja: "Manuale_Gestione_Dipendenti_ja.pdf"
-  };
-  const manualFile = manualFiles[language];
-  if (!manualFile) return;
-  const url = "https://carlocrashbos.github.io/gestione-dipendenti-web/manuali/" + encodeURIComponent(manualFile);
+  const fileName = "manuale-" + language + ".pdf";
+  const isLocalApk = location.protocol === "file:";
+  const primaryUrl = isLocalApk
+    ? new URL("./manuali/" + fileName, document.baseURI).href
+    : new URL("./documenti/manuali/" + fileName, document.baseURI).href;
+  const legacyUrl = new URL("./manuali/" + fileName, document.baseURI).href;
+  const remoteUrl = "https://carlocrashbos.github.io/gestione-dipendenti-web/documenti/manuali/" + encodeURIComponent(fileName);
   closeManualLanguageChooser();
-  window.open(url, "_blank", "noopener");
+  const popup = window.open("about:blank", "_blank");
+  const navigate = (url) => {
+    if (popup && !popup.closed) popup.location.href = url;
+    else window.location.href = url;
+  };
+  if (isLocalApk) {
+    navigate(primaryUrl);
+    return;
+  }
+  fetch(primaryUrl, { method: "GET", cache: "no-store" })
+    .then(response => {
+      if (response.ok) return navigate(primaryUrl);
+      return fetch(legacyUrl, { method: "GET", cache: "no-store" })
+        .then(oldResponse => navigate(oldResponse.ok ? legacyUrl : remoteUrl));
+    })
+    .catch(() => navigate(remoteUrl));
 }
 document.addEventListener("keydown", function(event) {
   if (event.key === "Escape") { closeManualLanguageChooser(); closeHolidaysView(); }
