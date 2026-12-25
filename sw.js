@@ -54,32 +54,7 @@ self.addEventListener("install", event => {
         // La risorsa verrà acquisita al primo accesso online.
       }
     }));
-    // Scarica i PDF uno alla volta, verifica ogni risposta e controlla che sia in cache.
-    let failedDocuments = [];
-    for (const url of DOCUMENT_URLS) {
-      let saved = false;
-      let lastError = null;
-      for (let attempt = 1; attempt <= 3 && !saved; attempt++) {
-        try {
-          const response = await fetch(url, { cache: "reload" });
-          if (!response || !response.ok || response.type === "opaque") {
-            throw new Error("HTTP non valido per " + url);
-          }
-          await cache.put(url, response.clone());
-          const check = await cache.match(url);
-          if (!check || !check.ok) throw new Error("Verifica cache fallita per " + url);
-          saved = true;
-        } catch (error) {
-          lastError = error;
-          await new Promise(resolve => setTimeout(resolve, 700 * attempt));
-        }
-      }
-      if (!saved) failedDocuments.push(url);
-    }
-    const status = { total: DOCUMENT_URLS.length, loaded: DOCUMENT_URLS.length - failedDocuments.length,
-      failed: failedDocuments, completed: failedDocuments.length === 0, checkedAt: new Date().toISOString() };
-    await cache.put(new URL("./offline-documents-status.json", self.location.href).href,
-      new Response(JSON.stringify(status), { headers: { "Content-Type": "application/json" } }));
+    // I PDF vengono sincronizzati dal manifest al primo avvio controllato.
     await self.skipWaiting();
   })());
 });
