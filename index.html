@@ -15366,20 +15366,28 @@ function closeManualLanguageChooser() {
   overlay.style.display = "none";
   overlay.setAttribute("aria-hidden", "true");
 }
-function openUserManual(language) {
+async function openUserManual(language) {
   const allowed = ["it", "en", "en-us", "es", "fr", "zh", "ja", "pl", "ru", "de", "pt"];
   if (!allowed.includes(language)) return;
 
-  // Nella Web App usa la nuova struttura documenti/manuali.
-  // Nell'APK locale mantiene il percorso root /manuali già previsto per la compatibilità.
   const fileName = "manuale-" + language + ".pdf";
   const isLocalApk = location.protocol === "file:";
-  const relativePath = isLocalApk
-    ? "./manuali/" + fileName
-    : "./documenti/manuali/" + fileName;
+  const target = new URL(isLocalApk ? "./manuali/" + fileName : "./documenti/manuali/" + fileName, document.baseURI);
+
+  // La versione nel link identifica esattamente il PDF indicizzato da GitHub.
+  if (!isLocalApk) {
+    try {
+      const response = await fetch(new URL("./documenti-manifest.json", document.baseURI).href, { cache: "no-store" });
+      if (response.ok) {
+        const manifest = await response.json();
+        const entry = (manifest.documents || []).find(item => item.path === "documenti/manuali/" + fileName);
+        if (entry && entry.gitBlobSha) target.searchParams.set("v", entry.gitBlobSha);
+      }
+    } catch (_) {}
+  }
 
   closeManualLanguageChooser();
-  window.location.href = new URL(relativePath, document.baseURI).href;
+  window.location.href = target.href;
 }
 document.addEventListener("keydown", function(event) {
   if (event.key === "Escape") { closeManualLanguageChooser(); closeHolidaysView(); }
