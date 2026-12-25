@@ -2258,8 +2258,8 @@
       </div>
 
       <div class="card" style="margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;box-sizing:border-box;align-items:stretch;">
-        <a id="btnPrivacyPolicy" href="./documenti/legali/privacy-policy.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">PRIVACY POLICY</a>
-        <a id="btnTerminiCondizioni" href="./documenti/legali/termini-e-condizioni.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">TERMINI E CONDIZIONI</a>
+        <a id="btnPrivacyPolicy" href="./documenti/legali/privacy-policy.pdf" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">PRIVACY POLICY</a>
+        <a id="btnTerminiCondizioni" href="./documenti/legali/termini-e-condizioni.pdf" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">TERMINI E CONDIZIONI</a>
       </div>
 
       <button type="button" id="btnManualeUso" class="btn"
@@ -15379,7 +15379,7 @@ function openUserManual(language) {
     : "./documenti/manuali/" + fileName;
 
   closeManualLanguageChooser();
-  window.open(new URL(relativePath, document.baseURI).href, "_blank", "noopener");
+  window.location.href = new URL(relativePath, document.baseURI).href;
 }
 document.addEventListener("keydown", function(event) {
   if (event.key === "Escape") { closeManualLanguageChooser(); closeHolidaysView(); }
