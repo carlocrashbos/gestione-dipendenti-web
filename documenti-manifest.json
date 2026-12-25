@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceCommit": "2e41b224473d05d9b2ec9103709d45763408b1b5",
+  "sourceCommit": "bac6a76a29e4452e9f4b1273f0145bf6828826e3",
   "documents": [
     {
       "path": "documenti/manuali/manuale-de.pdf",
@@ -29,8 +29,8 @@
     },
     {
       "path": "documenti/manuali/manuale-it.pdf",
-      "gitBlobSha": "40ebf7e7d900c7152283638663d46213c1afc12b",
-      "size": 3900972
+      "gitBlobSha": "5b21156f4a6c4804e53e1573be830a6d5bedbec7",
+      "size": 623324
     },
     {
       "path": "documenti/manuali/manuale-ja.pdf",
