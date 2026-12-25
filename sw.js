@@ -9,7 +9,7 @@
  *   /vendor/xlsx.bundle.js
  * La vecchia /manuali/ resta compatibile e NON viene eliminata.
  */
-const CACHE_NAME = "gestione-dipendenti-offline-v9";
+const CACHE_NAME = "gestione-dipendenti-offline-v10";
 const APP_ROOT = new URL("./", self.location.href).href;
 const INDEX_URL = new URL("./index.html", self.location.href).href;
 const CORE_URLS = [
@@ -146,6 +146,8 @@ async function notifyDocumentUpdate(status) {
 async function checkAndUpdateAllDocuments() {
   const cache = await caches.open(CACHE_NAME);
   const failed = [];
+  const updatedFiles = [];
+  const unchangedFiles = [];
   let checked = 0, updated = 0;
   await notifyDocumentUpdate({ phase: "checking", total: DOCUMENT_URLS.length, checked, updated });
   for (const url of DOCUMENT_URLS) {
@@ -168,10 +170,14 @@ async function checkAndUpdateAllDocuments() {
         if (!same) {
           await cache.put(url, new Response(freshBytes, { status: 200, headers: response.headers }));
           updated++;
+          updatedFiles.push(url);
+        } else {
+          unchangedFiles.push(url);
         }
       } else {
         await cache.put(url, new Response(freshBytes, { status: 200, headers: response.headers }));
         updated++;
+        updatedFiles.push(url);
       }
     } catch (error) {
       // Un errore di rete non cancella mai la copia già disponibile.
@@ -179,11 +185,12 @@ async function checkAndUpdateAllDocuments() {
       else failed.push(url);
     }
     checked++;
-    await notifyDocumentUpdate({ phase: "progress", total: DOCUMENT_URLS.length, checked, updated, failed: failed.slice() });
+    await notifyDocumentUpdate({ phase: "progress", total: DOCUMENT_URLS.length, checked, failed: failed.slice() });
   }
   const status = {
     total: DOCUMENT_URLS.length, loaded: DOCUMENT_URLS.length - failed.length,
-    failed, completed: failed.length === 0, updated,
+    failed, completed: failed.length === 0, updated, unchanged: unchangedFiles.length,
+    updatedFiles, unchangedFiles,
     checkedAt: new Date().toISOString(), updateCheck: true
   };
   await cache.put(new URL("./offline-documents-status.json", self.location.href).href,
