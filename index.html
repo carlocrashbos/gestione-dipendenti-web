@@ -15729,11 +15729,46 @@ async function applySupportUnlockResponse() {
   }
   if (!("serviceWorker" in navigator)) return;
   function requestStatus() { if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "GET_DOCUMENT_CACHE_STATUS" }); }
+  function showUpdateNotice(status) {
+    var old = document.getElementById("offlineDocumentCacheNotice");
+    if (old) old.remove();
+    var box = document.createElement("div");
+    box.id = "offlineDocumentCacheNotice";
+    var done = status.phase === "done";
+    var checking = status.phase === "checking" || status.phase === "progress";
+    var failed = Array.isArray(status.failed) ? status.failed : [];
+    box.style.cssText = "position:fixed;z-index:2147483647;top:12px;left:12px;right:12px;padding:13px 44px 13px 15px;border-radius:9px;color:#fff;font:600 14px/1.4 Arial,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.25);background:" + (checking ? "#1769aa" : (failed.length || status.networkError ? "#c62828" : "#16803c")) + ";cursor:pointer";
+    box.addEventListener("click", function () { box.remove(); });
+    var message;
+    if (checking) {
+      message = (status.phase === "checking" ? "Controllo aggiornamenti documenti..." : "Controllo e aggiornamento: " + status.checked + "/" + status.total) +
+        (status.updated ? " · aggiornati " + status.updated : "");
+    } else if (status.networkError) {
+      message = "Impossibile verificare gli aggiornamenti online. Restano disponibili le copie salvate.";
+    } else if (failed.length) {
+      message = "Aggiornamento incompleto. Documenti da verificare: " + failed.map(function (u) { return decodeURIComponent(u.split("/").pop()); }).join(", ");
+    } else {
+      message = status.updated > 0
+        ? "Aggiornamento completato: " + status.updated + " documenti aggiornati. Tutti i " + status.total + " documenti sono disponibili."
+        : "Controllo completato: tutti i " + status.total + " documenti sono già aggiornati.";
+    }
+    box.appendChild(document.createTextNode(message));
+    var close = document.createElement("button");
+    close.type = "button"; close.textContent = "×"; close.setAttribute("aria-label", "Chiudi avviso");
+    close.style.cssText = "position:absolute;right:8px;top:4px;border:0;background:transparent;color:#fff;font-size:26px;line-height:30px;padding:0 5px;cursor:pointer";
+    close.addEventListener("click", function (e) { e.stopPropagation(); box.remove(); });
+    box.appendChild(close); document.body.appendChild(box);
+  }
   navigator.serviceWorker.addEventListener("message", function (event) {
     if (event.data && event.data.type === "DOCUMENT_CACHE_STATUS") showDocumentCacheNotice(event.data.status);
+    if (event.data && event.data.type === "DOCUMENT_UPDATE_STATUS") showUpdateNotice(event.data.status);
   });
   window.addEventListener("load", function () {
-    requestStatus(); navigator.serviceWorker.addEventListener("controllerchange", requestStatus); setTimeout(requestStatus, 1500);
+    function startCheck() {
+      if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "CHECK_DOCUMENT_UPDATES" });
+    }
+    startCheck();
+    navigator.serviceWorker.addEventListener("controllerchange", startCheck);
   }, { once: true });
 })();
 
