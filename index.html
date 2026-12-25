@@ -15740,17 +15740,22 @@ async function applySupportUnlockResponse() {
     box.style.cssText = "position:fixed;z-index:2147483647;top:12px;left:12px;right:12px;padding:13px 44px 13px 15px;border-radius:9px;color:#fff;font:600 14px/1.4 Arial,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.25);background:" + (checking ? "#1769aa" : (failed.length || status.networkError ? "#c62828" : "#16803c")) + ";cursor:pointer";
     box.addEventListener("click", function () { box.remove(); });
     var message;
+    function names(list) {
+      return (list || []).map(function (u) { return decodeURIComponent(u.split("/").pop()); }).join(", ");
+    }
     if (checking) {
-      message = (status.phase === "checking" ? "Controllo aggiornamenti documenti..." : "Controllo e aggiornamento: " + status.checked + "/" + status.total) +
-        (status.updated ? " · aggiornati " + status.updated : "");
+      message = status.phase === "checking"
+        ? "Controllo aggiornamenti dei documenti..."
+        : "Controllo documenti: " + status.checked + "/" + status.total;
     } else if (status.networkError) {
-      message = "Impossibile verificare gli aggiornamenti online. Restano disponibili le copie salvate.";
+      message = "Impossibile completare il controllo online. Le copie già salvate restano disponibili.";
     } else if (failed.length) {
-      message = "Aggiornamento incompleto. Documenti da verificare: " + failed.map(function (u) { return decodeURIComponent(u.split("/").pop()); }).join(", ");
+      message = "Controllo incompleto. Non verificati: " + names(failed);
     } else {
-      message = status.updated > 0
-        ? "Aggiornamento completato: " + status.updated + " documenti aggiornati. Tutti i " + status.total + " documenti sono disponibili."
-        : "Controllo completato: tutti i " + status.total + " documenti sono già aggiornati.";
+      message = "Aggiornati " + (status.updated || 0) + "/" + status.total +
+        (status.updated ? " [" + names(status.updatedFiles) + "]" : "") +
+        ". Invariati " + (status.unchanged || 0) + "/" + status.total +
+        (status.unchanged ? " [" + names(status.unchangedFiles) + "]" : "") + ".";
     }
     box.appendChild(document.createTextNode(message));
     var close = document.createElement("button");
