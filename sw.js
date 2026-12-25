@@ -9,7 +9,7 @@
  *   /vendor/xlsx.bundle.js
  * La vecchia /manuali/ resta compatibile e NON viene eliminata.
  */
-const CACHE_NAME = "gestione-dipendenti-offline-v13";
+const CACHE_NAME = "gestione-dipendenti-offline-v14";
 const APP_ROOT = new URL("./", self.location.href).href;
 const INDEX_URL = new URL("./index.html", self.location.href).href;
 const CORE_URLS = [
@@ -121,66 +121,64 @@ async function notifyDocumentUpdate(status) {
 async function checkAndUpdateAllDocuments(resetPdfCache) {
   const cache = await caches.open(CACHE_NAME);
   const manifestUrl = new URL("./documenti-manifest.json", self.location.href).href;
-  const changedFiles = [], firstSavedFiles = [], unchangedFiles = [], failed = [];
-  let checked = 0;
-  await notifyDocumentUpdate({ phase: "checking", total: DOCUMENT_URLS.length, checked });
+  await notifyDocumentUpdate({ phase: "checking", total: DOCUMENT_URLS.length, checked: 0 });
+  let manifest;
   try {
-    const mr = await fetch(new Request(manifestUrl, { cache: "no-store" }));
-    if (!mr.ok) throw new Error("Indice non raggiungibile");
-    const manifest = await mr.json();
+    const response = await fetch(new Request(manifestUrl, { cache: "no-store" }));
+    if (!response.ok) throw new Error("Indice non raggiungibile");
+    manifest = await response.json();
     if (!Array.isArray(manifest.documents) || manifest.documents.length !== DOCUMENT_URLS.length) throw new Error("Indice incompleto");
-    const resetKey = new URL("./.pdf-cache-reset-v1", self.location.href).href;
-    if (resetPdfCache && !(await cache.match(resetKey))) {
-      for (const url of DOCUMENT_URLS) await cache.delete(url);
-      await cache.put(resetKey, new Response("done"));
-    }
-    for (const url of DOCUMENT_URLS) {
-      const entry = manifest.documents.find(x => new URL(x.path, self.location.href).href === url);
-      if (!entry || !entry.gitBlobSha) { failed.push(url); checked++; continue; }
-      // v2: invalida una sola volta le vecchie etichette cache non verificate.
-      const metaKey = new URL("./.pdf-meta-v2/" + encodeURIComponent(entry.path), self.location.href).href;
-      const metaResp = await cache.match(metaKey);
-      const meta = metaResp ? await metaResp.json() : null;
-      const cached = await cache.match(url);
-      if (cached && meta && meta.gitBlobSha === entry.gitBlobSha) {
-        unchangedFiles.push(url);
-      } else {
-        try {
-          if (!manifest.sourceCommit) throw new Error("Commit sorgente assente nel manifest");
-          const rawUrl = "https://raw.githubusercontent.com/carlocrashbos/gestione-dipendenti-web/" +
-            manifest.sourceCommit + "/" + entry.path;
-          const response = await fetch(new Request(rawUrl, { cache: "no-store", mode: "cors", credentials: "omit" }));
-          if (!response.ok || response.status !== 200) throw new Error("Download Git HTTP " + response.status);
-          const bytes = await response.arrayBuffer();
-          // Verifica la firma SHA-1 Git: "blob " + lunghezza + NUL + contenuto.
-          const prefix = new TextEncoder().encode("blob " + bytes.byteLength + "\0");
-          const payload = new Uint8Array(prefix.length + bytes.byteLength);
-          payload.set(prefix, 0); payload.set(new Uint8Array(bytes), prefix.length);
-          const digest = await crypto.subtle.digest("SHA-1", payload);
-          const actualSha = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
-          if (actualSha !== entry.gitBlobSha) throw new Error("Firma Git non corrispondente per " + entry.path);
-          await cache.put(url, new Response(bytes, { status: 200, headers: {
-            "Content-Type": "application/pdf", "Content-Length": String(bytes.byteLength), "Cache-Control": "no-store"
-          }}));
-          await cache.put(metaKey, new Response(JSON.stringify({gitBlobSha:entry.gitBlobSha,size:entry.size,savedAt:new Date().toISOString()}), {
-            headers: {"Content-Type":"application/json"}
-          }));
-          if (!cached) firstSavedFiles.push(url); else changedFiles.push(url);
-        } catch (_) { failed.push(url); }
-      }
-      checked++;
-      await notifyDocumentUpdate({phase:"progress",total:DOCUMENT_URLS.length,checked});
-    }
   } catch (_) {
-    const status={total:DOCUMENT_URLS.length,loaded:0,failed:DOCUMENT_URLS,completed:false,networkError:true,updated:0,unchanged:0,firstSaved:0};
-    await notifyDocumentUpdate({phase:"done",...status}); return status;
+    const status = { total: DOCUMENT_URLS.length, loaded: 0, failed: DOCUMENT_URLS, completed: false,
+      networkError: true, updated: 0, unchanged: 0, firstSaved: 0 };
+    await notifyDocumentUpdate({ phase: "done", ...status }); return status;
   }
-  const status={total:DOCUMENT_URLS.length,loaded:DOCUMENT_URLS.length-failed.length,failed,completed:failed.length===0,
-    updated:changedFiles.length,unchanged:unchangedFiles.length,firstSaved:firstSavedFiles.length,
-    updatedFiles:changedFiles,firstSavedFiles,unchangedFiles,checkedAt:new Date().toISOString(),updateCheck:true};
-  await cache.put(new URL("./offline-documents-status.json",self.location.href).href,
-    new Response(JSON.stringify(status),{headers:{"Content-Type":"application/json"}}));
-  await notifyDocumentUpdate({phase:"done",...status}); return status;
+
+  // La pulizia è ammessa solo su richiesta esplicita, mai all'apertura ordinaria.
+  if (resetPdfCache) {
+    for (const url of DOCUMENT_URLS) await cache.delete(url);
+  }
+
+  const results = await Promise.all(DOCUMENT_URLS.map(async url => {
+    const entry = manifest.documents.find(x => new URL(x.path, self.location.href).href === url);
+    if (!entry || !entry.gitBlobSha || !manifest.sourceCommit) return { kind: "failed", url };
+    const metaKey = new URL("./.pdf-meta-v2/" + encodeURIComponent(entry.path), self.location.href).href;
+    const [metaResponse, cached] = await Promise.all([cache.match(metaKey), cache.match(url)]);
+    const meta = metaResponse ? await metaResponse.json() : null;
+    if (cached && meta && meta.gitBlobSha === entry.gitBlobSha) return { kind: "unchanged", url };
+
+    try {
+      const rawUrl = "https://raw.githubusercontent.com/carlocrashbos/gestione-dipendenti-web/" + manifest.sourceCommit + "/" + entry.path;
+      const response = await fetch(new Request(rawUrl, { cache: "no-store", mode: "cors", credentials: "omit" }));
+      if (!response.ok || response.status !== 200) throw new Error("Download Git HTTP " + response.status);
+      const bytes = await response.arrayBuffer();
+      const prefix = new TextEncoder().encode("blob " + bytes.byteLength + "\0");
+      const payload = new Uint8Array(prefix.length + bytes.byteLength);
+      payload.set(prefix, 0); payload.set(new Uint8Array(bytes), prefix.length);
+      const digest = await crypto.subtle.digest("SHA-1", payload);
+      const actualSha = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+      if (actualSha !== entry.gitBlobSha) throw new Error("Firma Git non corrispondente");
+      await cache.put(url, new Response(bytes, { status: 200, headers: {
+        "Content-Type": "application/pdf", "Content-Length": String(bytes.byteLength), "Cache-Control": "no-store"
+      }}));
+      await cache.put(metaKey, new Response(JSON.stringify({ gitBlobSha: entry.gitBlobSha, size: entry.size, savedAt: new Date().toISOString() }), {
+        headers: { "Content-Type": "application/json" }
+      }));
+      return { kind: cached ? "updated" : "firstSaved", url };
+    } catch (_) { return { kind: "failed", url }; }
+  }));
+
+  const pick = kind => results.filter(x => x.kind === kind).map(x => x.url);
+  const updatedFiles = pick("updated"), firstSavedFiles = pick("firstSaved"), unchangedFiles = pick("unchanged"), failed = pick("failed");
+  const status = {
+    total: DOCUMENT_URLS.length, loaded: DOCUMENT_URLS.length - failed.length, failed, completed: failed.length === 0,
+    updated: updatedFiles.length, unchanged: unchangedFiles.length, firstSaved: firstSavedFiles.length,
+    updatedFiles, firstSavedFiles, unchangedFiles, checkedAt: new Date().toISOString(), updateCheck: true
+  };
+  await cache.put(new URL("./offline-documents-status.json", self.location.href).href,
+    new Response(JSON.stringify(status), { headers: { "Content-Type": "application/json" } }));
+  await notifyDocumentUpdate({ phase: "done", ...status });
+  return status;
 }
 
 self.addEventListener("message", event => {
