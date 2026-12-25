@@ -11382,23 +11382,7 @@ function buildStandaloneA4Document(htmlContent) {
 
 
 
-<script>
-/* Service Worker attivo nella Web App HTTPS; escluso l'APK con bridge nativo. */
-(function () {
-  try {
-    var nativeApp = !!(window.AndroidAPI || window.Android || window.AndroidFileBridge ||
-      window.AndroidPrintBridge || window.NativeBridge || window.AppInterface ||
-      window.JSBridge || window.Capacitor || window.cordova);
-    if (!nativeApp && location.protocol === "https:" && "serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function (err) {
-          console.warn("Cache offline non attivata:", err);
-        });
-      }, { once: true });
-    }
-  } catch (e) { console.warn("Registrazione offline non disponibile:", e); }
-})();
-</script>
+
 
 </body>
 </html>`;
@@ -15726,6 +15710,24 @@ async function applySupportUnlockResponse() {
  } catch(e) { supportUnlockFeedback(e.message || "Verifica dell'autorizzazione non riuscita.",false); }
 }
 
+</script>
+
+<script>
+/* Service Worker PWA: registrazione nel documento principale. */
+(function () {
+  try {
+    var nativeApp = !!(window.AndroidAPI || window.Android || window.AndroidFileBridge ||
+      window.AndroidPrintBridge || window.NativeBridge || window.AppInterface ||
+      window.JSBridge || window.Capacitor || window.cordova);
+    if (!nativeApp && location.protocol === "https:" && "serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function (err) {
+          console.warn("Cache offline non attivata:", err);
+        });
+      }, { once: true });
+    }
+  } catch (e) { console.warn("Registrazione offline non disponibile:", e); }
+})();
 </script>
 
 </body>
