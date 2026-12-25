@@ -9,7 +9,7 @@
  *   /vendor/xlsx.bundle.js
  * La vecchia /manuali/ resta compatibile e NON viene eliminata.
  */
-const CACHE_NAME = "gestione-dipendenti-offline-v7";
+const CACHE_NAME = "gestione-dipendenti-offline-v8";
 const APP_ROOT = new URL("./", self.location.href).href;
 const INDEX_URL = new URL("./index.html", self.location.href).href;
 const CORE_URLS = [
@@ -138,14 +138,75 @@ async function makeRangeResponse(response, rangeHeader) {
   return new Response(buffer.slice(start, end + 1), { status: 206, statusText: "Partial Content", headers });
 }
 
+async function notifyDocumentUpdate(status) {
+  const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  for (const client of clientsList) client.postMessage({ type: "DOCUMENT_UPDATE_STATUS", status });
+}
+
+async function checkAndUpdateAllDocuments() {
+  const cache = await caches.open(CACHE_NAME);
+  const failed = [];
+  let checked = 0, updated = 0;
+  await notifyDocumentUpdate({ phase: "checking", total: DOCUMENT_URLS.length, checked, updated });
+  for (const url of DOCUMENT_URLS) {
+    try {
+      const cached = await cache.match(url);
+      const headers = new Headers();
+      if (cached) {
+        const etag = cached.headers.get("ETag");
+        const modified = cached.headers.get("Last-Modified");
+        if (etag) headers.set("If-None-Match", etag);
+        else if (modified) headers.set("If-Modified-Since", modified);
+      }
+      const response = await fetch(new Request(url, {
+        method: "GET", headers, credentials: "same-origin", cache: "no-store"
+      }));
+      if (response.status === 304) {
+        if (!cached) throw new Error("Risorsa non presente in cache");
+      } else if (response.ok && response.status === 200) {
+        await cache.put(url, response.clone());
+        updated++;
+      } else {
+        throw new Error("Risposta HTTP " + response.status);
+      }
+    } catch (error) {
+      // Un errore di rete non cancella mai la copia già disponibile.
+      if (!(await cache.match(url))) failed.push(url);
+      else failed.push(url);
+    }
+    checked++;
+    await notifyDocumentUpdate({ phase: "progress", total: DOCUMENT_URLS.length, checked, updated, failed: failed.slice() });
+  }
+  const status = {
+    total: DOCUMENT_URLS.length, loaded: DOCUMENT_URLS.length - failed.length,
+    failed, completed: failed.length === 0, updated,
+    checkedAt: new Date().toISOString(), updateCheck: true
+  };
+  await cache.put(new URL("./offline-documents-status.json", self.location.href).href,
+    new Response(JSON.stringify(status), { headers: { "Content-Type": "application/json" } }));
+  await notifyDocumentUpdate({ phase: "done", ...status });
+  return status;
+}
+
 self.addEventListener("message", event => {
-  if (!event.data || event.data.type !== "GET_DOCUMENT_CACHE_STATUS") return;
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const response = await cache.match(new URL("./offline-documents-status.json", self.location.href).href);
-    const status = response ? await response.json() : { total: DOCUMENT_URLS.length, loaded: 0, failed: DOCUMENT_URLS, completed: false, notReady: true };
-    if (event.source && event.source.postMessage) event.source.postMessage({ type: "DOCUMENT_CACHE_STATUS", status });
-  })());
+  if (!event.data) return;
+  if (event.data.type === "GET_DOCUMENT_CACHE_STATUS") {
+    event.waitUntil((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const response = await cache.match(new URL("./offline-documents-status.json", self.location.href).href);
+      const status = response ? await response.json() : { total: DOCUMENT_URLS.length, loaded: 0, failed: DOCUMENT_URLS, completed: false, notReady: true };
+      if (event.source && event.source.postMessage) event.source.postMessage({ type: "DOCUMENT_CACHE_STATUS", status });
+    })());
+  }
+  if (event.data.type === "CHECK_DOCUMENT_UPDATES") {
+    event.waitUntil(checkAndUpdateAllDocuments().catch(async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const existing = await cache.match(new URL("./offline-documents-status.json", self.location.href).href);
+      const prior = existing ? await existing.json() : { total: DOCUMENT_URLS.length, loaded: 0, failed: DOCUMENT_URLS };
+      const status = { ...prior, updateCheck: true, networkError: true, checkedAt: new Date().toISOString() };
+      await notifyDocumentUpdate({ phase: "done", ...status });
+    }));
+  }
 });
 
 self.addEventListener("fetch", event => {
