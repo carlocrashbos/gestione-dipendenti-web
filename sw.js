@@ -9,7 +9,7 @@
  *   /vendor/xlsx.bundle.js
  * La vecchia /manuali/ resta compatibile e NON viene eliminata.
  */
-const CACHE_NAME = "gestione-dipendenti-offline-v4";
+const CACHE_NAME = "gestione-dipendenti-offline-v5";
 const APP_ROOT = new URL("./", self.location.href).href;
 const INDEX_URL = new URL("./index.html", self.location.href).href;
 const CORE_URLS = [
@@ -19,6 +19,22 @@ const CORE_URLS = [
   "./vendor/xlsx.bundle.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
+].map(path => new URL(path, self.location.href).href);
+
+const DOCUMENT_URLS = [
+  "./documenti/manuali/manuale-de.pdf",
+  "./documenti/manuali/manuale-en-us.pdf",
+  "./documenti/manuali/manuale-en.pdf",
+  "./documenti/manuali/manuale-es.pdf",
+  "./documenti/manuali/manuale-fr.pdf",
+  "./documenti/manuali/manuale-it.pdf",
+  "./documenti/manuali/manuale-ja.pdf",
+  "./documenti/manuali/manuale-pl.pdf",
+  "./documenti/manuali/manuale-pt.pdf",
+  "./documenti/manuali/manuale-ru.pdf",
+  "./documenti/manuali/manuale-zh.pdf",
+  "./documenti/legali/privacy-policy.pdf",
+  "./documenti/legali/termini-e-condizioni.pdf"
 ].map(path => new URL(path, self.location.href).href);
 
 const DOCUMENT_PREFIXES = [
@@ -36,6 +52,16 @@ self.addEventListener("install", event => {
         if (response && response.ok) await cache.put(url, response);
       } catch (_) {
         // La risorsa verrà acquisita al primo accesso online.
+      }
+    }));
+    // Scarica in anticipo tutti i PDF, così sono disponibili anche al primo avvio offline.
+    await Promise.all(DOCUMENT_URLS.map(async url => {
+      try {
+        const response = await fetch(url, { cache: "reload" });
+        if (response && response.ok) await cache.put(url, response);
+      } catch (_) {
+        // Se un PDF non è raggiungibile durante l'installazione,
+        // verrà memorizzato al primo accesso online.
       }
     }));
     await self.skipWaiting();
