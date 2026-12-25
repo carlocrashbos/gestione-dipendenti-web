@@ -9,7 +9,7 @@
  *   /vendor/xlsx.bundle.js
  * La vecchia /manuali/ resta compatibile e NON viene eliminata.
  */
-const CACHE_NAME = "gestione-dipendenti-offline-v8";
+const CACHE_NAME = "gestione-dipendenti-offline-v9";
 const APP_ROOT = new URL("./", self.location.href).href;
 const INDEX_URL = new URL("./index.html", self.location.href).href;
 const CORE_URLS = [
@@ -116,7 +116,7 @@ function refreshPdfInBackground(cache, url) {
 }
 
 async function makeRangeResponse(response, rangeHeader) {
-  const match = /^bytes=(\\d*)-(\\d*)$/i.exec(rangeHeader || "");
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader || "");
   if (!match) return new Response(null, { status: 416 });
   const buffer = await response.arrayBuffer();
   const total = buffer.byteLength;
@@ -151,23 +151,27 @@ async function checkAndUpdateAllDocuments() {
   for (const url of DOCUMENT_URLS) {
     try {
       const cached = await cache.match(url);
-      const headers = new Headers();
-      if (cached) {
-        const etag = cached.headers.get("ETag");
-        const modified = cached.headers.get("Last-Modified");
-        if (etag) headers.set("If-None-Match", etag);
-        else if (modified) headers.set("If-Modified-Since", modified);
-      }
+      // Scarica una copia completa e confronta il contenuto, non il solo codice HTTP.
       const response = await fetch(new Request(url, {
-        method: "GET", headers, credentials: "same-origin", cache: "no-store"
+        method: "GET", credentials: "same-origin", cache: "no-store"
       }));
-      if (response.status === 304) {
-        if (!cached) throw new Error("Risorsa non presente in cache");
-      } else if (response.ok && response.status === 200) {
-        await cache.put(url, response.clone());
-        updated++;
+      if (!response.ok || response.status !== 200) throw new Error("Risposta HTTP " + response.status);
+      const freshBytes = await response.clone().arrayBuffer();
+      if (cached) {
+        const oldBytes = await cached.clone().arrayBuffer();
+        const [oldHash, newHash] = await Promise.all([
+          crypto.subtle.digest("SHA-256", oldBytes),
+          crypto.subtle.digest("SHA-256", freshBytes)
+        ]);
+        const same = oldHash.byteLength === newHash.byteLength &&
+          oldHash.every((value, index) => value === newHash[index]);
+        if (!same) {
+          await cache.put(url, new Response(freshBytes, { status: 200, headers: response.headers }));
+          updated++;
+        }
       } else {
-        throw new Error("Risposta HTTP " + response.status);
+        await cache.put(url, new Response(freshBytes, { status: 200, headers: response.headers }));
+        updated++;
       }
     } catch (error) {
       // Un errore di rete non cancella mai la copia già disponibile.
@@ -228,9 +232,10 @@ self.addEventListener("fetch", event => {
 
       // Se il PDF è già in cache, consegnalo subito: l'aggiornamento avviene in sottofondo.
       if (cached) {
-        refreshPdfInBackground(cache, cacheKey.href);
         if (rangeHeader) return makeRangeResponse(cached, rangeHeader);
-        return cached;
+        const headers = new Headers(cached.headers);
+        headers.set("Cache-Control", "no-store");
+        return new Response(cached.body, { status: cached.status, statusText: cached.statusText, headers });
       }
 
       // Prima acquisizione: senza una copia locale è necessario attendere la rete.
