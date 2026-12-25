@@ -9,7 +9,7 @@
  *   /vendor/xlsx.bundle.js
  * La vecchia /manuali/ resta compatibile e NON viene eliminata.
  */
-const CACHE_NAME = "gestione-dipendenti-offline-v6";
+const CACHE_NAME = "gestione-dipendenti-offline-v7";
 const APP_ROOT = new URL("./", self.location.href).href;
 const INDEX_URL = new URL("./index.html", self.location.href).href;
 const CORE_URLS = [
@@ -55,6 +55,7 @@ self.addEventListener("install", event => {
       }
     }));
     // Scarica i PDF uno alla volta, verifica ogni risposta e controlla che sia in cache.
+    let failedDocuments = [];
     for (const url of DOCUMENT_URLS) {
       let saved = false;
       let lastError = null;
@@ -73,11 +74,12 @@ self.addEventListener("install", event => {
           await new Promise(resolve => setTimeout(resolve, 700 * attempt));
         }
       }
-      if (!saved) {
-        // Non attivare una versione incompleta: mantenere attiva la cache precedente.
-        throw lastError || new Error("Download documento non riuscito: " + url);
-      }
+      if (!saved) failedDocuments.push(url);
     }
+    const status = { total: DOCUMENT_URLS.length, loaded: DOCUMENT_URLS.length - failedDocuments.length,
+      failed: failedDocuments, completed: failedDocuments.length === 0, checkedAt: new Date().toISOString() };
+    await cache.put(new URL("./offline-documents-status.json", self.location.href).href,
+      new Response(JSON.stringify(status), { headers: { "Content-Type": "application/json" } }));
     await self.skipWaiting();
   })());
 });
@@ -116,6 +118,16 @@ async function makeRangeResponse(response, rangeHeader) {
   headers.set("Content-Length", String(end - start + 1));
   return new Response(buffer.slice(start, end + 1), { status: 206, statusText: "Partial Content", headers });
 }
+
+self.addEventListener("message", event => {
+  if (!event.data || event.data.type !== "GET_DOCUMENT_CACHE_STATUS") return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const response = await cache.match(new URL("./offline-documents-status.json", self.location.href).href);
+    const status = response ? await response.json() : { total: DOCUMENT_URLS.length, loaded: 0, failed: DOCUMENT_URLS, completed: false, notReady: true };
+    if (event.source && event.source.postMessage) event.source.postMessage({ type: "DOCUMENT_CACHE_STATUS", status });
+  })());
+});
 
 self.addEventListener("fetch", event => {
   const request = event.request;
