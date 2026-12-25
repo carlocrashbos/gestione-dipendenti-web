@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-25T00:00:00Z",
+  "documents": [
+    {
+      "path": "documenti/manuali/manuale-de.pdf",
+      "gitBlobSha": "cbf3b92a1057e74e8ea6bd78069913b8e009ccb8",
+      "size": 3542503
+    },
+    {
+      "path": "documenti/manuali/manuale-en-us.pdf",
+      "gitBlobSha": "c2acc121ba61c8c8d37d2e83c8b91c88491426ee",
+      "size": 5458536
+    },
+    {
+      "path": "documenti/manuali/manuale-en.pdf",
+      "gitBlobSha": "8ac3a1f21aef14e1dce62b48c075d45f506afd6c",
+      "size": 3557358
+    },
+    {
+      "path": "documenti/manuali/manuale-es.pdf",
+      "gitBlobSha": "9f4e8cf60a267abdfc623b4f74c95d91c5431b59",
+      "size": 3133901
+    },
+    {
+      "path": "documenti/manuali/manuale-fr.pdf",
+      "gitBlobSha": "cf37c19a3065e3a93ce77f3d823147df7d2e40b7",
+      "size": 3134914
+    },
+    {
+      "path": "documenti/manuali/manuale-it.pdf",
+      "gitBlobSha": "5b21156f4a6c4804e53e1573be830a6d5bedbec7",
+      "size": 623324
+    },
+    {
+      "path": "documenti/manuali/manuale-ja.pdf",
+      "gitBlobSha": "023dee0a984494862a4ae274e04ead3b823567c5",
+      "size": 3097788
+    },
+    {
+      "path": "documenti/manuali/manuale-pl.pdf",
+      "gitBlobSha": "20b63452683d9faa85a1e91ce0531d5322d6b41a",
+      "size": 3172239
+    },
+    {
+      "path": "documenti/manuali/manuale-pt.pdf",
+      "gitBlobSha": "cabf447aefa843ff5b666971c0ca4bdc4be64b61",
+      "size": 3157950
+    },
+    {
+      "path": "documenti/manuali/manuale-ru.pdf",
+      "gitBlobSha": "4e59bc6c41cacf9c2c344cc5370d36cc7b36747c",
+      "size": 3171714
+    },
+    {
+      "path": "documenti/manuali/manuale-zh.pdf",
+      "gitBlobSha": "878a6cd191f5e734589b01993458d38723477e11",
+      "size": 3093982
+    },
+    {
+      "path": "documenti/legali/privacy-policy.pdf",
+      "gitBlobSha": "c32d230d39260f2cbfd8a4ae213ee41b3412fe0d",
+      "size": 41704
+    },
+    {
+      "path": "documenti/legali/termini-e-condizioni.pdf",
+      "gitBlobSha": "dc8a8f7ce356856b857af7a7a6b5e4161488bb8c",
+      "size": 39568
+    }
+  ]
+}
