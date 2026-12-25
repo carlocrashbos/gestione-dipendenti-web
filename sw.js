@@ -9,7 +9,7 @@
  *   /vendor/xlsx.bundle.js
  * La vecchia /manuali/ resta compatibile e NON viene eliminata.
  */
-const CACHE_NAME = "gestione-dipendenti-offline-v10";
+const CACHE_NAME = "gestione-dipendenti-offline-v11";
 const APP_ROOT = new URL("./", self.location.href).href;
 const INDEX_URL = new URL("./index.html", self.location.href).href;
 const CORE_URLS = [
@@ -145,9 +145,21 @@ async function checkAndUpdateAllDocuments(resetPdfCache) {
         unchangedFiles.push(url);
       } else {
         try {
-          const response = await fetch(new Request(url, { cache: "no-store", credentials: "same-origin" }));
-          if (!response.ok || response.status !== 200) throw new Error("HTTP " + response.status);
-          await cache.put(url, response.clone());
+          // Scarica dal commit Git immutabile indicato dal manifest, evitando copie CDN obsolete di GitHub Pages.
+          if (!manifest.sourceCommit) throw new Error("Commit sorgente assente nel manifest");
+          const rawUrl = "https://raw.githubusercontent.com/carlocrashbos/gestione-dipendenti-web/" +
+            encodeURIComponent(manifest.sourceCommit) + "/" + entry.path;
+          const response = await fetch(new Request(rawUrl, { cache: "no-store", mode: "cors", credentials: "omit" }));
+          if (!response.ok || response.status !== 200) throw new Error("Download Git immutabile HTTP " + response.status);
+          const fresh = new Response(await response.arrayBuffer(), {
+            status: 200,
+            headers: {
+              "Content-Type": "application/pdf",
+              "Content-Length": response.headers.get("Content-Length") || String(entry.size),
+              "Cache-Control": "no-store"
+            }
+          });
+          await cache.put(url, fresh.clone());
           await cache.put(metaKey, new Response(JSON.stringify({gitBlobSha:entry.gitBlobSha,size:entry.size,savedAt:new Date().toISOString()}), {headers:{"Content-Type":"application/json"}}));
           updatedFiles.push(url);
         } catch (_) { failed.push(url); }
