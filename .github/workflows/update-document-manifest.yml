@@ -1,0 +1,69 @@
+name: Aggiorna manifest documenti PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "documenti/manuali/*.pdf"
+      - "documenti/legali/*.pdf"
+      - ".github/workflows/update-document-manifest.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Genera manifest con le firme Git reali
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          paths = [
+            "documenti/manuali/manuale-de.pdf",
+            "documenti/manuali/manuale-en-us.pdf",
+            "documenti/manuali/manuale-en.pdf",
+            "documenti/manuali/manuale-es.pdf",
+            "documenti/manuali/manuale-fr.pdf",
+            "documenti/manuali/manuale-it.pdf",
+            "documenti/manuali/manuale-ja.pdf",
+            "documenti/manuali/manuale-pl.pdf",
+            "documenti/manuali/manuale-pt.pdf",
+            "documenti/manuali/manuale-ru.pdf",
+            "documenti/manuali/manuale-zh.pdf",
+            "documenti/legali/privacy-policy.pdf",
+            "documenti/legali/termini-e-condizioni.pdf",
+          ]
+          docs = []
+          for path in paths:
+              sha = subprocess.check_output(["git", "rev-parse", "HEAD:" + path], text=True).strip()
+              size = int(subprocess.check_output(["git", "cat-file", "-s", "HEAD:" + path], text=True).strip())
+              docs.append({"path": path, "gitBlobSha": sha, "size": size})
+          manifest = {
+              "schema": 1,
+              "sourceCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "documents": docs
+          }
+          with open("documenti-manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          PY
+
+      - name: Pubblica manifest aggiornato
+        run: |
+          if git diff --quiet -- documenti-manifest.json; then
+            echo "Manifest già aggiornato."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add documenti-manifest.json
+          git commit -m "Aggiorna firme dei documenti PDF"
+          git push
