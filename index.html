@@ -15770,7 +15770,7 @@ async function applySupportUnlockResponse() {
   });
   window.addEventListener("load", function () {
     function startCheck() {
-      if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "CHECK_DOCUMENT_UPDATES" });
+      if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "RESET_PDF_CACHE_AND_CHECK" });
     }
     startCheck();
     navigator.serviceWorker.addEventListener("controllerchange", startCheck);
