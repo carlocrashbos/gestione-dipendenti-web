@@ -235,7 +235,7 @@ self.addEventListener("fetch", event => {
         const response = await fetch(new Request(rawUrl, { cache: "no-store", mode: "cors", credentials: "omit" }));
         if (!response.ok) throw new Error("Download PDF HTTP " + response.status);
         const bytes = await response.arrayBuffer();
-        const prefix = new TextEncoder().encode("blob " + bytes.byteLength + "\\0");
+        const prefix = new TextEncoder().encode("blob " + bytes.byteLength + "\0");
         const payload = new Uint8Array(prefix.length + bytes.byteLength);
         payload.set(prefix, 0); payload.set(new Uint8Array(bytes), prefix.length);
         const digest = await crypto.subtle.digest("SHA-1", payload);
