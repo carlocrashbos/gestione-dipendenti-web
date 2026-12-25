@@ -9,7 +9,7 @@
  *   /vendor/xlsx.bundle.js
  * La vecchia /manuali/ resta compatibile e NON viene eliminata.
  */
-const CACHE_NAME = "gestione-dipendenti-offline-v5";
+const CACHE_NAME = "gestione-dipendenti-offline-v6";
 const APP_ROOT = new URL("./", self.location.href).href;
 const INDEX_URL = new URL("./index.html", self.location.href).href;
 const CORE_URLS = [
@@ -54,16 +54,30 @@ self.addEventListener("install", event => {
         // La risorsa verrà acquisita al primo accesso online.
       }
     }));
-    // Scarica in anticipo tutti i PDF, così sono disponibili anche al primo avvio offline.
-    await Promise.all(DOCUMENT_URLS.map(async url => {
-      try {
-        const response = await fetch(url, { cache: "reload" });
-        if (response && response.ok) await cache.put(url, response);
-      } catch (_) {
-        // Se un PDF non è raggiungibile durante l'installazione,
-        // verrà memorizzato al primo accesso online.
+    // Scarica i PDF uno alla volta, verifica ogni risposta e controlla che sia in cache.
+    for (const url of DOCUMENT_URLS) {
+      let saved = false;
+      let lastError = null;
+      for (let attempt = 1; attempt <= 3 && !saved; attempt++) {
+        try {
+          const response = await fetch(url, { cache: "reload" });
+          if (!response || !response.ok || response.type === "opaque") {
+            throw new Error("HTTP non valido per " + url);
+          }
+          await cache.put(url, response.clone());
+          const check = await cache.match(url);
+          if (!check || !check.ok) throw new Error("Verifica cache fallita per " + url);
+          saved = true;
+        } catch (error) {
+          lastError = error;
+          await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+        }
       }
-    }));
+      if (!saved) {
+        // Non attivare una versione incompleta: mantenere attiva la cache precedente.
+        throw lastError || new Error("Download documento non riuscito: " + url);
+      }
+    }
     await self.skipWaiting();
   })());
 });
@@ -80,6 +94,29 @@ self.addEventListener("activate", event => {
   })());
 });
 
+async function makeRangeResponse(response, rangeHeader) {
+  const match = /^bytes=(\\d*)-(\\d*)$/i.exec(rangeHeader || "");
+  if (!match) return new Response(null, { status: 416 });
+  const buffer = await response.arrayBuffer();
+  const total = buffer.byteLength;
+  let start = match[1] ? Number(match[1]) : 0;
+  let end = match[2] ? Number(match[2]) : total - 1;
+  if (!match[1] && match[2]) {
+    const suffix = Number(match[2]);
+    start = Math.max(0, total - suffix);
+    end = total - 1;
+  }
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= total || end < start) {
+    return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + total } });
+  }
+  end = Math.min(end, total - 1);
+  const headers = new Headers(response.headers);
+  headers.set("Content-Range", "bytes " + start + "-" + end + "/" + total);
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Content-Length", String(end - start + 1));
+  return new Response(buffer.slice(start, end + 1), { status: 206, statusText: "Partial Content", headers });
+}
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -92,14 +129,26 @@ self.addEventListener("fetch", event => {
       /\.pdf$/i.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
+      const cacheKey = new URL(url.href);
+      cacheKey.search = "";
       try {
-        const fresh = await fetch(request);
-        if (fresh && fresh.ok) await cache.put(request, fresh.clone());
-        return fresh;
+        // Per i PDF scarica la risorsa completa: il visualizzatore può chiedere intervalli (Range).
+        const fullResponse = await fetch(new Request(cacheKey.href, { method: "GET", credentials: "same-origin", cache: "no-store" }));
+        if (fullResponse && fullResponse.ok && fullResponse.status === 200) {
+          await cache.put(cacheKey.href, fullResponse.clone());
+          const rangeHeader = request.headers.get("Range");
+          if (rangeHeader) return makeRangeResponse(fullResponse, rangeHeader);
+          return fullResponse;
+        }
+        throw new Error("PDF non disponibile dalla rete");
       } catch (_) {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        return new Response("Documento non ancora disponibile offline. Aprilo almeno una volta con Internet.", {
+        const cached = await cache.match(cacheKey.href);
+        if (cached) {
+          const rangeHeader = request.headers.get("Range");
+          if (rangeHeader) return makeRangeResponse(cached, rangeHeader);
+          return cached;
+        }
+        return new Response("Documento non presente nella cache offline. Ricollegati a Internet per scaricarlo.", {
           status: 503,
           headers: { "Content-Type": "text/plain; charset=utf-8" }
         });
