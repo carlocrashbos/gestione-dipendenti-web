@@ -15762,7 +15762,7 @@ async function applySupportUnlockResponse() {
     } else {
       message = "Aggiornati " + (status.updated || 0) + "/" + status.total +
         (status.updated ? " [" + names(status.updatedFiles) + "]" : "") +
-        ". Invariati " + (status.unchanged || 0) + "/" + status.total + ".";
+        ". Invariati " + (status.unchanged || 0) + "/" + status.total + "."; // I nomi degli invariati non vanno mostrati.
     }
     box.style.whiteSpace = "pre-line";
     box.appendChild(document.createTextNode(message));
