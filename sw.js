@@ -9,7 +9,7 @@
  *   /vendor/xlsx.bundle.js
  * La vecchia /manuali/ resta compatibile e NON viene eliminata.
  */
-const CACHE_NAME = "gestione-dipendenti-offline-v12";
+const CACHE_NAME = "gestione-dipendenti-offline-v13";
 const APP_ROOT = new URL("./", self.location.href).href;
 const INDEX_URL = new URL("./index.html", self.location.href).href;
 const CORE_URLS = [
@@ -203,6 +203,19 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Manifest: sempre rete-prima, altrimenti il browser potrebbe leggere firme vecchie dalla cache.
+  if (url.pathname.endsWith("/documenti-manifest.json")) {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(new Request(request, { cache: "no-store" }));
+        if (response.ok) return response;
+      } catch (_) {}
+      const cache = await caches.open(CACHE_NAME);
+      return (await cache.match(request)) || new Response("Indice aggiornamenti non disponibile", { status: 503 });
+    })());
+    return;
+  }
 
   // Manuali e documenti legali: rete prima; se offline, usa la copia salvata.
   if (DOCUMENT_PREFIXES.some(prefix => url.href.startsWith(prefix)) &&
