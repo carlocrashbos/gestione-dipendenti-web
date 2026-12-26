@@ -13953,9 +13953,9 @@ function bindCurrentDeviceSlot() {
     return;
   }
   purgeElevatedDomReferences();
-  // L'ID è stato salvato e riletto correttamente: autorizza la sessione
-  // corrente e chiude subito il blocco, senza attendere altri aggiornamenti UI.
-  elevatedSessionActive = true;
+  // L'associazione autorizza soltanto l'uso normale dell'app su questo
+  // dispositivo. Non concede mai privilegi amministrativi.
+  elevatedSessionActive = false;
   const gate = document.getElementById("deviceLicenseGate");
   if (gate) gate.classList.remove("open");
   const linkedText = "Dispositivo associato correttamente";
