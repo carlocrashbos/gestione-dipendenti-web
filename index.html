@@ -13616,6 +13616,16 @@ function showLicMessage(type, text) {
   if (!text) return;
   const target = type === "err" ? errEl : okEl;
   target.textContent = localizeLicNotice(text);
+  // Registra anche gli avvisi personalizzati dell'area licenza (verdi e rossi),
+  // che non passano da window.alert e altrimenti non entrano nella cronologia.
+  if (typeof window.addAppAlert === "function") {
+    window.addAppAlert(
+      type === "err" ? "error" : "general",
+      type === "err" ? "error" : "success",
+      "Avviso licenza",
+      target.textContent
+    );
+  }
   target.setAttribute("role", type === "err" ? "alert" : "status");
   target.setAttribute("tabindex", "0");
   const packCode = (typeof activeLangCode !== "undefined" && activeLangCode) ? activeLangCode : "it";
