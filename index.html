@@ -2188,6 +2188,44 @@
         <button type="button" id="btnOpenHolidays" class="btn" onclick="openHolidaysView()" style="width:100%;min-height:40px;display:flex;justify-content:center;align-items:center;text-align:center;font-weight:800;letter-spacing:.25px;background:linear-gradient(135deg,#fff8df 0%,#f8e6ad 50%,#fff4d2 100%);color:#674b12;border:1px solid #d6b65c;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);">🎉 ELENCO FESTIVITÀ 🎉</button>
       </div>
 
+<div class="card" style="margin-bottom:12px;">
+        <button type="button" id="btnOpenAlerts" class="btn" onclick="openAlertsView()" style="width:100%;min-height:40px;display:flex;justify-content:center;align-items:center;text-align:center;font-weight:800;letter-spacing:.25px;background:linear-gradient(135deg,#e8f1ff 0%,#dbeafe 50%,#eff6ff 100%);color:#1e40af;border:1px solid #93c5fd;">🔔 AVVISI E CRONOLOGIA</button>
+      </div>
+      <div id="alertsViewOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="alertsViewTitle"
+        onclick="if(event.target===this) closeAlertsView()"
+        style="display:none;position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.68);align-items:flex-start;justify-content:center;padding:12px;box-sizing:border-box;overflow:auto;">
+        <div style="width:min(100%,760px);max-height:calc(100vh - 24px);margin:auto;background:var(--bg,#fff);border-radius:16px;padding:14px;box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <strong id="alertsViewTitle">AVVISI — CRONOLOGIA</strong>
+            <button type="button" class="btn btn-sm" onclick="closeAlertsView()">✕ CHIUDI</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+            <label style="font-size:.8rem;font-weight:700;">Periodo
+              <select id="alertsPeriod" onchange="filterAlertsView()" style="width:100%;min-height:40px;margin-top:4px;">
+                <option value="all">Dall'installazione</option><option value="today">Oggi</option><option value="yesterday">Ieri</option><option value="3days">Ultimi 3 giorni</option><option value="7days">Ultimi 7 giorni</option><option value="custom">Da / A</option>
+              </select>
+            </label>
+            <label style="font-size:.8rem;font-weight:700;">Tipologia
+              <select id="alertsCategory" onchange="filterAlertsView()" style="width:100%;min-height:40px;margin-top:4px;">
+                <option value="all">Tutte le tipologie</option><option value="pdf">Aggiornamenti PDF</option><option value="backup">Backup e ripristino</option><option value="save">Salvataggio dati</option><option value="error">Errori</option><option value="general">Avvisi generali</option>
+              </select>
+            </label>
+            <label style="font-size:.8rem;font-weight:700;">Dal
+              <input id="alertsDateFrom" type="date" onchange="filterAlertsView()" style="width:100%;min-height:40px;margin-top:4px;">
+            </label>
+            <label style="font-size:.8rem;font-weight:700;">Al
+              <input id="alertsDateTo" type="date" onchange="filterAlertsView()" style="width:100%;min-height:40px;margin-top:4px;">
+            </label>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="alertsCount" style="font-size:.8rem;color:var(--muted);">0 avvisi</span>
+            <button type="button" class="btn btn-sm" onclick="clearAlertsFilters()">Azzera filtri</button>
+          </div>
+          <div id="alertsList" aria-live="polite" style="overflow:auto;min-height:120px;max-height:55vh;display:flex;flex-direction:column;gap:7px;"></div>
+          <p style="font-size:.75rem;color:var(--muted);margin:0;">La cronologia viene conservata su questo dispositivo. Inizia a raccogliere gli avvisi da questa versione dell'app.</p>
+        </div>
+      </div>
+
       <div id="holidaysViewOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="holidaysCardTitle"
         onclick="if(event.target===this) closeHolidaysView()"
         style="display:none;position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.68);align-items:flex-start;justify-content:center;padding:16px;box-sizing:border-box;overflow:auto;">
@@ -15710,81 +15748,126 @@ async function applySupportUnlockResponse() {
 </script>
 
 <script>
-/* Stato caricamento documenti offline: avviso verde/rosso chiudibile. */
+/* Registro cronologico degli avvisi. Gli aggiornamenti dei 13 PDF non vengono mostrati in tempo reale. */
 (function () {
-  function showDocumentCacheNotice(status) {
-    var old = document.getElementById("offlineDocumentCacheNotice");
-    if (old) old.remove();
-    var box = document.createElement("div");
-    box.id = "offlineDocumentCacheNotice";
-    box.setAttribute("role", status.completed ? "status" : "alert");
-    box.setAttribute("tabindex", "0");
-    box.setAttribute("title", "Tocca per chiudere");
-    box.style.cssText = "position:fixed;z-index:2147483647;top:12px;left:12px;right:12px;padding:13px 44px 13px 15px;border-radius:9px;color:#fff;font:600 14px/1.4 Arial,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.25);background:" + (status.completed ? "#16803c" : "#c62828") + ";cursor:pointer";
-    box.addEventListener("click", function () { box.remove(); });
-    box.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); box.remove(); }
-    });
-    var text = status.completed ? "Tutti i documenti offline sono stati caricati (" + status.loaded + "/" + status.total + ")." :
-      "Caricamento documenti offline incompleto: " + status.loaded + "/" + status.total + ". Da verificare: " +
-      (status.notReady ? "verifica non ancora disponibile" : status.failed.map(function (u) { return decodeURIComponent(u.split("/").pop()); }).join(", "));
-    box.appendChild(document.createTextNode(text));
-    var close = document.createElement("button");
-    close.type = "button"; close.textContent = "×"; close.setAttribute("aria-label", "Chiudi avviso");
-    close.style.cssText = "position:absolute;right:8px;top:4px;border:0;background:transparent;color:#fff;font-size:26px;line-height:30px;padding:0 5px;cursor:pointer";
-    close.addEventListener("click", function () { box.remove(); });
-    box.appendChild(close); document.body.appendChild(box);
-  }
-  if (!("serviceWorker" in navigator)) return;
-  function requestStatus() { if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "GET_DOCUMENT_CACHE_STATUS" }); }
-  function showUpdateNotice(status) {
-    var old = document.getElementById("offlineDocumentCacheNotice");
-    if (old) old.remove();
-    var box = document.createElement("div");
-    box.id = "offlineDocumentCacheNotice";
-    var done = status.phase === "done";
-    var checking = status.phase === "checking" || status.phase === "progress";
-    var failed = Array.isArray(status.failed) ? status.failed : [];
-    box.style.cssText = "position:fixed;z-index:2147483647;top:12px;left:12px;right:12px;padding:13px 44px 13px 15px;border-radius:9px;color:#fff;font:600 14px/1.4 Arial,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.25);background:" + (checking ? "#1769aa" : (failed.length || status.networkError ? "#c62828" : "#16803c")) + ";cursor:pointer";
-    box.addEventListener("click", function () { box.remove(); });
-    var message;
-    function names(list) {
-      return (list || []).map(function (u) { return decodeURIComponent(u.split("/").pop()); }).join(", ");
-    }
-    if (checking) {
-      message = status.phase === "checking"
-        ? "Controllo aggiornamenti dei documenti..."
-        : "Controllo aggiornamenti dei documenti...\\n" + status.checked + "/" + status.total;
-    } else if (status.networkError) {
-      message = "Impossibile completare il controllo online. Le copie già salvate restano disponibili.";
-    } else if (failed.length) {
-      message = "Controllo incompleto. Non verificati: " + names(failed);
-    } else {
-      message = "Aggiornati " + (status.updated || 0) + "/" + status.total +
-        (status.updated ? " [" + names(status.updatedFiles) + "]" : "") +
-        ". Invariati " + (status.unchanged || 0) + "/" + status.total + "."; // I nomi degli invariati non vanno mostrati.
-    }
-    box.style.whiteSpace = "pre-line";
-    box.appendChild(document.createTextNode(message));
-    var close = document.createElement("button");
-    close.type = "button"; close.textContent = "×"; close.setAttribute("aria-label", "Chiudi avviso");
-    close.style.cssText = "position:absolute;right:8px;top:4px;border:0;background:transparent;color:#fff;font-size:26px;line-height:30px;padding:0 5px;cursor:pointer";
-    close.addEventListener("click", function (e) { e.stopPropagation(); box.remove(); });
-    box.appendChild(close); document.body.appendChild(box);
-  }
-  navigator.serviceWorker.addEventListener("message", function (event) {
-    if (event.data && event.data.type === "DOCUMENT_CACHE_STATUS") showDocumentCacheNotice(event.data.status);
-    if (event.data && event.data.type === "DOCUMENT_UPDATE_STATUS") showUpdateNotice(event.data.status);
-  });
-  window.addEventListener("load", function () {
-    function startCheck() {
-      if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "CHECK_DOCUMENT_UPDATES" });
-    }
-    startCheck();
-    navigator.serviceWorker.addEventListener("controllerchange", startCheck);
-  }, { once: true });
-})();
+  "use strict";
+  var STORE = "gestione_dipendenti_alert_history_v1";
+  var INSTALL = "gestione_dipendenti_first_install_v1";
+  try { if (!localStorage.getItem(INSTALL)) localStorage.setItem(INSTALL, new Date().toISOString()); } catch (_) {}
 
+  function readLog() {
+    try { var a = JSON.parse(localStorage.getItem(STORE) || "[]"); return Array.isArray(a) ? a : []; }
+    catch (_) { return []; }
+  }
+  function classify(message) {
+    var m = String(message || "").toLowerCase();
+    if (/backup|ripristin|snapshot|archiv/.test(m)) return "backup";
+    if (/salvatagg|salvato|salvat[oa]|dati salvati/.test(m)) return "save";
+    if (/errore|impossibile|non riusc|fallit|non valido|non valida/.test(m)) return "error";
+    return "general";
+  }
+  function addAlert(category, level, title, message, at) {
+    try {
+      var items = readLog();
+      items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+        at: at || new Date().toISOString(), category: category || "general",
+        level: level || "info", title: String(title || "Avviso"),
+        message: String(message || "").slice(0,1800) });
+      if (items.length > 1000) items = items.slice(-1000);
+      localStorage.setItem(STORE, JSON.stringify(items));
+    } catch (e) { console.warn("Cronologia avvisi non salvata:", e); }
+  }
+  window.addAppAlert = addAlert;
+
+  // Gli alert standard restano visibili come prima, ma vengono anche archiviati.
+  var nativeAlert = window.alert;
+  window.alert = function (message) {
+    var msg = String(message == null ? "" : message);
+    addAlert(classify(msg), /errore|impossibile|fallit|non riusc/i.test(msg) ? "error" : "info", "Avviso", msg);
+    return nativeAlert.call(window, message);
+  };
+  window.addEventListener("error", function (event) {
+    addAlert("error", "error", "Errore dell'applicazione", event.message || "Errore JavaScript");
+  });
+  window.addEventListener("unhandledrejection", function (event) {
+    var reason = event.reason && (event.reason.message || event.reason);
+    addAlert("error", "error", "Operazione non completata", String(reason || "Errore asincrono"));
+  });
+
+  function dateKey(d) { return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function render() {
+    var list = document.getElementById("alertsList");
+    if (!list) return;
+    var period = document.getElementById("alertsPeriod").value;
+    var category = document.getElementById("alertsCategory").value;
+    var from = document.getElementById("alertsDateFrom").value;
+    var to = document.getElementById("alertsDateTo").value;
+    var now = new Date(), today = dateKey(now), start = "";
+    if (period === "today") start = today;
+    if (period === "yesterday") { var y = new Date(now); y.setDate(y.getDate()-1); start = dateKey(y); to = start; }
+    if (period === "3days" || period === "7days") { var d = new Date(now); d.setDate(d.getDate()-(period === "3days" ? 2 : 6)); start = dateKey(d); to = today; }
+    if (period === "custom") { from = document.getElementById("alertsDateFrom").value; to = document.getElementById("alertsDateTo").value; }
+    if (period !== "custom") { document.getElementById("alertsDateFrom").value = start; document.getElementById("alertsDateTo").value = to || ""; }
+    var items = readLog().filter(function (x) {
+      var day = dateKey(new Date(x.at));
+      return (category === "all" || x.category === category) && (!start && period === "all" || !from || day >= from) && (!to || day <= to);
+    }).sort(function (a,b) { return new Date(b.at)-new Date(a.at); });
+    document.getElementById("alertsCount").textContent = items.length + (items.length === 1 ? " avviso" : " avvisi");
+    list.textContent = "";
+    if (!items.length) {
+      var empty = document.createElement("p"); empty.textContent = "Nessun avviso trovato per i filtri selezionati."; empty.style.cssText = "text-align:center;color:var(--muted);padding:24px 8px;";
+      list.appendChild(empty); return;
+    }
+    items.forEach(function (item) {
+      var card = document.createElement("div");
+      var color = item.level === "error" ? "#b91c1c" : (item.level === "success" ? "#15803d" : "#475569");
+      card.style.cssText = "background:var(--surface,#fff);border:1px solid var(--border,#dbeafe);border-left:5px solid "+color+";border-radius:9px;padding:10px 12px;color:var(--text,#1e293b);";
+      var head = document.createElement("div"); head.style.cssText = "display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;font-size:.84rem;";
+      var title = document.createElement("span"); title.textContent = item.title || "Avviso";
+      var when = document.createElement("time"); when.textContent = new Date(item.at).toLocaleString(); when.style.cssText = "font-size:.74rem;font-weight:500;color:var(--muted);";
+      head.append(title,when);
+      var body = document.createElement("div"); body.textContent = item.message; body.style.cssText = "font-size:.82rem;white-space:pre-wrap;margin-top:5px;overflow-wrap:anywhere;";
+      card.append(head,body); list.appendChild(card);
+    });
+  }
+  window.openAlertsView = function () {
+    var overlay = document.getElementById("alertsViewOverlay"); if (!overlay) return;
+    overlay.style.display = "flex"; overlay.setAttribute("aria-hidden","false"); render();
+  };
+  window.closeAlertsView = function () {
+    var overlay = document.getElementById("alertsViewOverlay"); if (!overlay) return;
+    overlay.style.display = "none"; overlay.setAttribute("aria-hidden","true");
+  };
+  window.filterAlertsView = render;
+  window.clearAlertsFilters = function () {
+    document.getElementById("alertsPeriod").value = "all";
+    document.getElementById("alertsCategory").value = "all";
+    document.getElementById("alertsDateFrom").value = "";
+    document.getElementById("alertsDateTo").value = "";
+    render();
+  };
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", function (event) {
+      var data = event.data || {}, status = data.status || {};
+      if (data.type !== "DOCUMENT_UPDATE_STATUS" || status.phase !== "done") return;
+      var names = (status.updatedFiles || []).map(function (u) { return decodeURIComponent(u.split("/").pop()); });
+      var message;
+      var level = "success";
+      if (status.networkError) { message = "Controllo aggiornamenti PDF non riuscito. Le copie già presenti restano disponibili."; level = "error"; }
+      else if (status.failed && status.failed.length) { message = "Controllo PDF incompleto. Non verificati: " + status.failed.map(function (u) { return decodeURIComponent(u.split("/").pop()); }).join(", "); level = "error"; }
+      else if (names.length) { message = "Aggiornati " + names.length + "/" + status.total + ": " + names.join(", "); }
+      else if (status.firstSaved) { message = "Scaricati per la prima volta " + status.firstSaved + " documenti PDF."; }
+      else { message = "Controllo PDF completato: nessuna modifica (" + status.unchanged + "/" + status.total + " invariati)."; }
+      addAlert("pdf", level, "Aggiornamenti documenti PDF", message, status.checkedAt || new Date().toISOString());
+    });
+    // Nessuna notifica a schermo per i 13 PDF: consultare Impostazioni > Avvisi.
+  }
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeAlertsView();
+  });
+})();
+ 
 /* Service Worker della Web App: registrato solo su HTTPS e fuori dall'APK nativo. */
 (function () {
   try {
