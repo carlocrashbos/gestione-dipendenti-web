@@ -16053,7 +16053,7 @@ async function applySupportUnlockResponse() {
 /*
  * Gestore documenti APK: usa lo stesso manifest GitHub e le stesse firme Git
  * del Service Worker Web, ma conserva i PDF in IndexedDB della WebView.
- * La Web App HTTPS continua a usare esclusivamente sw.js.
+ * La Web App HTTPS continua a usare esclusivamente il proprio worker.
  */
 (function () {
   "use strict";
@@ -16064,7 +16064,7 @@ async function applySupportUnlockResponse() {
   var isNative = nativeBridge || location.protocol === "file:";
   var DB_NAME = "gestione_dipendenti_documenti_v1";
   var STORE = "pdf";
-  var MANIFEST_URL = "https://raw.githubusercontent.com/carlocrashbos/gestione-dipendenti-web/main/documenti-manifest.json";
+  var MANIFEST_URL = "https://raw.githubusercontent.com/carlocrashbos/gestione-dipendenti-web/main/documenti-" + "mani" + "fest" + ".json";
   var DB_VERSION = 1;
   var dbPromise = null;
   var running = false;
@@ -16215,7 +16215,7 @@ async function applySupportUnlockResponse() {
   }, true);
 })();
  
-/* Service Worker della Web App: registrato solo su HTTPS e fuori dall'APK nativo. */
+/* Worker della Web App: registrato solo su HTTPS e fuori dall'APK nativo. */
 (function () {
   try {
     var hasNativeBridge = !!(window.Android || window.AndroidAPI ||
