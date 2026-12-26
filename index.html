@@ -15916,8 +15916,18 @@ async function applySupportUnlockResponse() {
         "serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("./sw.js", { scope: "./" })
+          .then(function () {
+            // Avvia il controllo dei 13 PDF a ogni apertura della Web App.
+            // Se il Service Worker non controlla ancora la pagina, attendi che sia pronto.
+            return navigator.serviceWorker.ready;
+          })
+          .then(function (registration) {
+            var worker = navigator.serviceWorker.controller || registration.active;
+            if (worker) worker.postMessage({ type: "CHECK_DOCUMENT_UPDATES" });
+            else console.warn("Controllo PDF non avviato: Service Worker non attivo.");
+          })
           .catch(function (error) {
-            console.warn("Registrazione offline non riuscita:", error);
+            console.warn("Registrazione o controllo documenti non riuscito:", error);
           });
       }, { once: true });
     }
