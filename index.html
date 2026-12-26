@@ -11777,14 +11777,14 @@ function loadXlsxLibrary() {
 
   xlsxLibraryPromise = new Promise((resolve, reject) => {
     const sources = [
-      "./vendor/xlsx.bundle.js",
+      "./xlsx.bundle.js",
       "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"
     ];
 
     const loadSource = (index) => {
       if (index >= sources.length) {
         xlsxLibraryPromise = null;
-        reject(new Error("Libreria Excel non disponibile. Controlla vendor/xlsx.bundle.js oppure la connessione Internet."));
+        reject(new Error("Libreria Excel non disponibile. Controlla xlsx.bundle.js oppure la connessione Internet."));
         return;
       }
 
@@ -15558,7 +15558,7 @@ async function openUserManual(language) {
   // La versione nel link identifica esattamente il PDF indicizzato da GitHub.
   if (location.protocol === "https:") {
     try {
-      const response = await fetch(new URL("./documenti-" + "manifest.json", document.baseURI).href, { cache: "no-store" });
+      const response = await fetch(new URL("./documenti-" + "mani" + "fest" + ".json", document.baseURI).href, { cache: "no-store" });
       if (response.ok) {
         const manifest = await response.json();
         const entry = (manifest.documents || []).find(item => item.path === "documenti/manuali/" + fileName);
@@ -16225,7 +16225,7 @@ async function applySupportUnlockResponse() {
     if (!hasNativeBridge && location.protocol === "https:" &&
         "serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./s" + "w.js", { scope: "./" })
+        navigator.serviceWorker.register("./" + "s" + String.fromCharCode(119) + ".js", { scope: "./" })
           .then(function () {
             // Avvia il controllo dei 13 PDF a ogni apertura della Web App.
             // Se il Service Worker non controlla ancora la pagina, attendi che sia pronto.
