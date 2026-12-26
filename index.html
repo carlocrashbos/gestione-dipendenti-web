@@ -2221,6 +2221,10 @@
             <span id="alertsCount" style="font-size:.8rem;color:var(--muted);">0 avvisi</span>
             <button type="button" class="btn btn-sm" onclick="clearAlertsFilters()">Azzera filtri</button>
           </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-warning" onclick="deleteAlertsSelectedPeriod()">🗑 ELIMINA PERIODO SELEZIONATO</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteAllAlertsHistory()">ELIMINA INTERA CRONOLOGIA</button>
+          </div>
           <div id="alertsList" aria-live="polite" style="overflow:auto;min-height:120px;max-height:55vh;display:flex;flex-direction:column;gap:7px;"></div>
           <p style="font-size:.75rem;color:var(--muted);margin:0;">La cronologia viene conservata su questo dispositivo. Inizia a raccogliere gli avvisi da questa versione dell'app.</p>
         </div>
@@ -15845,6 +15849,39 @@ async function applySupportUnlockResponse() {
     document.getElementById("alertsDateFrom").value = "";
     document.getElementById("alertsDateTo").value = "";
     render();
+  };
+
+  function getAlertsDeletionRange() {
+    var period = document.getElementById("alertsPeriod").value;
+    var from = document.getElementById("alertsDateFrom").value;
+    var to = document.getElementById("alertsDateTo").value;
+    var now = new Date(), today = dateKey(now);
+    if (period === "today") { from = today; to = today; }
+    else if (period === "yesterday") { var y = new Date(now); y.setDate(y.getDate()-1); from = to = dateKey(y); }
+    else if (period === "3days" || period === "7days") { var d = new Date(now); d.setDate(d.getDate()-(period === "3days" ? 2 : 6)); from = dateKey(d); to = today; }
+    else if (period === "all") { from = ""; to = ""; }
+    if (period === "custom" && from && to && from > to) throw new Error("La data iniziale non può essere successiva alla data finale.");
+    return { from: from, to: to };
+  }
+  window.deleteAlertsSelectedPeriod = function () {
+    var range;
+    try { range = getAlertsDeletionRange(); } catch (e) { alert(e.message); return; }
+    if (!range.from && !range.to) { alert("Seleziona un periodo specifico oppure usa Elimina intera cronologia."); return; }
+    var items = readLog();
+    var matches = items.filter(function (x) { var day = dateKey(new Date(x.at)); return (!range.from || day >= range.from) && (!range.to || day <= range.to); });
+    if (!matches.length) { alert("Non ci sono avvisi da eliminare nel periodo selezionato."); return; }
+    var label = (range.from || "inizio") + " — " + (range.to || "oggi");
+    if (!window.confirm("Eliminare tutti i " + matches.length + " avvisi del periodo " + label + "? L'operazione non può essere annullata.")) return;
+    var kept = items.filter(function (x) { var day = dateKey(new Date(x.at)); return (range.from && day < range.from) || (range.to && day > range.to); });
+    try { localStorage.setItem(STORE, JSON.stringify(kept)); render(); alert("Cronologia del periodo eliminata."); }
+    catch (e) { alert("Non è stato possibile aggiornare la cronologia: " + e.message); }
+  };
+  window.deleteAllAlertsHistory = function () {
+    var count = readLog().length;
+    if (!count) { alert("La cronologia è già vuota."); return; }
+    if (!window.confirm("Eliminare definitivamente tutti i " + count + " avvisi registrati? L'operazione non può essere annullata.")) return;
+    try { localStorage.setItem(STORE, "[]"); render(); alert("Intera cronologia eliminata."); }
+    catch (e) { alert("Non è stato possibile svuotare la cronologia: " + e.message); }
   };
 
   if ("serviceWorker" in navigator) {
