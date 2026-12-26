@@ -15546,11 +15546,15 @@ async function openUserManual(language) {
   if (!allowed.includes(language)) return;
 
   const fileName = "manuale-" + language + ".pdf";
-  const isLocalApk = location.protocol === "file:";
-  const target = new URL(isLocalApk ? "./manuali/" + fileName : "./documenti/manuali/" + fileName, document.baseURI);
+  // Percorso unico dei manuali per Web App e APK: documenti/manuali/.
+  // La cartella manuali/ nella root viene mantenuta per compatibilità con
+  // le versioni già distribuite, ma non viene più utilizzata da questo HTML.
+  const target = new URL("./documenti/manuali/" + fileName, document.baseURI);
 
   // La versione nel link identifica esattamente il PDF indicizzato da GitHub.
-  if (!isLocalApk) {
+  // Il manifest remoto viene consultato solo nella Web App HTTPS; nell'APK
+  // locale i PDF vengono aperti direttamente dal pacchetto.
+  if (location.protocol === "https:") {
     try {
       const response = await fetch(new URL("./documenti-manifest.json", document.baseURI).href, { cache: "no-store" });
       if (response.ok) {
