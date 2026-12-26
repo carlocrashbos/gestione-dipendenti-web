@@ -16051,7 +16051,7 @@ async function applySupportUnlockResponse() {
   var DB_NAME = "gestione_dipendenti_documenti_v1";
   var STORE = "pdf";
   var MANIFEST_URL = "https://raw.githubusercontent.com/carlocrashbos/gestione-dipendenti-web/main/documenti-" + "mani" + "fest" + ".json";
-  var DB_VERSION = 1;
+  var DB_VERSION = 2;
   var dbPromise = null;
   var running = false;
 
@@ -16063,6 +16063,7 @@ async function applySupportUnlockResponse() {
       request.onupgradeneeded = function () {
         var db = request.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "path" });
+        if (!db.objectStoreNames.contains("cmaps")) db.createObjectStore("cmaps", { keyPath: "name" });
       };
       request.onsuccess = function () { resolve(request.result); };
       request.onerror = function () { reject(request.error || new Error("Apertura archivio documenti non riuscita.")); };
@@ -16089,6 +16090,44 @@ async function applySupportUnlockResponse() {
         tx.onabort = function () { reject(tx.error || new Error("Salvataggio PDF locale interrotto.")); };
       });
     });
+  }
+  function getCMapData(name) {
+    return openDb().then(function(db) {
+      return new Promise(function(resolve, reject) {
+        var req = db.transaction("cmaps", "readonly").objectStore("cmaps").get(name);
+        req.onsuccess = function() { resolve(req.result || null); };
+        req.onerror = function() { reject(req.error); };
+      });
+    }).then(function(record) {
+      if (record && record.data) return record.data;
+      var url = "https://raw.githubusercontent.com/mozilla/pdfjs-dist/master/cmaps/" + encodeURIComponent(name) + ".bcmap";
+      return fetch(url, { cache:"no-store", mode:"cors", credentials:"omit" }).then(function(response) {
+        if (!response.ok) throw new Error("Mappa caratteri PDF non disponibile: " + name);
+        return response.arrayBuffer();
+      }).then(function(data) {
+        return openDb().then(function(db) {
+          return new Promise(function(resolve, reject) {
+            var tx = db.transaction("cmaps", "readwrite");
+            tx.objectStore("cmaps").put({ name:name, data:data, savedAt:new Date().toISOString() });
+            tx.oncomplete = function() { resolve(data); };
+            tx.onerror = function() { reject(tx.error); };
+          });
+        });
+      });
+    });
+  }
+  function createPersistentCMapFactory(pdfjs) {
+    var Base = pdfjs.DefaultCMapReaderFactory;
+    if (!Base) return null;
+    return class PersistentCMapReaderFactory extends Base {
+      constructor(options) { super(options); }
+      _fetchData(url, compressionType) {
+        var name = url.substring(url.lastIndexOf("/") + 1).replace(/\\.bcmap$/, "");
+        return getCMapData(name).then(function(data) {
+          return { cMapData:new Uint8Array(data), compressionType:compressionType };
+        });
+      }
+    };
   }
   function sha1GitBlob(buffer) {
     var prefix = new TextEncoder().encode("blob " + buffer.byteLength + "\0");
@@ -16219,13 +16258,18 @@ async function applySupportUnlockResponse() {
     activePdf.getPage(pageNumber).then(function(page) {
       var base = page.getViewport({ scale:1 });
       var fit = Math.min(1, Math.max(.5,(view.scroll.clientWidth-24)/base.width));
-      var viewport = page.getViewport({ scale:Math.max(.55,Math.min(3,view.scale*fit)) });
+      var cssViewport = page.getViewport({ scale:Math.max(.55,Math.min(3,view.scale*fit)) });
+      // Renderizza a densità fisica dello schermo, mantenendo le dimensioni CSS:
+      // evita testo sfocato sui display ad alta densità.
+      var outputScale = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
       var canvas = view.canvas, context = canvas.getContext("2d");
-      canvas.width = Math.floor(viewport.width); canvas.height = Math.floor(viewport.height);
-      canvas.style.width = canvas.width + "px"; canvas.style.height = canvas.height + "px";
+      canvas.width = Math.floor(cssViewport.width * outputScale);
+      canvas.height = Math.floor(cssViewport.height * outputScale);
+      canvas.style.width = Math.floor(cssViewport.width) + "px";
+      canvas.style.height = Math.floor(cssViewport.height) + "px";
       view.info.textContent = pageNumber + " / " + activePdf.numPages;
       view.status.textContent = "";
-      return page.render({ canvasContext:context, viewport:viewport }).promise;
+      return page.render({ canvasContext:context, viewport:cssViewport, transform:outputScale !== 1 ? [outputScale,0,0,outputScale,0,0] : null }).promise;
     }).catch(function(error){ view.status.textContent = "Impossibile visualizzare questa pagina: " + (error.message || error); });
   }
   function closePdfViewer() {
@@ -16241,7 +16285,15 @@ async function applySupportUnlockResponse() {
       view.status.textContent = "Apertura documento…";
       view.page = 1; view.scale = 1.15; view.info.textContent = "- / -";
       return blob.arrayBuffer().then(function(data) {
-        return pdfjs.getDocument({ data:new Uint8Array(data) }).promise;
+        var CMapFactory = createPersistentCMapFactory(pdfjs);
+        return pdfjs.getDocument({
+          data:new Uint8Array(data),
+          cMapUrl:"https://raw.githubusercontent.com/mozilla/pdfjs-dist/master/cmaps/",
+          cMapPacked:true,
+          CMapReaderFactory:CMapFactory || pdfjs.DefaultCMapReaderFactory,
+          useSystemFonts:true,
+          isEvalSupported:false
+        }).promise;
       }).then(function(doc) { activePdf = doc; renderPdfPage(); });
     });
   }
