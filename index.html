@@ -16116,18 +16116,20 @@ async function applySupportUnlockResponse() {
       });
     });
   }
-  function createPersistentCMapFactory(pdfjs) {
-    var Base = pdfjs.DefaultCMapReaderFactory;
-    if (!Base) return null;
-    return class PersistentCMapReaderFactory extends Base {
-      constructor(options) { super(options); }
-      _fetchData(url, compressionType) {
-        var name = url.substring(url.lastIndexOf("/") + 1).replace(/\\.bcmap$/, "");
-        return getCMapData(name).then(function(data) {
-          return { cMapData:new Uint8Array(data), compressionType:compressionType };
-        });
-      }
+  function createPersistentCMapFactory() {
+    // PDF.js richiede una factory con fetch({name}); questa implementazione
+    // legge prima da IndexedDB e scarica le CMap mancanti solo una volta.
+    function PersistentCMapReaderFactory(options) {
+      this.isCompressed = !!(options && options.isCompressed);
+    }
+    PersistentCMapReaderFactory.prototype.fetch = function(params) {
+      var name = params && params.name;
+      if (!name) return Promise.reject(new Error("Nome mappa caratteri non valido."));
+      return getCMapData(name).then(function(data) {
+        return { cMapData:new Uint8Array(data), compressionType:1 };
+      });
     };
+    return PersistentCMapReaderFactory;
   }
   function sha1GitBlob(buffer) {
     var prefix = new TextEncoder().encode("blob " + buffer.byteLength + "\0");
@@ -16149,7 +16151,7 @@ async function applySupportUnlockResponse() {
     } else if (status.updated) {
       message = "Aggiornati " + status.updated + "/" + status.total + ": " + status.updatedFiles.map(function (x) { return x.split("/").pop(); }).join(", ");
     } else if (status.firstSaved) {
-      message = "Scaricati per la prima volta " + status.firstSaved + " documenti PDF.";
+      message = "Scaricati per la prima volta " + status.firstSaved + " documenti PDF: " + (status.firstSavedFiles || []).map(function (x) { return x.split("/").pop(); }).join(", ") + ".";
     } else {
       message = "Controllo PDF completato: nessuna modifica (" + status.unchanged + "/" + status.total + " invariati).";
     }
@@ -16168,7 +16170,7 @@ async function applySupportUnlockResponse() {
       if (!manifest || !manifest.sourceCommit || !Array.isArray(manifest.documents) || !manifest.documents.length) {
         throw new Error("Manifest documenti GitHub non valido.");
       }
-      var results = { total: manifest.documents.length, firstSaved: 0, updated: 0, unchanged: 0, failed: [], updatedFiles: [], checkedAt: new Date().toISOString(), completed: false };
+      var results = { total: manifest.documents.length, firstSaved: 0, firstSavedFiles: [], updated: 0, unchanged: 0, failed: [], updatedFiles: [], checkedAt: new Date().toISOString(), completed: false };
       return Promise.all(manifest.documents.map(function (entry) {
         return getRecord(entry.path).then(function (old) {
           if (old && old.gitBlobSha === entry.gitBlobSha && old.blob) {
@@ -16186,7 +16188,7 @@ async function applySupportUnlockResponse() {
               var blob = new Blob([bytes], { type: "application/pdf" });
               return putRecord({ path: entry.path, gitBlobSha: entry.gitBlobSha, size: bytes.byteLength, blob: blob, savedAt: new Date().toISOString() }).then(function () {
                 if (old) { results.updated++; results.updatedFiles.push(entry.path); }
-                else results.firstSaved++;
+                else { results.firstSaved++; results.firstSavedFiles.push(entry.path); }
               });
             });
           }).catch(function () { results.failed.push(entry.path); });
@@ -16263,13 +16265,21 @@ async function applySupportUnlockResponse() {
       // evita testo sfocato sui display ad alta densità.
       var outputScale = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
       var canvas = view.canvas, context = canvas.getContext("2d");
-      canvas.width = Math.floor(cssViewport.width * outputScale);
-      canvas.height = Math.floor(cssViewport.height * outputScale);
+      var pixelWidth = Math.floor(cssViewport.width * outputScale);
+      var pixelHeight = Math.floor(cssViewport.height * outputScale);
+      // Limita la memoria grafica per evitare crash su pagine molto grandi.
+      var maxPixels = 16000000;
+      if (pixelWidth * pixelHeight > maxPixels) {
+        outputScale = Math.sqrt(maxPixels / (cssViewport.width * cssViewport.height));
+        pixelWidth = Math.floor(cssViewport.width * outputScale);
+        pixelHeight = Math.floor(cssViewport.height * outputScale);
+      }
+      canvas.width = pixelWidth; canvas.height = pixelHeight;
       canvas.style.width = Math.floor(cssViewport.width) + "px";
       canvas.style.height = Math.floor(cssViewport.height) + "px";
       view.info.textContent = pageNumber + " / " + activePdf.numPages;
       view.status.textContent = "";
-      return page.render({ canvasContext:context, viewport:cssViewport, transform:outputScale !== 1 ? [outputScale,0,0,outputScale,0,0] : null }).promise;
+      return page.render({ canvasContext:context, viewport:cssViewport, transform:[outputScale,0,0,outputScale,0,0] }).promise;
     }).catch(function(error){ view.status.textContent = "Impossibile visualizzare questa pagina: " + (error.message || error); });
   }
   function closePdfViewer() {
@@ -16285,13 +16295,15 @@ async function applySupportUnlockResponse() {
       view.status.textContent = "Apertura documento…";
       view.page = 1; view.scale = 1.15; view.info.textContent = "- / -";
       return blob.arrayBuffer().then(function(data) {
-        var CMapFactory = createPersistentCMapFactory(pdfjs);
+        var CMapFactory = createPersistentCMapFactory();
         return pdfjs.getDocument({
           data:new Uint8Array(data),
           cMapUrl:"https://raw.githubusercontent.com/mozilla/pdfjs-dist/master/cmaps/",
           cMapPacked:true,
-          CMapReaderFactory:CMapFactory || pdfjs.DefaultCMapReaderFactory,
+          CMapReaderFactory:CMapFactory,
+          useWorkerFetch:false,
           useSystemFonts:true,
+          disableFontFace:false,
           isEvalSupported:false
         }).promise;
       }).then(function(doc) { activePdf = doc; renderPdfPage(); });
