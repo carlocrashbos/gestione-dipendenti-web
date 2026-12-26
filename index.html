@@ -16248,29 +16248,15 @@ async function applySupportUnlockResponse() {
   function open(path) {
     return getRecord(path).then(function(record) {
       if (!record || !record.blob) {
-        return sync().then(function(){ return getRecord(path); }).then(function(fresh) {
+        return sync().then(function() { return getRecord(path); }).then(function(fresh) {
           if (!fresh || !fresh.blob) throw new Error("Il documento non è ancora disponibile. Connettiti a Internet e riprova.");
           return fresh;
         });
       }
       return record;
-    }).then(function(record) { return showPdf(record.blob, path); })
-      .catch(function(error) { alert(error.message || "Impossibile aprire il documento PDF."); });
-  }
-
-      if (!record || !record.blob) {
-        return sync().then(function () { return getRecord(path); }).then(function (fresh) {
-          if (!fresh || !fresh.blob) throw new Error("Il documento non è ancora disponibile. Connettiti a Internet e riprova.");
-          return fresh;
-        });
-      }
-      return record;
-    }).then(function (record) {
-      var url = URL.createObjectURL(record.blob);
-      var opened = window.open(url, "_blank");
-      if (!opened) window.location.href = url;
-      setTimeout(function () { URL.revokeObjectURL(url); }, 10 * 60 * 1000);
-    }).catch(function (error) {
+    }).then(function(record) {
+      return showPdf(record.blob, path);
+    }).catch(function(error) {
       alert(error.message || "Impossibile aprire il documento PDF.");
     });
   }
