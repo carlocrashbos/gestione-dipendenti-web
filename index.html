@@ -7144,6 +7144,9 @@ function updateSaveBadge(status, detail = "") {
     document.body.appendChild(badge);
   }
   badge.textContent = "SALVATAGGIO NON RIUSCITO — " + (detail || "Controlla lo spazio disponibile e riprova.");
+  if (typeof window.addAppAlert === "function") {
+    window.addAppAlert("salvataggio", "error", "Salvataggio non riuscito", detail || "Controlla lo spazio disponibile e riprova.");
+  }
   badge.style.background = "#991b1b";
   badge.style.color = "#fff";
 }
@@ -15689,6 +15692,10 @@ function supportUnlockFeedback(message, ok=false) {
     fb.textContent=localizeSupportUnlockFeedback(message);
     fb.style.color=ok?"#166534":"#b91c1c";
     fb.setAttribute("role", ok ? "status" : "alert");
+    if (typeof window.addAppAlert === "function" && fb.textContent) {
+      window.addAppAlert("licenza", ok ? "success" : "error",
+        ok ? "Assistenza dispositivo" : "Errore assistenza dispositivo", fb.textContent);
+    }
   }
 }
 function createSupportUnlockRequest() {
