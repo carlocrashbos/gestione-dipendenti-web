@@ -13825,7 +13825,7 @@ function bindCurrentDeviceSlot() {
   elevatedSessionActive = true;
   const gate = document.getElementById("deviceLicenseGate");
   if (gate) gate.classList.remove("open");
-  const linkedText = getLicActivationUiPack(activeLangCode).linked || "Dispositivo associato correttamente";
+  const linkedText = "Dispositivo associato correttamente";
   const confirmationText = `${linkedText} (${devId}).`;
   showLicMessage("ok", confirmationText);
   window.alert(confirmationText);
