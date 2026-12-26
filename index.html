@@ -536,6 +536,39 @@
   .btn-danger { background: var(--danger); color: #fff; border-color: transparent; }
   .btn-warning { background: var(--warning); color: #fff; border-color: transparent; }
   .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+  /* Contrasto stabile al tocco: evita che i pulsanti di Impostazioni e Cronologia
+     diventino bianchi durante tap/focus su Chrome Android e WebView. */
+  #tab-impostazioni .btn,
+  #alertsViewOverlay .btn {
+    -webkit-tap-highlight-color: rgba(79,70,229,.16);
+    transition: background-color .12s ease, border-color .12s ease, color .12s ease, box-shadow .12s ease;
+  }
+  #tab-impostazioni .btn:active,
+  #alertsViewOverlay .btn:active {
+    filter: brightness(.88);
+    box-shadow: inset 0 2px 5px rgba(15,23,42,.18);
+    transform: translateY(1px);
+  }
+  #tab-impostazioni .btn:focus-visible,
+  #alertsViewOverlay .btn:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+  #tab-impostazioni .btn-primary:active,
+  #alertsViewOverlay .btn-primary:active { background: #3730a3; color: #fff; }
+  #tab-impostazioni .btn-success:active,
+  #alertsViewOverlay .btn-success:active { background: #166534; color: #fff; }
+  #tab-impostazioni .btn-danger:active,
+  #alertsViewOverlay .btn-danger:active { background: #991b1b; color: #fff; }
+  #tab-impostazioni .btn-warning:active,
+  #alertsViewOverlay .btn-warning:active { background: #b45309; color: #fff; }
+  #tab-impostazioni .btn:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):active,
+  #alertsViewOverlay .btn:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):active {
+    background: #dbeafe;
+    color: #1e3a8a;
+    border-color: #60a5fa;
+  }
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
   input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], select, textarea {
     padding: 6px 10px;
@@ -15842,7 +15875,9 @@ async function applySupportUnlockResponse() {
     items.forEach(function (item) {
       var card = document.createElement("div");
       var color = item.level === "error" ? "#b91c1c" : (item.level === "success" ? "#15803d" : "#475569");
-      card.style.cssText = "background:var(--surface,#fff);border:1px solid var(--border,#dbeafe);border-left:5px solid "+color+";border-radius:9px;padding:10px 12px;color:var(--text,#1e293b);";
+      var bg = item.level === "error" ? "#fef2f2" : (item.level === "success" ? "#f0fdf4" : "#f1f5f9");
+      var textColor = item.level === "error" ? "#7f1d1d" : (item.level === "success" ? "#14532d" : "#1e293b");
+      card.style.cssText = "background:"+bg+";border:1px solid "+color+"55;border-left:6px solid "+color+";border-radius:9px;padding:10px 12px;color:"+textColor+";";
       var head = document.createElement("div"); head.style.cssText = "display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;font-size:.84rem;";
       var title = document.createElement("span"); title.textContent = item.title || "Avviso";
       var when = document.createElement("time"); when.textContent = new Date(item.at).toLocaleString(); when.style.cssText = "font-size:.74rem;font-weight:500;color:var(--muted);";
