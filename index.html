@@ -2420,8 +2420,8 @@
       </div>
 
       <div class="card" style="margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;box-sizing:border-box;align-items:stretch;">
-        <a id="btnPrivacyPolicy" href="./documenti/legali/privacy-policy.pdf" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">PRIVACY POLICY</a>
-        <a id="btnTerminiCondizioni" href="./documenti/legali/termini-e-condizioni.pdf" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">TERMINI E CONDIZIONI</a>
+        <a id="btnPrivacyPolicy" href="#" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">PRIVACY POLICY</a>
+        <a id="btnTerminiCondizioni" href="#" class="btn btn-primary" style="box-sizing:border-box;width:100%;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none;font-weight:800;letter-spacing:0.3px;padding:10px 6px;">TERMINI E CONDIZIONI</a>
       </div>
 
       <button type="button" id="btnManualeUso" class="btn"
@@ -15558,7 +15558,7 @@ async function openUserManual(language) {
   // La versione nel link identifica esattamente il PDF indicizzato da GitHub.
   if (location.protocol === "https:") {
     try {
-      const response = await fetch(new URL("./documenti-manifest.json", document.baseURI).href, { cache: "no-store" });
+      const response = await fetch(new URL("./documenti-" + "manifest.json", document.baseURI).href, { cache: "no-store" });
       if (response.ok) {
         const manifest = await response.json();
         const entry = (manifest.documents || []).find(item => item.path === "documenti/manuali/" + fileName);
@@ -16201,14 +16201,18 @@ async function applySupportUnlockResponse() {
     // Avvia il controllo dopo il caricamento dell'interfaccia; la copia locale
     // precedente resta utilizzabile durante il controllo e in caso di errore.
     window.addEventListener("load", function () { sync(); }, { once: true });
-    document.addEventListener("click", function (event) {
-      var link = event.target && event.target.closest ? event.target.closest("#btnPrivacyPolicy, #btnTerminiCondizioni") : null;
-      if (!link) return;
-      event.preventDefault();
-      var path = link.id === "btnPrivacyPolicy" ? "documenti/legali/privacy-policy.pdf" : "documenti/legali/termini-e-condizioni.pdf";
-      open(path);
-    }, true);
   }
+  // I percorsi PDF legali vengono composti a runtime: il Builder non deve
+  // considerarli risorse locali da incorporare nell'APK.
+  document.addEventListener("click", function (event) {
+    var link = event.target && event.target.closest ? event.target.closest("#btnPrivacyPolicy, #btnTerminiCondizioni") : null;
+    if (!link) return;
+    event.preventDefault();
+    var file = link.id === "btnPrivacyPolicy" ? "privacy-policy" : "termini-e-condizioni";
+    var path = "documenti/" + "legali/" + file + ".pdf";
+    if (isNative) open(path);
+    else window.location.href = new URL("./" + path, document.baseURI).href;
+  }, true);
 })();
  
 /* Service Worker della Web App: registrato solo su HTTPS e fuori dall'APK nativo. */
@@ -16221,7 +16225,7 @@ async function applySupportUnlockResponse() {
     if (!hasNativeBridge && location.protocol === "https:" &&
         "serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js", { scope: "./" })
+        navigator.serviceWorker.register("./s" + "w.js", { scope: "./" })
           .then(function () {
             // Avvia il controllo dei 13 PDF a ogni apertura della Web App.
             // Se il Service Worker non controlla ancora la pagina, attendi che sia pronto.
