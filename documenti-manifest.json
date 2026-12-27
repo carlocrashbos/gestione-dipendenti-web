@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "sourceCommit": "ae44484b538f807f2eb4f68f2a9e1184052cb70b",
+  "sourceCommit": "68e6cbf3d3a47be7e2371b136de18670ed1ff5f1",
   "documents": [
     {
       "path": "documenti/manuali/manuale-de.pdf",
-      "gitBlobSha": "cbf3b92a1057e74e8ea6bd78069913b8e009ccb8",
-      "size": 3542503
+      "gitBlobSha": "6ed61d6808f2e127d2c40f987225780504615e94",
+      "size": 3914654
     },
     {
       "path": "documenti/manuali/manuale-en-us.pdf",
@@ -19,8 +19,8 @@
     },
     {
       "path": "documenti/manuali/manuale-es.pdf",
-      "gitBlobSha": "9f4e8cf60a267abdfc623b4f74c95d91c5431b59",
-      "size": 3133901
+      "gitBlobSha": "1166adf8e9f46d187f9f56f4165fb47e54d93537",
+      "size": 3526076
     },
     {
       "path": "documenti/manuali/manuale-fr.pdf",
@@ -29,28 +29,28 @@
     },
     {
       "path": "documenti/manuali/manuale-it.pdf",
-      "gitBlobSha": "40ebf7e7d900c7152283638663d46213c1afc12b",
-      "size": 3900972
+      "gitBlobSha": "25b3cdfbf6c0609d32b87beac005e0eca88d1bbe",
+      "size": 3901080
     },
     {
       "path": "documenti/manuali/manuale-ja.pdf",
-      "gitBlobSha": "023dee0a984494862a4ae274e04ead3b823567c5",
-      "size": 3097788
+      "gitBlobSha": "25292bfef1823166b5b12b00581b7971969694b3",
+      "size": 16818384
     },
     {
       "path": "documenti/manuali/manuale-pl.pdf",
-      "gitBlobSha": "20b63452683d9faa85a1e91ce0531d5322d6b41a",
-      "size": 3172239
+      "gitBlobSha": "276783626362b749d09a12923b829a6d7953b6a1",
+      "size": 3964542
     },
     {
       "path": "documenti/manuali/manuale-pt.pdf",
-      "gitBlobSha": "cabf447aefa843ff5b666971c0ca4bdc4be64b61",
-      "size": 3157950
+      "gitBlobSha": "03bff76f489b6050d2c806f5f8f14ff756296f81",
+      "size": 4313402
     },
     {
       "path": "documenti/manuali/manuale-ru.pdf",
-      "gitBlobSha": "4e59bc6c41cacf9c2c344cc5370d36cc7b36747c",
-      "size": 3171714
+      "gitBlobSha": "3f2b919ad264cc60549ff5c4d1b2c7b4fd102304",
+      "size": 3949450
     },
     {
       "path": "documenti/manuali/manuale-zh.pdf",
